@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Copy element &apos;blank_Mapper.xml&apos; to &apos;blank_Mapper.xml&apos;&#x0D;&#x0A;- Original project: &apos;JwtSpringBootProject&apos;&#x0D;&#x0A;- Destination element: &apos;blank_Mapper.xml&apos;&#x0D;&#x0A;- Original element: &apos;blank_Mapper.xml&apos;" description="Copy file" element1="src/main/resources/mybatis/mapper/blank_Mapper.xml" files="1" flags="589830" folders="0" id="org.eclipse.jdt.ui.copy" policy="org.eclipse.jdt.ui.copyResources" stamp="1753766606036" target="/JwtSpringBootProject/src/main/resources/mybatis/mapper/blank_Mapper.xml" units="0" version="1.0"/>
+</session>

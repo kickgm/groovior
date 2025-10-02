@@ -1,0 +1,26 @@
+package kr.or.ddit.employee.boards.complaintBoard;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("boards")
+public class ComplaintBoardController {
+	 
+	@GetMapping("complaintboard")
+	public String complaintboard() {
+		log.info("complaintboard 실행...!");
+		return "boards/complanitboard";
+	}
+	
+	@GetMapping("complaintboardinsert")
+	public String complaintboardinsert() {
+		log.info("complaintboardinsert 실행...!");
+		return "boards/complaintboardinsert";
+	}
+
+}

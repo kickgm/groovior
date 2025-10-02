@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<item key="hasShownOverlayPopupBefore" value="true"/>
+	<item key="replaceBarOpen" value="false"/>
+	<list key="replacehistory">
+		<item value="ChatMessageVO"/>
+		<item value="readAll"/>
+		<item value="d-inline-block"/>
+		<item value="${pageContext.request.contextPath }/resources/assets"/>
+		<item value="${pageContext.request.contextPath }/assets"/>
+		<item value="let"/>
+		<item value="\${"/>
+		<item value="${pageContext.request.contextPath }/resources/assets/"/>
+		<item value="${pageContext.request.contextPath }/resources/"/>
+		<item value="${pageContext.request.contextPath }/"/>
+	</list>
+	<list key="searchhistory">
+		<item value="renderMine"/>
+		<item value="subscribeRoom"/>
+		<item value="loadChatRooms"/>
+		<item value="escapeHtml"/>
+		<item value="roomTopic"/>
+		<item value="switchToChatList"/>
+		<item value="fw-semibold"/>
+		<item value="username"/>
+		<item value="btn.disabled"/>
+		<item value="startWork"/>
+		<item value="startWorkBtn"/>
+		<item value="TokenAuthenticationFilter"/>
+		<item value="cors"/>
+		<item value="read-all"/>
+		<item value="READ-all"/>
+	</list>
+	<section name="java.lang.Class">
+		<item key="replaceBarOpen" value="false"/>
+		<item key="selection" value=""/>
+		<item key="wrap" value="true"/>
+		<item key="casesensitive" value="false"/>
+		<item key="wholeword" value="false"/>
+		<item key="incremental" value="false"/>
+		<item key="isRegEx" value="false"/>
+		<list key="findhistory">
+			<item value="authorizeRequests"/>
+			<item value="filesArea"/>
+			<item value="makeDtail"/>
+			<item value="make"/>
+			<item value="detailArea"/>
+			<item value="────────────────────────"/>
+			<item value="# CustomUserDetailsService.loa"/>
+			<item value="UserDetail"/>
+			<item value="profileImg"/>
+			<item value="form"/>
+			<item value="deletenotice"/>
+			<item value="noticeCommentList"/>
+			<item value="get"/>
+			<item value="deleteNoticeFileByBoNo"/>
+			<item value="delFileNo"/>
+		</list>
+		<list key="replacehistory">
+			<item value="UserDetails"/>
+			<item value="환"/>
+			<item value="../../"/>
+		</list>
+	</section>
+	<section name="org.eclipse.ui.texteditor.FindReplaceDialog_dialogBounds">
+		<item key="DIALOG_X_ORIGIN" value="807"/>
+		<item key="DIALOG_Y_ORIGIN" value="268"/>
+		<item key="DIALOG_WIDTH" value="322"/>
+		<item key="DIALOG_HEIGHT" value="391"/>
+		<item key="DIALOG_FONT_NAME" value="1|맑은 고딕|9.0|0|WINDOWS|1|-12|0|0|0|400|0|0|0|1|0|0|0|0|맑은 고딕"/>
+	</section>
+	<section name="org.eclipse.ui.texteditor.FindReplaceDialog">
+		<item key="selection" value="toEmail"/>
+		<item key="wrap" value="true"/>
+		<item key="casesensitive" value="false"/>
+		<item key="wholeword" value="false"/>
+		<item key="incremental" value="false"/>
+		<item key="isRegEx" value="false"/>
+		<list key="findhistory">
+			<item value="insertMeetingMsg"/>
+			<item value="toEmail"/>
+			<item value="ㄷ"/>
+			<item value="상태"/>
+			<item value="toemail"/>
+			<item value="insert"/>
+			<item value="profileNm"/>
+			<item value="formatName"/>
+			<item value="&#x09;&#x09;&#x09;SELECT ep.*,at.auth_nm,upper_dept_no,work_ty_no,dept_nm"/>
+			<item value="update"/>
+			<item value="123123"/>
+			<item value="12313"/>
+			<item value="::::"/>
+			<item value="roomno"/>
+			<item value="rcv"/>
+		</list>
+		<list key="replacehistory">
+		</list>
+	</section>
+</section>

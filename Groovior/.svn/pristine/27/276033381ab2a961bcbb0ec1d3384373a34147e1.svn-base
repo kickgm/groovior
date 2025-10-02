@@ -1,0 +1,567 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+</head>
+  <%@ include file="/module/header.jsp" %>
+<style>
+  /* 검색바 */
+  .filter-group.input-group.input-group-sm .form-control{padding-top:.5rem;padding-bottom:.5rem}
+  .filter-group .input-group-text{border-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+  .filter-group .form-control{border-left:0;border-right:0;border-radius:0}
+  .filter-group .dropdown-toggle{border-top-left-radius:0;border-bottom-left-radius:0}
+  .filter-group .form-control:focus{box-shadow:none}
+  .filter-group .input-group-text,.filter-group .form-control,.filter-group .dropdown-toggle{
+    background:var(--bs-body-bg); color:var(--bs-body-color); border-color:var(--bs-border-color);
+  }
+  .filter-group .input-group-text i{color:var(--bs-secondary-color)}
+
+  /* 상태 토글 & 버튼 */
+  .status-group .btn{border-radius:.6rem;padding:.45rem .9rem}
+  .status-group .btn + .btn{margin-left:.5rem}
+  #btnAddEquip{font-weight:700;padding:.6rem 1.1rem;border-radius:.8rem}
+
+  /* 테이블 썸네일 */
+  .equip-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover}
+
+  /* 등록횟수/상태/옵션 정렬 유지 */
+  #equipTable th:nth-child(3), #equipTable td:nth-child(3){ width:110px; text-align:center; }
+  #equipTable th:nth-child(4), #equipTable td:nth-child(4){ text-align:center; padding-left:0 !important; }
+  #equipTable th:nth-child(5), #equipTable td:nth-child(5){ width:56px; text-align:right; }
+
+  /* 수정 모달 상단 미니 카드 */
+  .equip-mini{display:flex;gap:.65rem;align-items:center;border:1px solid var(--bs-border-color);border-radius:12px;padding:.55rem .65rem;background:var(--bs-body-bg)}
+  .equip-mini img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+
+  /* 잠금 시 셀렉트 비주얼 */
+  .form-select:disabled{background-color:var(--bs-secondary-bg); cursor:not-allowed;}
+</style>
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+
+
+<div class="body-wrapper">
+  <div class="container">
+
+    <!-- 배너 -->
+     <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+  <div class="card-body px-4 py-3">
+    <div class="row align-items-center">
+      <div class="col-9">
+        <h4 class="fw-semibold mb-8">장비 관리</h4>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="${pageContext.request.contextPath}/main/index">Home</a></li>
+            <li class="breadcrumb-item" aria-current="page">EquipManage</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+    <!-- 검색바 -->
+    <div class="filter-group input-group input-group-sm mb-2">
+      <span class="input-group-text"><i class="ti ti-search"></i></span>
+      <input type="text" class="form-control" placeholder="장비명 또는 설명으로 검색...">
+      <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="ti ti-filter me-1"></i> 전체 (10)
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><button class="dropdown-item" type="button">전체 (10)</button></li>
+        <li><button class="dropdown-item" type="button">사용 가능 (7)</button></li>
+        <li><button class="dropdown-item" type="button">대여중 (2)</button></li>
+        <li><button class="dropdown-item" type="button">수리 필요 (1)</button></li>
+      </ul>
+    </div>
+
+    <!-- 상태/버튼 라인 -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-1">
+      <div class="status-group" role="group" aria-label="Status filter">
+        <input type="radio" class="btn-check" name="statusFilter" id="stUsing" checked>
+        <label class="btn btn-outline-primary" for="stUsing">전체</label>
+
+        <input type="radio" class="btn-check" name="statusFilter" id="stRent">
+        <label class="btn btn-outline-primary" for="stRent">대여중</label>
+
+        <input type="radio" class="btn-check" name="statusFilter" id="stRepair">
+        <label class="btn btn-outline-primary" for="stRepair">수리필요</label>
+      </div>
+
+      <!-- 🔽 모달 트리거 추가 -->
+      <button type="button" class="btn btn-primary btn-sm" id="btnAddEquip"
+              data-bs-toggle="modal" data-bs-target="#addEquipModal">
+        <i class="ti ti-plus me-1"></i>장비 추가하기
+      </button>
+    </div>
+
+    <!-- 장비 목록 테이블 -->
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table text-nowrap mb-0 align-middle" id="equipTable">
+          <thead class="text-dark">
+            <tr>
+              <th><h6 class="fs-5 fw-semibold mb-0">장비명</h6></th>
+              <th><h6 class="fs-5 fw-semibold mb-0">등록일</h6></th>
+              <th><h6 class="fs-5 fw-semibold mb-0">등록횟수</h6></th>
+              <th><h6 class="fs-5 fw-semibold mb-0">상태</h6></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 1 그라인더(정상) -->
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img class="equip-avatar" src="${pageContext.request.contextPath}/resources/assets/images/equipimages/그라인더.jpg" alt="">
+                  <div class="ms-3"><div class="fw-semibold">그라인더</div><small class="text-muted">M18 브러쉬리스 앵글</small></div>
+                </div>
+              </td>
+              <td>2025-08-01</td>
+              <td>2회</td>
+              <td><span class="badge bg-success-subtle text-success">정상</span></td>
+              <td class="text-end pe-4">
+                <div class="dropdown dropstart">
+                  <a href="#" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center gap-2 action-edit"
+                         href="#" data-bs-toggle="modal" data-bs-target="#editModal"
+                         data-id="EQ-001" data-name="그라인더" data-status="정상"
+                         data-thumb="${pageContext.request.contextPath}/resources/assets/images/equipimages/그라인더.jpg">
+                        <i class="ti ti-edit"></i>수정
+                      </a>
+                    </li>
+                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#"><i class="ti ti-trash"></i>삭제</a></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 2 멀티커터(대여중) -->
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img class="equip-avatar" src="${pageContext.request.contextPath}/resources/assets/images/equipimages/멀티커터.jpg" alt="">
+                  <div class="ms-3"><div class="fw-semibold">멀티커터</div><small class="text-muted">반납 예정 2025-08-20</small></div>
+                </div>
+              </td>
+              <td>2025-07-28</td>
+              <td>2회</td>
+              <td><span class="badge bg-warning-subtle text-warning">대여중</span></td>
+              <td class="text-end pe-4">
+                <div class="dropdown dropstart">
+                  <a href="#" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center gap-2 action-edit"
+                         href="#" data-bs-toggle="modal" data-bs-target="#editModal"
+                         data-id="EQ-002" data-name="멀티커터" data-status="대여중"
+                         data-thumb="${pageContext.request.contextPath}/resources/assets/images/equipimages/멀티커터.jpg">
+                        <i class="ti ti-edit"></i>수정
+                      </a>
+                    </li>
+                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#"><i class="ti ti-trash"></i>삭제</a></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 3 선풍기(정상) -->
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img class="equip-avatar" src="${pageContext.request.contextPath}/resources/assets/images/equipimages/선풍기.png" alt="">
+                  <div class="ms-3"><div class="fw-semibold">선풍기</div><small class="text-muted">M18 AFG2-0</small></div>
+                </div>
+              </td>
+              <td>2025-07-15</td>
+              <td>2회</td>
+              <td><span class="badge bg-success-subtle text-success">정상</span></td>
+              <td class="text-end pe-4">
+                <div class="dropdown dropstart">
+                  <a href="#" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center gap-2 action-edit"
+                         href="#" data-bs-toggle="modal" data-bs-target="#editModal"
+                         data-id="EQ-003" data-name="선풍기" data-status="정상"
+                         data-thumb="${pageContext.request.contextPath}/resources/assets/images/equipimages/선풍기.png">
+                        <i class="ti ti-edit"></i>수정
+                      </a>
+                    </li>
+                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#"><i class="ti ti-trash"></i>삭제</a></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 4 원형톱(수리 필요) -->
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img class="equip-avatar" src="${pageContext.request.contextPath}/resources/assets/images/equipimages/원형톱.png" alt="">
+                  <div class="ms-3"><div class="fw-semibold">원형톱</div><small class="text-danger"><i class="ti ti-alert-triangle me-1"></i>수리가 필요한 장비입니다</small></div>
+                </div>
+              </td>
+              <td>2025-06-30</td>
+              <td>2회</td>
+              <td><span class="badge bg-danger-subtle text-danger">수리 필요</span></td>
+              <td class="text-end pe-4">
+                <div class="dropdown dropstart">
+                  <a href="#" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center gap-2 action-edit"
+                         href="#" data-bs-toggle="modal" data-bs-target="#editModal"
+                         data-id="EQ-004" data-name="원형톱" data-status="수리 필요"
+                         data-thumb="${pageContext.request.contextPath}/resources/assets/images/equipimages/원형톱.png">
+                        <i class="ti ti-edit"></i>수정
+                      </a>
+                    </li>
+                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#"><i class="ti ti-trash"></i>삭제</a></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 5 전동드릴(정상) -->
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img class="equip-avatar" src="${pageContext.request.contextPath}/resources/assets/images/equipimages/전동드릴.jpg" alt="">
+                  <div class="ms-3"><div class="fw-semibold">전동드릴</div><small class="text-muted">M18 FPD3-0X0</small></div>
+                </div>
+              </td>
+              <td>2025-08-03</td>
+              <td>2회</td>
+              <td><span class="badge bg-success-subtle text-success">정상</span></td>
+              <td class="text-end pe-4">
+                <div class="dropdown dropstart">
+                  <a href="#" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center gap-2 action-edit"
+                         href="#" data-bs-toggle="modal" data-bs-target="#editModal"
+                         data-id="EQ-005" data-name="전동드릴" data-status="정상"
+                         data-thumb="${pageContext.request.contextPath}/resources/assets/images/equipimages/전동드릴.jpg">
+                        <i class="ti ti-edit"></i>수정
+                      </a>
+                    </li>
+                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#"><i class="ti ti-trash"></i>삭제</a></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 6 줄자(정상) -->
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img class="equip-avatar" src="${pageContext.request.contextPath}/resources/assets/images/equipimages/줄자.png" alt="">
+                  <div class="ms-3"><div class="fw-semibold">줄자</div><small class="text-muted">4932498770A</small></div>
+                </div>
+              </td>
+              <td>2025-07-10</td>
+              <td>2회</td>
+              <td><span class="badge bg-success-subtle text-success">정상</span></td>
+              <td class="text-end pe-4">
+                <div class="dropdown dropstart">
+                  <a href="#" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center gap-2 action-edit"
+                         href="#" data-bs-toggle="modal" data-bs-target="#editModal"
+                         data-id="EQ-006" data-name="줄자" data-status="정상"
+                         data-thumb="${pageContext.request.contextPath}/resources/assets/images/equipimages/줄자.png">
+                        <i class="ti ti-edit"></i>수정
+                      </a>
+                    </li>
+                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#"><i class="ti ti-trash"></i>삭제</a></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 7 청소기(정상) -->
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img class="equip-avatar" src="${pageContext.request.contextPath}/resources/assets/images/equipimages/청소기.jpg" alt="">
+                  <div class="ms-3"><div class="fw-semibold">청소기</div><small class="text-muted">M18 FBPV-0G0</small></div>
+                </div>
+              </td>
+              <td>2025-07-22</td>
+              <td>2회</td>
+              <td><span class="badge bg-success-subtle text-success">정상</span></td>
+              <td class="text-end pe-4">
+                <div class="dropdown dropstart">
+                  <a href="#" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center gap-2 action-edit"
+                         href="#" data-bs-toggle="modal" data-bs-target="#editModal"
+                         data-id="EQ-007" data-name="청소기" data-status="정상"
+                         data-thumb="${pageContext.request.contextPath}/resources/assets/images/equipimages/청소기.jpg">
+                        <i class="ti ti-edit"></i>수정
+                      </a>
+                    </li>
+                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#"><i class="ti ti-trash"></i>삭제</a></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 8 함마드릴(대여중) -->
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img class="equip-avatar" src="${pageContext.request.contextPath}/resources/assets/images/equipimages/함마드릴.png" alt="">
+                  <div class="ms-3"><div class="fw-semibold">함마드릴</div><small class="text-muted">반납 예정 2025-08-20</small></div>
+                </div>
+              </td>
+              <td>2025-08-05</td>
+              <td>2회</td>
+              <td><span class="badge bg-warning-subtle text-warning">대여중</span></td>
+              <td class="text-end pe-4">
+                <div class="dropdown dropstart">
+                  <a href="#" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center gap-2 action-edit"
+                         href="#" data-bs-toggle="modal" data-bs-target="#editModal"
+                         data-id="EQ-008" data-name="함마드릴" data-status="대여중"
+                         data-thumb="${pageContext.request.contextPath}/resources/assets/images/equipimages/함마드릴.png">
+                        <i class="ti ti-edit"></i>수정
+                      </a>
+                    </li>
+                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#"><i class="ti ti-trash"></i>삭제</a></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ====== 장비 수정 모달 ====== -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:560px">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-semibold">장비 수정</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+
+      <div class="modal-body pt-0">
+        <!-- 미리보기 -->
+        <div class="equip-mini mb-3">
+          <img id="editThumb" src="" alt="">
+          <div>
+            <div class="fw-semibold" id="editNameDisplay">장비명</div>
+            <small class="text-muted">현재 상태: <span id="editStatusDisplay">-</span></small>
+          </div>
+        </div>
+
+        <!-- 폼 -->
+        <form id="editForm">
+          <input type="hidden" name="equipId" id="editEquipId">
+
+          <div class="mb-3">
+            <label class="form-label">장비명 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="equipName" id="editNameInput" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">장비 상태 <span class="text-danger">*</span></label>
+            <select class="form-select" id="editStatusSelect" name="equipStatus" required>
+              <option value="정상">정상</option>
+              <option value="수리 필요">수리 필요</option>
+            </select>
+            <input type="hidden" id="editStatusHidden">
+            <div id="stateLock" class="form-text text-danger d-none">
+              <i class="ti ti-lock me-1"></i>대여중인 장비는 상태를 변경할 수 없습니다.
+            </div>
+          </div>
+
+          <div class="mb-1">
+            <label class="form-label">내용 (메모)</label>
+            <textarea class="form-control" name="equipMemo" id="editMemo" rows="3" placeholder="내용을 입력하세요..."></textarea>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-dark" id="editSaveBtn">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 새 장비 등록 모달 ====== -->
+<div class="modal fade" id="addEquipModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:560px">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-semibold">새 장비 등록</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+
+      <div class="modal-body pt-0">
+        <form id="addEquipForm" enctype="multipart/form-data">
+          <!-- 장비명 -->
+          <div class="mb-3">
+            <label class="form-label">장비명 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="equipName" placeholder="예: 그라인더" required>
+          </div>
+
+          <!-- 이미지 -->
+          <div class="mb-3">
+            <label class="form-label">이미지</label>
+            <div class="input-group">
+              <input type="file" class="form-control" id="addEquipImage" name="image" accept="image/*">
+              <button type="button" class="btn btn-outline-secondary" id="addEquipImageClear">지우기</button>
+            </div>
+            <div class="mt-2 d-none" id="addEquipPreviewWrap">
+              <img id="addEquipPreview" class="rounded border" style="max-width:100%;height:auto" alt="미리보기">
+            </div>
+          </div>
+
+          <!-- 설명 -->
+          <div class="mb-1">
+            <label class="form-label">설명</label>
+            <textarea class="form-control" name="equipDesc" rows="3" placeholder="장비에 대한 설명을 입력하세요..."></textarea>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-dark" id="addEquipSubmitBtn">장비 등록</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+<%@ include file="/module/footerPart.jsp" %>
+<script>
+  /* ===== 수정 모달 바인딩 ===== */
+  document.querySelectorAll('.action-edit').forEach(function(a){
+    a.addEventListener('click', function(){
+      const id     = this.dataset.id     || '';
+      const name   = this.dataset.name   || '';
+      const status = this.dataset.status || '';
+      const thumb  = this.dataset.thumb  || '';
+
+      // 미리보기
+      document.getElementById('editThumb').src = thumb;
+      document.getElementById('editNameDisplay').textContent = name;
+      document.getElementById('editStatusDisplay').textContent = status;
+
+      // 폼 값
+      document.getElementById('editEquipId').value = id;
+      document.getElementById('editNameInput').value = name;
+
+      const select = document.getElementById('editStatusSelect');
+      const hidden = document.getElementById('editStatusHidden');
+      const lockMsg = document.getElementById('stateLock');
+
+      select.value = (status === '수리 필요') ? '수리 필요' : '정상';
+
+      if (status === '대여중') {
+        select.disabled = true;
+        lockMsg.classList.remove('d-none');
+        hidden.value = status;
+        hidden.name = 'equipStatus';
+        select.removeAttribute('name');
+      } else {
+        select.disabled = false;
+        lockMsg.classList.add('d-none');
+        hidden.value = '';
+        hidden.removeAttribute('name');
+        select.name = 'equipStatus';
+      }
+
+      document.getElementById('editMemo').value = '';
+    });
+  });
+
+  document.getElementById('editSaveBtn').addEventListener('click', function(){
+    // TODO: 실제 저장 (fetch/axios)
+    const inst = bootstrap.Modal.getInstance(document.getElementById('editModal'));
+    if (inst) inst.hide();
+  });
+
+  /* ===== 새 장비 등록: 이미지 미리보기/초기화 ===== */
+  const fileInput   = document.getElementById('addEquipImage');
+  const previewWrap = document.getElementById('addEquipPreviewWrap');
+  const previewImg  = document.getElementById('addEquipPreview');
+  const clearBtn    = document.getElementById('addEquipImageClear');
+
+  if (fileInput){
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) { previewWrap.classList.add('d-none'); previewImg.src=''; return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        previewImg.src = e.target.result;
+        previewWrap.classList.remove('d-none');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (clearBtn){
+    clearBtn.addEventListener('click', () => {
+      fileInput.value = '';
+      previewWrap.classList.add('d-none');
+      previewImg.src = '';
+    });
+  }
+
+  // 등록 버튼 (백엔드 연동 포인트)
+  document.getElementById('addEquipSubmitBtn').addEventListener('click', () => {
+    const form = document.getElementById('addEquipForm');
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    // TODO: 실제 저장 로직
+    // const fd = new FormData(form);
+    // fetch('${pageContext.request.contextPath}/equip/create', { method:'POST', body: fd })
+
+    // 임시: 닫고 초기화
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addEquipModal'));
+    if (modal) modal.hide();
+    form.reset();
+    previewWrap.classList.add('d-none');
+    previewImg.src = '';
+  });
+
+  // 모달 닫힐 때 폼/미리보기도 깔끔히 리셋
+  document.getElementById('addEquipModal').addEventListener('hidden.bs.modal', () => {
+    const form = document.getElementById('addEquipForm');
+    form.reset();
+    previewWrap.classList.add('d-none');
+    previewImg.src = '';
+  });
+</script>
+</body>

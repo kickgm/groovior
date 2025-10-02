@@ -1,0 +1,65 @@
+package kr.or.ddit.employee.main.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import kr.or.ddit.employee.main.service.IWidgetService;
+import kr.or.ddit.vo.BoardVO;
+import kr.or.ddit.vo.CustomUser;
+import kr.or.ddit.vo.EmpVO;
+import kr.or.ddit.vo.main.AttendanceWidgetVO;
+import kr.or.ddit.vo.main.TodoWidgetVO;
+import kr.or.ddit.vo.main.WidgetVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/main")
+public class MainDashboardController {
+	
+	@Autowired
+	private IWidgetService widgetService;
+	
+	@GetMapping("/dashboard")
+	public String mainDashboard(Model model, @AuthenticationPrincipal CustomUser user) {
+		
+		log.info("mainDashboard() 실행...!");
+		String empNo = user.getUsername(); // 로그인 사용자 정보
+		
+		// 사용자 전체 위젯 조회
+		List<WidgetVO> widgets = widgetService.getAllWidget(empNo);
+		model.addAttribute("widgets", widgets);
+		
+		for(WidgetVO w : widgets) {
+			
+			// 출퇴근 위젯이 있다면
+			if(w.getWidgetTy().equals("26002")) {
+				// 출퇴근 정보 전달
+				AttendanceWidgetVO attendanceWidgetVO = widgetService.getAttendanceWidget(empNo);
+				model.addAttribute("attendanceWidgetVO", attendanceWidgetVO);
+			}
+
+			// 투두리스트 위젯이 있다면
+			if(w.getWidgetTy().equals("26003")) {
+				// 투두리스트 정보 전달
+				List<TodoWidgetVO> todoList = widgetService.getTodoWidget(empNo);
+				model.addAttribute("todoList", todoList);
+			}
+			
+			// 공지사항 위젯이 있다면
+			if(w.getWidgetTy().equals("26004")) {
+				// 공지사항 정보 전달
+				List<BoardVO> noticeList = widgetService.getNoticeWidget();
+				model.addAttribute("noticeList", noticeList);
+			}
+		}
+		
+		return "main/dashboard";
+	}
+}

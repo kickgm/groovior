@@ -1,0 +1,14 @@
+package kr.or.ddit.manager.hrManagement.service;
+
+import java.util.List;
+
+import kr.or.ddit.vo.DeptVO;
+import kr.or.ddit.vo.EmpVO;
+
+public interface IHrManagementService {
+
+	public int insert(EmpVO emp);
+
+	public List<DeptVO> selectalldept();
+
+}

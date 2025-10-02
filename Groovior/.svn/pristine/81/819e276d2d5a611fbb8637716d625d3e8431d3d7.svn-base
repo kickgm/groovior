@@ -1,0 +1,49 @@
+package kr.or.ddit.employee.attendance.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/attendance")
+public class AttendanceController {
+	
+	@GetMapping
+	public String myattd() {
+		return "attendance/attendance";
+	}
+	
+	@GetMapping("/history")
+	public String attdHistory() {
+		return "attendance/attendanceHistory";
+	}
+	
+	@GetMapping("/yearVacation")
+	public String attdYearVacation() {
+		return "attendance/yearVacation";
+	}
+	
+	@GetMapping("/companyAttd")
+	public String companyAttd() {
+		return "attendance/companyAttd";
+	}
+
+	@GetMapping("/companyAttdAnalytics")
+	public String companyAttdAnalytics() {
+		return "attendance/companyAttdAnalytics";
+	}
+
+	@GetMapping("/companyYearVacation")
+	public String companyYearVacation() {
+		return "attendance/companyYearVacation";
+	}
+
+	@GetMapping("/attdUpdateReq")
+	public String attdUpdateReq() {
+		return "attendance/attdUpdateReq";
+	}
+
+}

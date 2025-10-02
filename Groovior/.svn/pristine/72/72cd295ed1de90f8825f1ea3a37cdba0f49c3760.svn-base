@@ -1,0 +1,25 @@
+package kr.or.ddit.employee.library.Plibrary.service;
+
+
+import java.util.List;
+import java.util.Map;
+
+import kr.or.ddit.vo.FolderFileVO;
+import kr.or.ddit.vo.FoldersVO;
+
+public interface Iplibrary {
+
+	public void PinsertFile(FolderFileVO folderFileVO);
+
+	public void PinsertFolder(FoldersVO foldersVO);
+
+	public List<FoldersVO> selectPfolderList(Map<String, Object> folderParam);
+
+	public List<FolderFileVO> selectPfileList(Map<String, Object> fileParam);
+
+	public List<FoldersVO> getParentFolders(int upperFolder);
+
+	public FoldersVO selectFolder(int upperFolder);
+
+
+}

@@ -1,0 +1,73 @@
+// GooroomeeServiceImpl.java
+@Service
+public class GooroomeeServiceImpl implements IGooroomeeService {
+  private final WebClient client;
+
+  public GooroomeeServiceImpl(
+      @Value("${gooroomee.api.base-url}") String baseUrl,
+      @Value("${gooroomee.api.token}") String token
+  ){
+    this.client = WebClient.builder()
+      .baseUrl(baseUrl)                               // https://openapi.gooroomee.com
+      .defaultHeaders(h -> {
+        h.add("X-GRM-AuthToken", token);              // ✅ 문서 표기 헤더
+      })
+      .build();                                       // ❌ 여기서 Content-Type 기본설정 금지
+  }
+
+  @Override
+  public String createRoom(String title) throws Exception {
+    Map<String,Object> res = client.post().uri("/api/v1/room")
+      .contentType(org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED)
+      .body(org.springframework.web.reactive.function.BodyInserters
+        .fromFormData("roomTitle", title)
+        .with("callType", "SFU"))
+      .retrieve()
+      .bodyToMono(new org.springframework.core.ParameterizedTypeReference<Map<String,Object>>(){})
+      .block();
+
+    String code = String.valueOf(res.get("resultCode"));
+    if (!"GRM_200".equals(code))
+      throw new IllegalStateException("createRoom failed: " + res);
+
+    Map<?,?> data = (Map<?,?>) res.get("data");
+    String roomId = (data==null ? null : String.valueOf(data.get("roomId")));
+    if (roomId==null || roomId.isBlank())
+      throw new IllegalStateException("roomId missing: " + res);
+
+    return roomId;
+  }
+
+  @Override
+  public String getJoinUrl(String roomId, String username, String apiUserId, String roleId, boolean ignorePasswd) {
+    Map<String,Object> res = client.post().uri("/api/v1/room/user/otp/url")
+      .contentType(org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED)
+      .body(org.springframework.web.reactive.function.BodyInserters
+        .fromFormData("roomId", roomId)                      // ✅ roomId
+        .with("username", username)
+        .with("roleId", (roleId==null||roleId.isBlank()) ? "participant" : roleId) // 기본 participant
+
+import org.springframework.beans.factory.annotation.Value;
+
+import org.springframework.stereotype.Service;
+
+import org.springframework.web.reactive.function.client.WebClient;
+
+.with("apiUserId", apiUserId)
+        .with("ignorePasswd", String.valueOf(ignorePasswd)))
+      .retrieve()
+      .bodyToMono(new org.springframework.core.ParameterizedTypeReference<Map<String,Object>>(){})
+      .block();
+
+    String code = String.valueOf(res.get("resultCode"));
+    if (!"GRM_200".equals(code))
+      throw new IllegalStateException("getJoinUrl failed: " + res);
+
+    Map<?,?> data = (Map<?,?>) res.get("data");
+    String url = (data==null ? null : String.valueOf(data.get("url")));
+    if (url==null || url.isBlank())
+      throw new IllegalStateException("join url missing: " + res);
+
+    return url;
+  }
+}

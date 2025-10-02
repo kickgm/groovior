@@ -1,0 +1,231 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
+<%@ include file="/module/headPart.jsp"%>
+<%@ include file="/module/aside.jsp"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c"%>
+<%@ taglib uri="jakarta.tags.functions" prefix="fn"%>
+
+<style>
+.board-table th, .board-table td {
+	vertical-align: middle;
+}
+
+.board-table a {
+	text-decoration: none;
+	color: #495057;
+}
+
+.board-table a:hover {
+	color: #2c7be5;
+	text-decoration: underline;
+}
+
+.important-tag {
+	font-size: 0.75rem;
+	font-weight: bold;
+	color: #fff;
+	background-color: #dc3545; /* 빨간색 */
+	padding: 0.2em 0.5em;
+	border-radius: 0.25rem;
+	margin-right: 0.5rem;
+}
+/* 사이드바 메뉴 스타일 */
+.list-group-menu .list-group-item.active a {
+	color: #fff !important;
+}
+
+.list-group-menu .menu-link {
+	display: flex;
+	align-items: center;
+}
+
+.list-group-menu .menu-link i {
+	font-size: 1.2rem;
+	margin-right: 6px;
+}
+
+.left-part {
+	/* 기존: 너비 20%로 설정 */
+	width: 280px; /* 고정 너비로 변경하여 더 넓게 설정 */
+}
+</style>
+
+<c:set var="uri" value="${pageContext.request.requestURI}" />
+
+<div class="body-wrapper">
+	<div class="container-fluid">
+		<div
+			class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+			<div class="card-body px-4 py-3">
+				<div class="row align-items-center">
+					<div class="col-9">
+						<h4 class="fw-semibold mb-8">공지사항</h4>
+						<nav aria-label="breadcrumb">
+							<ol class="breadcrumb">
+								<li class="breadcrumb-item"><a
+									class="text-muted text-decoration-none" href="../main/index">Home</a></li>
+								<li class="breadcrumb-item" aria-current="page">Notice</li>
+							</ol>
+						</nav>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="d-flex w-100 flex-column">
+			<div class="w-100 p-4">
+                        <!-- select box -->
+				<div class="d-flex justify-content-end mb-3">
+						<div class="btn-group">
+						<button id="filterBtn" type="button"
+							class="btn bg-secondary-subtle text-secondary dropdown-toggle me-2"
+							data-bs-toggle="dropdown" aria-haspopup="true"
+							aria-expanded="false">필터</button>
+						<ul class="dropdown-menu animated rubberBand">
+							<li><a class="dropdown-item" href="#">작성자</a></li>
+							<li><a class="dropdown-item" href="#">게시글</a></li>
+							<li><a class="dropdown-item" href="#">내용</a></li>
+						</ul>
+					</div>
+					<div class="input-group w-30">
+	
+						<input type="text" class="form-control">
+						<button class="btn btn-outline-secondary" type="button">검색</button>
+					</div>
+				</div>
+
+				<div class="d-flex align-items-center mb-3">
+					<h4 class="mb-0 d-flex align-items-center">
+						<i class="ti ti-bell-ringing me-2" style="font-size: 1.5rem;"></i>
+						공지사항 목록
+					</h4>
+				</div>
+
+				<div class="card">
+					<div class="card-body p-4">
+						<div class="table-responsive">
+							<table class="table text-nowrap mb-0 align-middle board-table">
+								<thead class="text-dark fs-4">
+									<tr>
+										<th class="border-bottom-0"><h6 class="fw-semibold mb-0">번호</h6></th>
+										<th class="border-bottom-0"><h6 class="fw-semibold mb-0">제목</h6></th>
+										<th class="border-bottom-0"><h6 class="fw-semibold mb-0">작성자</h6></th>
+										<th class="border-bottom-0"><h6 class="fw-semibold mb-0">등록일시</h6></th>
+										<th class="border-bottom-0"><h6 class="fw-semibold mb-0">조회수</h6></th>
+									</tr>
+								</thead>
+								<tbody>
+									<c:forEach var="item" items="${boardList}" varStatus="status">
+										<tr>
+											<td>${status.count}</td>
+											<td><c:if test="${item.isImportant}">
+													<span class="important-tag">중요</span>
+												</c:if> <a
+												href="${pageContext.request.contextPath}/board/notice/detail?no=${item.no}">
+													${item.title} </a></td>
+											<td>${item.writer}</td>
+											<td>${item.regDate}</td>
+											<td>${item.views}</td>
+										</tr>
+									</c:forEach>
+									<tr>
+										<td>10</td>
+										<td><span class="important-tag">중요</span> <a href="#">새로운
+												사내 시스템 오픈 안내</a></td>
+										<td>관리자</td>
+										<td>2025-08-26</td>
+										<td>125</td>
+									</tr>
+									<tr>
+										<td>9</td>
+										<td><span class="important-tag">중요</span> <a href="#">정기
+												보안 업데이트 실시</a></td>
+										<td>관리자</td>
+										<td>2025-08-25</td>
+										<td>210</td>
+									</tr>
+									<tr>
+										<td>8</td>
+										<td><a href="#">부서별 워크숍 일정 공지</a></td>
+										<td>관리자</td>
+										<td>2025-08-24</td>
+										<td>88</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+				<div class="d-flex justify-content-between align-items-center mt-4">
+    <!-- 페이지네이션을 flex-grow:1 로 가운데 배치 -->
+    <div class="flex-grow-1 d-flex justify-content-center">
+        <nav aria-label="...">
+            <ul class="pagination mb-0">
+                <li class="page-item disabled"><a class="page-link"
+                    href="javascript:void(0)" tabindex="-1" aria-disabled="true">Previous</a></li>
+                <li class="page-item"><a class="page-link"
+                    href="javascript:void(0)">1</a></li>
+                <li class="page-item active" aria-current="page"><a
+                    class="page-link" href="javascript:void(0)">2</a></li>
+                <li class="page-item"><a class="page-link"
+                    href="javascript:void(0)">3</a></li>
+                <li class="page-item"><a class="page-link"
+                    href="javascript:void(0)">Next</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- 새 글 작성 버튼은 오른쪽 -->
+    <a href="${pageContext.request.contextPath}/boards/noticeinsert"
+        class="btn btn-primary ms-3">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+            viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor"
+            stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            <path stroke-dasharray="20" stroke-dashoffset="20"
+                d="M3 21h18">
+              <animate fill="freeze"
+                attributeName="stroke-dashoffset" dur="0.2s" values="20;0" />
+            </path>
+            <path stroke-dasharray="48" stroke-dashoffset="48"
+                d="M7 17v-4l10 -10l4 4l-10 10h-4">
+              <animate fill="freeze"
+                attributeName="stroke-dashoffset" begin="0.2s" dur="0.6s"
+                values="48;0" />
+            </path>
+            <path stroke-dasharray="8" stroke-dashoffset="8"
+                d="M14 6l4 4">
+              <animate fill="freeze"
+                attributeName="stroke-dashoffset" begin="0.8s" dur="0.2s"
+                values="8;0" />
+            </path>
+          </g>
+        </svg>
+        새 글 작성
+    </a>
+</div>
+<script>
+    // 페이지 로드 후 실행
+    document.addEventListener('DOMContentLoaded', function() {
+        // 드롭다운 메뉴 아이템을 모두 선택
+        const dropdownItems = document.querySelectorAll('.dropdown-menu .dropdown-item');
+        // 필터 버튼 선택
+        const filterBtn = document.getElementById('filterBtn');
+
+        // 각 아이템에 클릭 이벤트 리스너 추가
+        dropdownItems.forEach(item => {
+            item.addEventListener('click', function(event) {
+                // 기본 동작(링크 이동) 방지
+                event.preventDefault(); 
+                
+                // 클릭한 아이템의 텍스트를 가져와서
+                const selectedText = this.textContent;
+                
+                // 필터 버튼의 텍스트를 변경
+                filterBtn.textContent = selectedText;
+            });
+        });
+    });
+</script>
+
+<%@ include file="/module/footerPart.jsp"%>

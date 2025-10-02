@@ -1,0 +1,47 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<style>
+.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl{ max-width: 1450px !important;}
+.body-wrapper{ padding-top:50px !important;}
+html[data-boxed-layout=boxed] .container-fluid, html[data-boxed-layout=boxed] .container-lg, html[data-boxed-layout=boxed] 
+.container-md, html[data-boxed-layout=boxed] .container-sm, html[data-boxed-layout=boxed] .container-xl, html[data-boxed-layout=boxed] .container-xxl
+{max-width: 1450px !important;}
+
+
+.noti-item.is-unread { background: var(--bs-primary-bg-subtle); }
+/* 숫자 배지: 위치/겹침 고정 */
+#chatTotalBadge{
+  position: absolute !important;
+  top: -6px !important;
+  right: -6px !important;
+  z-index: 20 !important;
+
+  font-size: .70rem;
+  line-height: 1;
+  padding: .25rem .40rem;
+  min-width: 1.25rem;
+  text-align: center;
+}
+
+/* 부트스트랩이 .badge:empty를 숨기는 걸 막는다 (혹시 비어도 보이게) */
+.badge:empty { display: inline-block !important; }
+
+
+/* === 공통 도트 색 매핑: 일정 유형 코드 → 도트 색 === */
+.app-calendar .fc-ty-11001 { --fc-event-dot-border-color: var(--bs-primary); } /* 개인 */
+.app-calendar .fc-ty-11002 { --fc-event-dot-border-color: var(--bs-success); } /* 부서 */
+.app-calendar .fc-ty-11003 { --fc-event-dot-border-color: var(--bs-warning); } /* 전사 */
+
+/* 혹시 남아있는 막대(블록) 스타일은 약화 */
+.app-calendar .fc-daygrid-block-event {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+/* 도트 이벤트 제목 잘림 방지 */
+.app-calendar .fc-daygrid-dot-event .fc-event-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>

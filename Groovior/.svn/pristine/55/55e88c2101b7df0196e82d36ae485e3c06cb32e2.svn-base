@@ -1,0 +1,15 @@
+package kr.or.ddit.vo;
+
+import lombok.Data;
+
+
+// 프로젝트 전체적인 VO
+
+@Data
+public class ProjectFileVO {
+	
+	 private int prjctFileNo;		// 프로젝트 파일번호
+	 private int prjctNo;			// 프로젝트 번호
+	 private String fileTy;			// 파일 유형 
+	 private int fileGroup_No;		// 파일그룹번호 
+}

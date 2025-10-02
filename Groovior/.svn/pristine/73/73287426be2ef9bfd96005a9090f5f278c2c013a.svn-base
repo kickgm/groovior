@@ -1,0 +1,20 @@
+package kr.or.ddit.employee.facilities.equipWarehouse;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/equip")
+public class EquipWarehouseController {
+
+	@GetMapping("/eqlist")
+	public String eqlist() {
+		log.info("장비 목록 페이지실행....!");
+		return "facilities/eqlist";
+	}
+	
+}

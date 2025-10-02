@@ -1,0 +1,23 @@
+package kr.or.ddit.employee.project.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import kr.or.ddit.vo.FilesVO;
+import kr.or.ddit.vo.IssueVO;
+
+@Mapper
+public interface IissueMapper {
+
+	public List<IssueVO> issueList(int prjctNo);
+
+	public int generateFileGroupNo();
+
+	public void insert(IssueVO issueVO);
+
+	public void insertFile(FilesVO fileVO);
+
+	public IssueVO selectIssue(int issueNo);
+
+}

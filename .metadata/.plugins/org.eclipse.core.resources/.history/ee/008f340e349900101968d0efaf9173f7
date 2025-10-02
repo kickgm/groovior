@@ -1,0 +1,563 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+      <button class="btn btn-primary p-3 rounded-circle d-flex align-items-center justify-content-center customizer-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
+        <i class="icon ti ti-settings fs-7"></i>
+      </button>
+
+      <div class="offcanvas customizer offcanvas-end" tabindex="-1" id="offcanvasExample" aria-labelledby="offcanvasExampleLabel">
+        <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+          <h4 class="offcanvas-title fw-semibold" id="offcanvasExampleLabel">
+            Settings
+          </h4>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body h-n80" data-simplebar>
+          <h6 class="fw-semibold fs-4 mb-2">Theme</h6>
+
+          <div class="d-flex flex-row gap-3 customizer-box" role="group">
+            <input type="radio" class="btn-check light-layout" name="theme-layout" id="light-layout" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary rounded-2" for="light-layout">
+              <i class="icon ti ti-brightness-up fs-7 me-2"></i>Light
+            </label>
+
+            <input type="radio" class="btn-check dark-layout" name="theme-layout" id="dark-layout" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary rounded-2" for="dark-layout">
+              <i class="icon ti ti-moon fs-7 me-2"></i>Dark
+            </label>
+          </div>
+
+          <h6 class="mt-5 fw-semibold fs-4 mb-2">Theme Direction</h6>
+          <div class="d-flex flex-row gap-3 customizer-box" role="group">
+            <input type="radio" class="btn-check" name="direction-l" id="ltr-layout" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary" for="ltr-layout">
+              <i class="icon ti ti-text-direction-ltr fs-7 me-2"></i>LTR
+            </label>
+
+            <input type="radio" class="btn-check" name="direction-l" id="rtl-layout" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary" for="rtl-layout">
+              <i class="icon ti ti-text-direction-rtl fs-7 me-2"></i>RTL
+            </label>
+          </div>
+
+          <h6 class="mt-5 fw-semibold fs-4 mb-2">Theme Colors</h6>
+
+          <div class="d-flex flex-row flex-wrap gap-3 customizer-box color-pallete" role="group">
+            <input type="radio" class="btn-check" name="color-theme-layout" id="Blue_Theme" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary d-flex align-items-center justify-content-center" onclick="handleColorTheme('Blue_Theme')" for="Blue_Theme" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="BLUE_THEME">
+              <div class="color-box rounded-circle d-flex align-items-center justify-content-center skin-1">
+                <i class="ti ti-check text-white d-flex icon fs-5"></i>
+              </div>
+            </label>
+
+            <input type="radio" class="btn-check" name="color-theme-layout" id="Aqua_Theme" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary d-flex align-items-center justify-content-center" onclick="handleColorTheme('Aqua_Theme')" for="Aqua_Theme" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="AQUA_THEME">
+              <div class="color-box rounded-circle d-flex align-items-center justify-content-center skin-2">
+                <i class="ti ti-check text-white d-flex icon fs-5"></i>
+              </div>
+            </label>
+
+            <input type="radio" class="btn-check" name="color-theme-layout" id="Purple_Theme" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary d-flex align-items-center justify-content-center" onclick="handleColorTheme('Purple_Theme')" for="Purple_Theme" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="PURPLE_THEME">
+              <div class="color-box rounded-circle d-flex align-items-center justify-content-center skin-3">
+                <i class="ti ti-check text-white d-flex icon fs-5"></i>
+              </div>
+            </label>
+
+            <input type="radio" class="btn-check" name="color-theme-layout" id="green-theme-layout" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary d-flex align-items-center justify-content-center" onclick="handleColorTheme('Green_Theme')" for="green-theme-layout" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="GREEN_THEME">
+              <div class="color-box rounded-circle d-flex align-items-center justify-content-center skin-4">
+                <i class="ti ti-check text-white d-flex icon fs-5"></i>
+              </div>
+            </label>
+
+            <input type="radio" class="btn-check" name="color-theme-layout" id="cyan-theme-layout" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary d-flex align-items-center justify-content-center" onclick="handleColorTheme('Cyan_Theme')" for="cyan-theme-layout" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="CYAN_THEME">
+              <div class="color-box rounded-circle d-flex align-items-center justify-content-center skin-5">
+                <i class="ti ti-check text-white d-flex icon fs-5"></i>
+              </div>
+            </label>
+
+            <input type="radio" class="btn-check" name="color-theme-layout" id="orange-theme-layout" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary d-flex align-items-center justify-content-center" onclick="handleColorTheme('Orange_Theme')" for="orange-theme-layout" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="ORANGE_THEME">
+              <div class="color-box rounded-circle d-flex align-items-center justify-content-center skin-6">
+                <i class="ti ti-check text-white d-flex icon fs-5"></i>
+              </div>
+            </label>
+          </div>
+
+          <h6 class="mt-5 fw-semibold fs-4 mb-2">Layout Type</h6>
+          <div class="d-flex flex-row gap-3 customizer-box" role="group">
+            <div>
+              <input type="radio" class="btn-check" name="page-layout" id="vertical-layout" autocomplete="off" />
+              <label class="btn p-9 btn-outline-primary" for="vertical-layout">
+                <i class="icon ti ti-layout-sidebar-right fs-7 me-2"></i>Vertical
+              </label>
+            </div>
+            <div>
+              <input type="radio" class="btn-check" name="page-layout" id="horizontal-layout" autocomplete="off" />
+              <label class="btn p-9 btn-outline-primary" for="horizontal-layout">
+                <i class="icon ti ti-layout-navbar fs-7 me-2"></i>Horizontal
+              </label>
+            </div>
+          </div>
+
+          <h6 class="mt-5 fw-semibold fs-4 mb-2">Container Option</h6>
+
+          <div class="d-flex flex-row gap-3 customizer-box" role="group">
+            <input type="radio" class="btn-check" name="layout" id="boxed-layout" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary" for="boxed-layout">
+              <i class="icon ti ti-layout-distribute-vertical fs-7 me-2"></i>Boxed
+            </label>
+
+            <input type="radio" class="btn-check" name="layout" id="full-layout" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary" for="full-layout">
+              <i class="icon ti ti-layout-distribute-horizontal fs-7 me-2"></i>Full
+            </label>
+          </div>
+
+          <h6 class="fw-semibold fs-4 mb-2 mt-5">Sidebar Type</h6>
+          <div class="d-flex flex-row gap-3 customizer-box" role="group">
+            <a href="javascript:void(0)" class="fullsidebar">
+              <input type="radio" class="btn-check" name="sidebar-type" id="full-sidebar" autocomplete="off" />
+              <label class="btn p-9 btn-outline-primary" for="full-sidebar">
+                <i class="icon ti ti-layout-sidebar-right fs-7 me-2"></i>Full
+              </label>
+            </a>
+            <div>
+              <input type="radio" class="btn-check " name="sidebar-type" id="mini-sidebar" autocomplete="off" />
+              <label class="btn p-9 btn-outline-primary" for="mini-sidebar">
+                <i class="icon ti ti-layout-sidebar fs-7 me-2"></i>Collapse
+              </label>
+            </div>
+          </div>
+
+          <h6 class="mt-5 fw-semibold fs-4 mb-2">Card With</h6>
+
+          <div class="d-flex flex-row gap-3 customizer-box" role="group">
+            <input type="radio" class="btn-check" name="card-layout" id="card-with-border" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary" for="card-with-border">
+              <i class="icon ti ti-border-outer fs-7 me-2"></i>Border
+            </label>
+
+            <input type="radio" class="btn-check" name="card-layout" id="card-without-border" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary" for="card-without-border">
+              <i class="icon ti ti-border-none fs-7 me-2"></i>Shadow
+            </label>
+          </div>
+        </div>
+      </div>
+
+  <div class="dark-transparent sidebartoggler"></div>  
+<!-- 채팅 아이콘 버튼 (네비게이션에 있는 부분) -->
+<!-- 채팅 Offcanvas -->
+<div class="offcanvas offcanvas-end chat-offcanvas" tabindex="-1" id="chatDrawer" 
+     aria-labelledby="chatDrawerLabel" data-bs-backdrop="true">
+  
+  <!-- 채팅 헤더 -->
+  <div class="offcanvas-header border-bottom bg-primary text-white p-3">
+    <div class="d-flex align-items-center w-100">
+      <div class="d-flex align-items-center flex-grow-1">
+        <i class="ti ti-message-circle fs-6 me-2"></i>
+        <h5 class="offcanvas-title mb-0" id="chatDrawerLabel">채팅</h5>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <!-- 새 채팅 버튼 -->
+        <button type="button" class="btn btn-sm btn-light rounded-circle p-2" 
+                data-bs-toggle="modal" data-bs-target="#newChatModal" title="새 채팅">
+          <i class="ti ti-plus fs-5"></i>
+        </button>
+        <!-- 닫기 버튼 -->
+        <button type="button" class="btn-close btn-close-white" 
+                data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 채팅 내용 -->
+  <div class="offcanvas-body p-0 d-flex flex-column h-100">
+    
+    <!-- 채팅방 목록/대화 영역 전환 -->
+    <div class="chat-container d-flex flex-column h-100">
+      
+      <!-- 채팅방 목록 화면 -->
+      <div id="chatListView" class="chat-list-view h-100">
+        
+        <!-- 검색 바 -->
+        <div class="p-3 border-bottom">
+          <div class="input-group">
+            <span class="input-group-text bg-light border-0">
+              <i class="ti ti-search"></i>
+            </span>
+            <input type="text" class="form-control border-0 bg-light" 
+                   placeholder="채팅방 검색..." id="chatSearchInput">
+          </div>
+        </div>
+
+        <!-- 채팅방 목록 -->
+        <div class="chat-room-list flex-grow-1" style="overflow-y: auto;">
+          
+          <!-- 즐겨찾기 채팅방 -->
+          <div class="p-3 border-bottom">
+            <small class="text-muted fw-semibold">즐겨찾기</small>
+          </div>
+          
+          <!-- 개별 채팅방 아이템 -->
+          <div class="chat-room-item d-flex align-items-center p-3 border-bottom position-relative" 
+               data-room-id="room1" data-room-type="group" data-room-name="개발팀 회의">
+            <div class="position-relative">
+              <!-- 프로필 이미지 또는 그룹 아바타 -->
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" 
+                   style="width: 50px; height: 50px; font-size: 18px; font-weight: bold;">
+                개
+              </div>
+              <!-- 온라인 상태 표시 (개인 채팅만) -->
+              <span class="position-absolute bottom-0 end-0 bg-success border border-white rounded-circle" 
+                    style="width: 14px; height: 14px;"></span>
+            </div>
+            
+            <div class="ms-3 flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start">
+                <h6 class="mb-1 fw-semibold">개발팀 회의</h6>
+                <small class="text-muted">14:30</small>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <p class="mb-0 text-muted small text-truncate pe-2">김지후: 내일 회의 준비 완료했습니다!</p>
+                <span class="badge bg-danger rounded-pill">2</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 개인 채팅 -->
+          <div class="chat-room-item d-flex align-items-center p-3 border-bottom position-relative" 
+               data-room-id="user123" data-room-type="private" data-room-name="이유진">
+            <div class="position-relative">
+              <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center" 
+                   style="width: 50px; height: 50px;">
+                <img src="https://via.placeholder.com/50" class="rounded-circle" 
+                     style="width: 50px; height: 50px;" alt="이유진">
+              </div>
+              <span class="position-absolute bottom-0 end-0 bg-success border border-white rounded-circle" 
+                    style="width: 14px; height: 14px;"></span>
+            </div>
+            
+            <div class="ms-3 flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start">
+                <h6 class="mb-1 fw-semibold">이유진</h6>
+                <small class="text-muted">11:45</small>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <p class="mb-0 text-muted small text-truncate pe-2">네, 확인했습니다! 👍</p>
+                <span class="badge bg-danger rounded-pill">1</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 그룹 채팅 -->
+          <div class="chat-room-item d-flex align-items-center p-3 border-bottom position-relative" 
+               data-room-id="room2" data-room-type="group" data-room-name="디자인팀">
+            <div class="position-relative">
+              <div class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center" 
+                   style="width: 50px; height: 50px; font-size: 18px; font-weight: bold;">
+                디
+              </div>
+            </div>
+            
+            <div class="ms-3 flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start">
+                <h6 class="mb-1 fw-semibold">디자인팀</h6>
+                <small class="text-muted">어제</small>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <p class="mb-0 text-muted small text-truncate pe-2">박민수: 시안 검토 부탁드려요</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 더 많은 채팅방들... -->
+          <div class="chat-room-item d-flex align-items-center p-3 border-bottom position-relative" 
+               data-room-id="user456" data-room-type="private" data-room-name="김형준">
+            <div class="position-relative">
+              <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" 
+                   style="width: 50px; height: 50px;">
+                <img src="https://via.placeholder.com/50" class="rounded-circle" 
+                     style="width: 50px; height: 50px;" alt="김형준">
+              </div>
+              <!-- 오프라인 상태 -->
+              <span class="position-absolute bottom-0 end-0 bg-secondary border border-white rounded-circle" 
+                    style="width: 14px; height: 14px;"></span>
+            </div>
+            
+            <div class="ms-3 flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start">
+                <h6 class="mb-1 fw-semibold">김형준</h6>
+                <small class="text-muted">2일 전</small>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <p class="mb-0 text-muted small text-truncate pe-2">프로젝트 일정 조율 필요합니다</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 개별 채팅 대화 화면 -->
+      <div id="chatConversationView" class="chat-conversation-view d-flex flex-column h-100 d-none">
+        
+        <!-- 대화 헤더 -->
+        <div class="chat-conversation-header d-flex align-items-center p-3 border-bottom bg-light">
+          <button class="btn btn-sm btn-outline-secondary me-3" id="backToChatList">
+            <i class="ti ti-arrow-left"></i>
+          </button>
+          <div class="d-flex align-items-center flex-grow-1">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" 
+                 style="width: 40px; height: 40px; font-size: 16px; font-weight: bold;" id="chatAvatarConv">
+              개
+            </div>
+            <div>
+              <h6 class="mb-0 fw-semibold" id="chatTitleConv">개발팀 회의</h6>
+              <small class="text-muted" id="chatStatusConv">3명 참여중</small>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+			<button class="btn btn-outline-primary d-flex align-items-center gap-1 js-gooroomee-call"
+			        id="btnGooroomeeCall"
+			        data-chat-room-no="${param.roomNo != null ? param.roomNo : chatRoomNo}"
+			        data-username="${sessionScope.empVO.empNm}">
+			  <i class="ti ti-phone"></i><span class="d-none d-sm-inline">화상회의</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 메시지 영역 -->
+        <div class="chat-messages flex-grow-1 p-3" style="overflow-y: auto; max-height: calc(100vh - 200px);">
+          
+          <!-- 날짜 구분선 -->
+          <!-- <div class="text-center my-3">
+            <span class="badge bg-light text-dark">2024년 1월 15일</span>
+          </div> -->
+
+
+        </div>
+
+        <!-- 메시지 입력 영역 -->
+        <div class="chat-input-area p-3 border-top bg-white">
+          <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-outline-secondary btn-sm" title="파일첨부">
+              <i class="ti ti-paperclip"></i>
+            </button>
+            <!-- 숨은 파일 입력 -->
+		<input type="file" id="chatFileInput" class="d-none" multiple
+       			accept="image/*,application/pdf,.zip,.7z,.doc,.docx,.xls,.xlsx,.ppt,.pptx" />
+            <div class="flex-grow-1">
+              <div class="input-group">
+                <input type="text" class="form-control border-0 bg-light" 
+                       placeholder="메시지를 입력하세요..." id="messageInput">
+                <button class="btn btn-primary" type="submit" id="sendMessageBtn">
+                  <i class="ti ti-send"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 새 채팅 만들기 모달 (기존 코드와 동일하게 사용) -->
+<div class="modal fade" id="newChatModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">새 채팅</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <!-- 탭 전환 -->
+        <ul class="nav nav-pills mb-3" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#individual-chat">개인 채팅</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#group-chat">그룹 채팅</button>
+          </li>
+        </ul>
+
+        <!-- 사용자 검색 -->
+        <div class="input-group mb-3">
+          <span class="input-group-text"><i class="ti ti-search"></i></span>
+          <input type="text" class="form-control" placeholder="이름으로 검색...">
+        </div>
+
+        <!-- 탭 내용 -->
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="individual-chat">
+            <!-- 개인 채팅용 사용자 목록 -->
+            <div id="individualList" class="list-group" style="max-height:320px; overflow:auto;"></div>
+          </div>
+			<div class="tab-pane fade" id="group-chat">
+			  <div id="groupList" class="list-group" style="max-height:320px; overflow:auto;"></div>
+			  <div class="mt-3">
+			    <input type="text" id="groupRoomName" class="form-control" placeholder="그룹 채팅방 이름">
+			  </div>
+			</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+        <button type="button" id="chatStart" class="btn btn-primary">채팅 시작</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 커스텀 CSS -->
+<style>
+  /* 채팅 Offcanvas 스타일 */
+  .chat-offcanvas {
+    width: 400px !important;
+  }
+  
+  @media (max-width: 768px) {
+    .chat-offcanvas {
+      width: 100% !important;
+    }
+  }
+
+  /* 채팅방 목록 아이템 */
+  .chat-room-item {
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .chat-room-item:hover {
+    background-color: #f8f9fa;
+  }
+
+  .chat-room-item.active {
+    background-color: #e3f2fd;
+    border-left: 4px solid #2196f3;
+  }
+
+  /* 메시지 버블 */
+.message-bubble{
+  overflow-wrap:anywhere;   /* 최신 브라우저 */
+  word-break:break-word;    /* 사파리/레거시 */
+  word-wrap:break-word;     /* 레거시 */
+  white-space:pre-wrap;     /* 개행 보존 + 줄바꿈 허용 */
+}
+
+  .message-bubble:first-child::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 0;
+    height: 0;
+  }
+
+  /* 상대방 메시지 꼬리 */
+  .message-group .message-bubble.bg-light:first-child::before {
+    left: -8px;
+    border-top: 8px solid #f8f9fa;
+    border-right: 8px solid transparent;
+  }
+
+  /* 내 메시지 꼬리 */
+  .message-group .message-bubble.bg-primary:first-child::before {
+    right: -8px;
+    border-top: 8px solid #0d6efd;
+    border-left: 8px solid transparent;
+  }
+
+  /* 채팅 입력창 */
+  .chat-input-area input:focus {
+    box-shadow: none;
+    border-color: transparent;
+  }
+
+  /* 온라인 상태 점 */
+  .position-absolute.bg-success {
+    border: 2px solid white !important;
+  }
+
+  /* 스크롤바 커스텀 */
+  .chat-room-list::-webkit-scrollbar,
+  .chat-messages::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .chat-room-list::-webkit-scrollbar-track,
+  .chat-messages::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  .chat-room-list::-webkit-scrollbar-thumb,
+  .chat-messages::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+  }
+
+
+/* 목록의 오른쪽 텍스트 영역이 flex-grow-1인 경우 */
+.chat-room-item .flex-grow-1{ min-width:0; }
+
+/* “마지막 메시지” 한 줄 말줄임 강제 */
+.chat-room-item .lastline{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.chat-room-item .rounded-circle,
+.chat-conversation-header .rounded-circle{
+  display:flex; align-items:center; justify-content:center;
+  line-height:1;                 /* 글자 위아래 여백 축 */
+  font-weight:700;
+}
+
+
+</style>
+
+<!-- JavaScript for Chat Functionality -->
+<!-- SockJS -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+
+<!-- STOMP -->
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<!-- 채팅 JS -->
+<script src="${pageContext.request.contextPath }/resources/assets/js/chat-common.js"
+        data-cpath="${pageContext.request.contextPath}"
+        data-myempno="${sessionScope.empVO.empNo}"
+        defer></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/js/vendor.min.js"></script>
+  <!-- Import Js Files -->
+  <script src="${pageContext.request.contextPath }/resources/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/libs/simplebar/dist/simplebar.min.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/js/theme/app.minisidebar.init.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/js/theme/theme.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/js/theme/app.min.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/js/theme/sidebarmenu.js"></script>
+  <!-- 알림 -->
+  <script src="${pageContext.request.contextPath }/resources/assets/js/notification-comm.js" data-cpath="${pageContext.request.contextPath}" defer></script>
+
+  <!-- solar icons -->
+  <script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js"></script>
+
+  <!-- tabler icon css -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+
+  <!-- highlight.js (code view) -->
+  <script src="${pageContext.request.contextPath }/resources/assets/js/highlights/highlight.min.js"></script>
+  <script>
+  hljs.initHighlightingOnLoad();
+
+
+  document.querySelectorAll("pre.code-view > code").forEach((codeBlock) => {
+    codeBlock.textContent = codeBlock.innerHTML;
+  });
+</script>
+  <script src="${pageContext.request.contextPath }/resources/assets/libs/owl.carousel/dist/owl.carousel.min.js"></script>
+
+  

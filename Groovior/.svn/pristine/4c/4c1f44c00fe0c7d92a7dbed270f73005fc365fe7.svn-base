@@ -1,0 +1,18 @@
+package kr.or.ddit.vo;
+
+import lombok.Data;
+
+@Data
+public class EqpmnHistVO {
+	
+		private Long eqpmnHistNo;   // 장비 이력 번호 (PK)
+	    private Long eqpmnNo;       // 장비 번호
+	    private String empNo;       // 사원 번호
+	    private String reqstDt;     // 신청 일시
+	    private String resveStartDt;// 예약 시작 일시
+	    private String resveEndDt;  // 예약 종료 일시
+	    private String rturnDt;     // 반납 일시
+	    private String sptNm;       // 지원 부서명
+	    private String memo;        // 비고/메모
+	}
+

@@ -1,0 +1,22 @@
+package kr.or.ddit.employee.attendance.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/attdance")
+public class AttendanceController {
+	
+	@GetMapping("/")
+	public String index() {
+		return "main/index";
+	}
+	@GetMapping("attd") 
+	public String attd() {
+		return "main/attendence";
+	}
+}

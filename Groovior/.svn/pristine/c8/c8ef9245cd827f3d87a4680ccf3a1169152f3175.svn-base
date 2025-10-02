@@ -1,0 +1,89 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<%@ include file="/module/headPart.jsp"%>
+<%@ include file="/module/aside.jsp"%>
+
+<div class="body-wrapper">
+  <div class="container">
+    <div class="card shadow-sm mt-4">
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">설문 참여</h5>
+        <!-- ✅ 익명 참여 여부 -->
+ 
+      </div>
+      <div class="card-body">
+        
+        <!-- 설문 기본 정보 -->
+        <h4 class="fw-bold mb-3">[예시] 사내 복지 만족도 조사</h4>
+        <p class="text-muted">설문 기간 : 2025.08.25 ~ 2025.08.28</p>
+        <p class="mb-4">본 설문은 사내 복지제도 개선을 위한 기초자료로 사용됩니다.</p>
+        
+        <!-- 설문 문항 -->
+        <form>
+          <!-- 문항 1 -->
+          <div class="mb-4">
+            <label class="fw-semibold mb-2">1. 현재 회사 복지제도에 전반적으로 만족하시나요?</label>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="q1" id="q1-1">
+              <label class="form-check-label" for="q1-1">매우 만족</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="q1" id="q1-2">
+              <label class="form-check-label" for="q1-2">만족</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="q1" id="q1-3">
+              <label class="form-check-label" for="q1-3">보통</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="q1" id="q1-4">
+              <label class="form-check-label" for="q1-4">불만족</label>
+            </div>
+          </div>
+
+          <!-- 문항 2 -->
+          <div class="mb-4">
+            <label class="fw-semibold mb-2">2. 가장 개선이 필요하다고 생각하는 복지 항목은 무엇인가요?</label>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="q2-1">
+              <label class="form-check-label" for="q2-1">식사/간식 지원</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="q2-2">
+              <label class="form-check-label" for="q2-2">사내 동호회 지원</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="q2-3">
+              <label class="form-check-label" for="q2-3">휴가 제도</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="q2-4">
+              <label class="form-check-label" for="q2-4">건강 검진/헬스 지원</label>
+            </div>
+          </div>
+
+          <!-- 문항 3 -->
+          <div class="mb-4">
+            <label class="fw-semibold mb-2">3. 자유롭게 의견을 작성해주세요.</label>
+            <textarea class="form-control" rows="3" placeholder="의견을 입력해주세요."></textarea>
+          </div>
+
+          <!-- 문항 4 (추가된 질문) -->
+          <div class="mb-4">
+            <label class="fw-semibold mb-2">4. 앞으로 새롭게 도입되었으면 하는 복지가 있다면 무엇인가요?</label>
+            <input type="text" class="form-control" placeholder="예: 재택근무 확대, 문화생활 지원 등">
+          </div>
+
+          <!-- 제출 버튼 -->
+          <div class="text-center mt-4">
+            <button type="button" class="btn btn-primary px-4">제출하기</button>
+            <a href="${pageContext.request.contextPath}/main/survey" 
+               class="btn btn-secondary px-4">취소</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%@ include file="/module/footerPart.jsp"%>

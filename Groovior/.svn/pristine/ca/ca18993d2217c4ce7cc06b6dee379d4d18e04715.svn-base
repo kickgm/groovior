@@ -1,0 +1,18 @@
+package kr.or.ddit.vo;
+
+import lombok.Data;
+
+@Data
+public class MtrilVO {
+
+	
+	    private String mtrilId;       // 자재ID (SEQ_MTRIL)
+	    private String mtrilTy;       // 자재유형 (공통코드 16001)
+	    private String unit;          // 단위 (공통코드 14001)
+	    private String mtrilNm;       // 자재명
+	    private int stock;            // 수량
+	    private int minStock;         // 최소재고수량
+	    private Integer fileGroupNo;  // 파일그룹번호 (nullable)
+	    private String mtrilDc;       // 자재설명 (nullable)
+	
+}

@@ -1,0 +1,20 @@
+package kr.or.ddit.manager.adequip;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/adequip")
+public class adequipWarehouse {
+	
+	@GetMapping("/adeqlist")
+	public String adeqlist() {
+		log.info("관리자장비 목록 페이지실행....!");
+		return "facilities/adeqlist";
+	}
+	
+}

@@ -1,0 +1,82 @@
+// GooroomeeController.java
+package kr.or.ddit.common.chatting.controller;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import kr.or.ddit.common.chatting.service.IChatService;
+import kr.or.ddit.common.chatting.service.IGooroomeeService;
+import kr.or.ddit.vo.ChatMessageVO;
+import kr.or.ddit.vo.CustomUser;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+// 요청 DTO
+record StartReq(String chatRoomNo, String username) {}
+
+@RestController
+@RequestMapping("/api/gooroomee")
+@RequiredArgsConstructor
+public class GooroomeeController {
+
+  private final IGooroomeeService service;                               // API 호출자
+  private final IChatService chatService;
+  private final SimpMessagingTemplate messagingTemplate;      // STOMP 브로드캐스트
+  private final Map<String, Bind> binding = new ConcurrentHashMap<>();
+  private record Bind(String roomId, String roomUrlId) {}
+  
+  @PostMapping("/start")
+  public ResponseEntity<?> start(@RequestBody Map<String, Object> req,
+          @AuthenticationPrincipal CustomUser user) {
+	  try {
+		    String roomNo = String.valueOf(req.get("chatRoomNo"));
+		    if (roomNo == null || roomNo.isBlank()) {
+		      return ResponseEntity.badRequest().body(Map.of("error", "chatRoomNo is required"));
+		    }
+		    String username = String.valueOf(
+		        req.getOrDefault("username",
+		            (user != null && user.getMember() != null) ? user.getMember().getEmpNm() : "Guest")
+		    );
+
+		    // 2) 방 생성(최초 1회): roomUrlId를 지정해 공유용 고정 URL 확보
+		    Bind bind = binding.computeIfAbsent(roomNo, key -> {
+		      try {
+		        String roomUrlId = "gw-" + key;           // ex) gw-123
+		        String roomId = service.createRoom("Chat " + key, roomUrlId); // 오버로드 메서드 (아래 참고)
+		        return new Bind(roomId, roomUrlId);
+		      } catch (Exception e) { throw new RuntimeException(e); }
+		    });
+
+		    // 3) 각 사용자별 OTP URL 발급 (여기서 만든 URL은 절대 DB/채팅에 남기지 말 것)
+		    String joinUrl  = service.getJoinUrl(bind.roomId(), username);
+
+		    // 4) 시스템 메시지는 '회의 시작' 알림만 저장 (링크 없음)
+		    ChatMessageVO m = new ChatMessageVO();
+		    m.setChatRoomNo(Integer.parseInt(roomNo));
+		    m.setMsgWrtDt(LocalDateTime.now());   // ✅ 명시적으로 타임스탬프 세팅
+		    m.setEmpNo(user.getMember().getEmpNo());
+		    m.setEmpNm(username);
+		    m.setMsgTy("04001");                 // 회의 알림 타입(임의 코드)
+		    m.setMsgCn("[화상회의 시작]");       // ❗️링크 금지
+		    chatService.saveMessage(m);
+
+		    // 5) 클라이언트로는 joinUrl(개인용) + shareUrl(안내용) 반환
+		    String shareUrl = "https://biz.gooroomee.com/" + bind.roomUrlId(); // 고정 안내용 링크 (옵션)
+		    return ResponseEntity.ok(Map.of(
+		        "roomId", bind.roomId(),
+		        "joinUrl", joinUrl,
+		        "shareUrl", shareUrl
+		    ));
+		  } catch (Exception e) {
+		    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+		        .body(Map.of("error", e.getMessage()));
+		  }
+  }
+}

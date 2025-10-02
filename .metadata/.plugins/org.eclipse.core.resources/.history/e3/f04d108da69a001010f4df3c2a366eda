@@ -1,0 +1,63 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<style>
+.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl{ max-width: 1450px !important;}
+.body-wrapper{ padding-top:50px !important;}
+html[data-boxed-layout=boxed] .container-fluid, html[data-boxed-layout=boxed] .container-lg, html[data-boxed-layout=boxed] 
+.container-md, html[data-boxed-layout=boxed] .container-sm, html[data-boxed-layout=boxed] .container-xl, html[data-boxed-layout=boxed] .container-xxl
+{max-width: 1450px !important;}
+
+
+.noti-item.is-unread { background: var(--bs-primary-bg-subtle); }
+/* 숫자 배지: 위치/겹침 고정 */
+#chatTotalBadge{
+  position: absolute !important;
+  top: -6px !important;
+  right: -6px !important;
+  z-index: 20 !important;
+
+  font-size: .70rem;
+  line-height: 1;
+  padding: .25rem .40rem;
+  min-width: 1.25rem;
+  text-align: center;
+}
+
+/* 부트스트랩이 .badge:empty를 숨기는 걸 막는다 (혹시 비어도 보이게) */
+.badge:empty { display: inline-block !important; }
+
+/* 이벤트 알약 모양 + 왼쪽 막대 (dayGrid) */
+.fc .fc-daygrid-event { border: 0 !important; background: transparent !important; }
+
+.fc .fc-daygrid-event .fc-event-main{
+  /* 부모(<a>)에 준 배경/글자색을 그대로 쓰게 함 */
+  background: inherit !important;
+  color: inherit !important;
+
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px 999px 999px 6px; /* 오른쪽만 라운드 */
+  padding-left: 8px !important;       /* 텍스트와 막대 간격 */
+}
+
+/* 왼쪽 막대: 배경색을 물려받아 채도↑/밝기↓ */
+.fc .fc-daygrid-event .fc-event-main::before{
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0; width: 6px;
+  background: inherit;                       /* 이벤트 배경색 그대로 */
+  filter: saturate(140%) brightness(85%);    /* 탁함 없이 진하게 */
+  border-radius: 6px 0 0 6px;
+}
+
+/* timeGrid(주/일 보기)도 쓰면 */
+.fc .fc-timegrid-event .fc-event-main{
+  background: inherit !important;
+  color: inherit !important;
+  position: relative; overflow: hidden;
+}
+.fc .fc-timegrid-event .fc-event-main::before{
+  content: ""; position: absolute; left:0; top:0; bottom:0; width:4px;
+  background: inherit; filter: saturate(140%) brightness(85%);
+}
+</style>

@@ -1,0 +1,16 @@
+package kr.or.ddit.vo;
+
+import lombok.Data;
+
+@Data
+public class MtrilHistVO {
+	 private Integer mtrilHistNo;  // 자재이력번호 (PK)
+	    private String mtrilId;       // 자재ID (FK → MTRIL.mtrilId)
+	    private String empNo;         // 사원번호 (6자리 + 순번 3자리)
+	    private String inoutTy;       // 입출고유형 ("1" = 입고, "0" = 출고)
+	    private int inoutQy;      // 입출고수량
+	    private String inoutDt;         // 입출고일시
+	    private String sptNm;         // 현장명
+	    private String memo;          // 메모 (nullable)
+	
+}

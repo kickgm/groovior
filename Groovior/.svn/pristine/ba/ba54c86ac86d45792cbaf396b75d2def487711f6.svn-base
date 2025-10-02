@@ -1,0 +1,443 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/assets/libs/sweetalert2/dist/sweetalert2.min.css">
+
+<style>
+/* ✅ estimate.jsp 상단 <style> 또는 공용 CSS에 추가 */
+.table-hover tbody tr:hover {
+  background-color: #f5f9fc; /* modernize 톤의 옅은 블루/그레이 */
+  cursor: pointer;
+}
+
+
+</style>
+
+
+</head>
+  <%@ include file="/module/header.jsp" %>
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+<div class="body-wrapper">
+	<div class="container">
+	
+	
+	
+	            <!-- 상단 브레드크럼 (고정 텍스트) -->
+<div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+  <div class="card-body px-4 py-3">
+    <div class="row align-items-center">
+      <div class="col-9">
+        <h4 class="fw-semibold mb-8">프로젝트</h4>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a class="text-muted text-decoration-none" href="/main/dashboard">Home</a>
+            </li>
+            <li class="breadcrumb-item">
+              <a class="text-muted text-decoration-none" href="/project/dashboard">Project</a>
+            </li>
+            <li class="breadcrumb-item" aria-current="page">Estimate</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+        
+		<%@ include file="/WEB-INF/views/project/carousels.jsp"%>
+		
+	
+<!-- ...생략... -->
+
+<div class="row align-items-center mb-3">
+  <!-- 좌측: Total Income 카드 -->
+  <div class="col-md-6">
+    <div class="card text-bg-success">
+      <div class="card-body text-white">
+        <div class="d-flex flex-row align-items-center">
+          <div class="round-40 rounded-circle d-flex align-items-center justify-content-center bg-white">
+            <i class="ti ti-credit-card fs-6 text-success"></i>
+          </div>
+          <div class="ms-3">
+            <h4 class="mb-0 text-white fs-6">Total Income</h4>
+            <span class="text-white-50">Income</span>
+          </div>
+         <div class="ms-auto">
+  <h2 id="totalIncome" class="fs-7 mb-0 text-white">₩40,500,000</h2>
+</div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 우측: 자료 등록 버튼 -->
+  <div class="col-md-6 d-flex justify-content-end">
+    <button type="button" class="btn btn-secondary" id="uploadBtn" value="upload">견적 등록</button>
+  </div>
+</div>
+
+<!-- ✅ 테이블 목록 래퍼 추가 -->
+<div class="tab-content border rounded-3 p-3">
+
+  <table class="table table-hover text-nowrap mb-0 align-middle">
+    <thead class="text-dark fs-4">
+      <tr>
+        <th><h6 class="fs-4 fw-semibold mb-0">File Name</h6></th>
+        <th><h6 class="fs-4 fw-semibold mb-0">User</h6></th>
+        <th><h6 class="fs-4 fw-semibold mb-0">Date</h6></th>
+        <th class="text-end"><h6 class="fs-4 fw-semibold mb-0">Cost</h6></th>
+        <!-- ✅ 액션 컬럼 추가 -->
+        <th class="text-end"><h6 class="fs-4 fw-semibold mb-0">Func</h6></th>
+      </tr>
+    </thead>
+
+
+<%-- 		<tbody>
+		  <c:forEach var="est" items="${estimateList}">
+		    <tr class="js-row-link" data-estimate-id="${est.no}">
+		      <td>
+		        <h6 class="fs-4 fw-semibold mb-0">
+		          <a class="link-dark text-decoration-none"
+		             href="${pageContext.request.contextPath}/estimate/detail.do?no=${est.no}">
+		            ${est.title}
+		          </a>
+		        </h6>
+		        <span class="text-muted small">${est.fileSizeHuman}</span>
+		      </td>
+		      <!-- 나머지 컬럼들 -->
+		    </tr>
+		  </c:forEach>
+</tbody> --%>
+
+    <tbody>
+      <!-- Row 1 -->
+      <tr>
+        <td>
+          <div class="d-flex align-items-center">
+            <span class="round-40 bg-primary-subtle text-primary d-flex align-items-center justify-content-center rounded-circle me-3">
+              <i class="ti ti-file-spreadsheet fs-6"></i>
+            </span>
+            <div>
+              <h6 class="fs-4 fw-semibold mb-0">견적서_24Q3.xlsx</h6>
+              <span class="text-muted small">1.8 MB</span>
+            </div>
+          </div>
+        </td>
+
+        <td>
+          <div class="d-flex align-items-center">
+            <img src="${pageContext.request.contextPath}/resources/assets/images/profile/user-3.jpg" class="rounded-circle" width="36" height="36" alt="김민수">
+            <div class="ms-2">
+              <div class="fw-semibold">김민수</div>
+              <div class="text-muted small">mkim@example.com</div>
+            </div>
+          </div>
+        </td>
+
+        <td><span class="text-muted">2025-08-20 14:22</span></td>
+
+        <td class="text-end">
+          <h6 class="fs-4 fw-semibold mb-0">₩40,500,000</h6>
+        </td>
+
+        <!-- ✅ 테이블 끝(오른쪽)에 버튼 그룹 추가 -->
+        <td class="text-end">
+          <div class="btn-group">
+            <a href="javascript:void(0)" class="btn btn-outline-secondary px-3 py-1" title="다운로드">
+              <i class="ti ti-download fs-5"></i>
+            </a>
+            <a href="javascript:void(0)" class="btn btn-outline-danger px-3 py-1 js-delete-file" title="삭제">
+              <i class="ti ti-trash fs-5"></i>
+            </a>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>
+<!-- ✅ /tab-content 래퍼 끝 -->
+
+<!-- ...생략... -->
+
+		
+  </div> <!-- /.container -->
+</div> <!-- /.body-wrapper -->
+
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+
+<%@ include file="/module/footerPart.jsp" %>
+
+
+<!-- 견적 등록 모달 -->
+<div class="modal fade" id="estimateModal" tabindex="-1" aria-labelledby="estimateModalLabel"
+     aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-3">
+      <div class="modal-header">
+        <h5 class="modal-title" id="estimateModalLabel">견적 등록</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+
+      <form id="estimateForm" enctype="multipart/form-data">
+        <div class="modal-body">
+          <!-- 제목 -->
+          <div class="mb-3">
+            <label for="estTitle" class="form-label">제목</label>
+            <input type="text" class="form-control" id="estTitle" name="title" placeholder="예) 2025-3분기 인테리어 공사 견적">
+          </div>
+
+          <!-- 견적비용 -->
+          <div class="mb-3">
+            <label for="estPriceDisplay" class="form-label">견적비용</label>
+            <div class="input-group">
+              <span class="input-group-text">₩</span>
+              <!-- 표시용(콤마) -->
+              <input type="text" class="form-control" id="estPriceDisplay" inputmode="numeric" placeholder="예) 40,500,000">
+              <!-- 실제 전송용(숫자) -->
+              <input type="hidden" id="estPrice" name="price">
+            </div>
+            <div class="form-text">숫자만 입력해도 자동으로 천단위로 표시됩니다.</div>
+          </div>
+
+          <!-- 파일 업로드 -->
+          <div class="mb-3">
+            <label for="estFile" class="form-label">파일 업로드</label>
+            <input class="form-control" type="file" id="estFile" name="file"
+                   accept=".xlsx,.xls,.pdf,.doc,.docx,.hwp,.hwpx">
+            <div class="form-text">엑셀/문서/PDF 업로드 가능</div>
+          </div>
+
+          <!-- 내용 -->
+          <div class="mb-3">
+            <label for="estContent" class="form-label">내용</label>
+            <textarea class="form-control" id="estContent" name="content" rows="6"
+                      placeholder="견적 상세 내용을 입력하세요."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">취소</button>
+          <button type="submit" class="btn btn-primary">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+<script src="${pageContext.request.contextPath}/resources/assets/libs/sweetalert2/dist/sweetalert2.min.js"></script>
+
+<script>
+  // jQuery가 footerPart.jsp에서 로드된 뒤 실행됨
+  $(document).on("click", ".js-delete-file", function (e) {
+    e.preventDefault();
+    const row = $(this).closest("tr");
+
+    Swal.fire({
+      title: "삭제하시겠습니까?",
+      text: "삭제 후에는 복구할 수 없습니다.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "삭제",
+      cancelButtonText: "취소"
+    }).then((result) => {
+      if (result.isConfirmed) {
+        // TODO: 실제 삭제 API 호출
+        // $.post("${pageContext.request.contextPath}/estimate/deleteFile.do", { fileId: row.data("file-id") })
+        //  .done(() => {
+        //    row.remove();
+        //    Swal.fire("삭제 완료!", "파일이 삭제되었습니다.", "success");
+        //  })
+        //  .fail(() => {
+        //    Swal.fire("실패", "삭제 중 오류가 발생했습니다.", "error");
+        //  });
+
+        // 데모: 화면에서만 제거
+        row.remove();
+        Swal.fire("삭제 완료!", "파일이 삭제되었습니다.", "success");
+      }
+    });
+  });
+  
+  
+  
+  // ✅ '견적 등록' 버튼 클릭 시 모달 오픈
+  document.getElementById('uploadBtn')?.addEventListener('click', function () {
+    const modal = new bootstrap.Modal(document.getElementById('estimateModal'));
+    modal.show();
+  });
+
+  // ✅ 숫자만 뽑아오는 헬퍼
+  function onlyDigits(value) {
+    return (value || '').replace(/[^\d]/g, '');
+  }
+
+  // ✅ 표시용 인풋 ↔ 실제 값(hidden) 동기화
+  const priceDisplayEl = document.getElementById('estPriceDisplay');
+  const priceHiddenEl  = document.getElementById('estPrice');
+
+  priceDisplayEl.addEventListener('input', function () {
+    const digits = onlyDigits(this.value);
+    // 화면 표시용: 천단위 콤마
+    this.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+    // 서버 전송용: 순수 숫자
+    priceHiddenEl.value = digits || '';
+  });
+
+  // ✅ 폼 제출 (AJAX 예시) — 실제 URL/파라미터에 맞게 수정하세요
+  document.getElementById('estimateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    // 간단 검증
+    if (!this.title.value?.trim()) {
+      Swal.fire("확인", "제목을 입력하세요.", "info");
+      return;
+    }
+    if (!priceHiddenEl.value) {
+      Swal.fire("확인", "견적비용을 입력하세요.", "info");
+      return;
+    }
+
+    // FormData 구성
+    const fd = new FormData(this);
+    // 예시 URL: /estimate/insert.do (프로젝트에 맞춰 변경)
+    // $.ajax({
+    //   url: "${pageContext.request.contextPath}/estimate/insert.do",
+    //   type: "POST",
+    //   processData: false,
+    //   contentType: false,
+    //   data: fd
+    // }).done(function () {
+    //   Swal.fire("등록 완료", "견적이 등록되었습니다.", "success");
+    //   bootstrap.Modal.getInstance(document.getElementById('estimateModal')).hide();
+    //   // TODO: 목록 리프레시
+    // }).fail(function () {
+    //   Swal.fire("실패", "등록 중 오류가 발생했습니다.", "error");
+    // });
+
+    // 데모: 서버 연동 전 테스트용 알림
+    Swal.fire("등록 완료(테스트)", "폼 데이터가 정상 구성되었습니다.", "success");
+    bootstrap.Modal.getInstance(document.getElementById('estimateModal')).hide();
+  });
+  
+  
+  
+  
+  $(function () {
+	    const $priceDisplay = $('#estPriceDisplay');
+	    const $priceHidden  = $('#estPrice');
+	    const $totalIncome  = $('#totalIncome');
+	    const modalEl       = document.getElementById('estimateModal');
+
+	    // 모달 열기: getInstance로 재사용, 없으면 생성
+	    $('#uploadBtn').on('click', function () {
+	      const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+	      modal.show();
+	    });
+
+	    // 모달이 완전히 닫힌 뒤에 인스턴스 정리(백드롭/스크롤 상태 깔끔)
+	    modalEl.addEventListener('hidden.bs.modal', function () {
+	      const inst = bootstrap.Modal.getInstance(modalEl);
+	      if (inst) inst.dispose();
+
+	      // 혹시 남은 백드롭/클래스가 있으면 안전망으로 제거
+	      $('.modal-backdrop').remove();
+	      $('body').removeClass('modal-open').css('overflow', '');
+	    });
+
+	    // 숫자만 추출
+	    const onlyDigits = (v) => (v || '').replace(/[^\d]/g, '');
+
+	    // 견적비용 표시/hidden 동기화
+	    $priceDisplay.on('input', function () {
+	      const digits = onlyDigits($(this).val());
+	      $(this).val(digits ? Number(digits).toLocaleString('ko-KR') : '');
+	      $priceHidden.val(digits || '');
+	    });
+
+	    // 폼 제출
+	    $('#estimateForm').on('submit', function (e) {
+	      e.preventDefault();
+
+	      const title    = $.trim($('#estTitle').val());
+	      const newPrice = parseInt($priceHidden.val(), 10) || 0;
+
+	      if (!title)   return void Swal.fire('확인', '제목을 입력하세요.', 'info');
+	      if (!newPrice) return void Swal.fire('확인', '견적비용을 입력하세요.', 'info');
+
+	      // Total Income 합산
+	      const current = parseInt(onlyDigits($totalIncome.text()), 10) || 0;
+	      $totalIncome.text('₩' + (current + newPrice).toLocaleString('ko-KR'));
+
+	      // (선택) 서버 전송
+	      // const fd = new FormData(this);
+	      // $.ajax({
+	      //   url: '${pageContext.request.contextPath}/estimate/insert.do',
+	      //   type: 'POST',
+	      //   processData: false,
+	      //   contentType: false,
+	      //   data: fd
+	      // }).done(function () {
+	      //   Swal.fire('등록 완료!', '견적이 추가되었고 총액이 갱신되었습니다.', 'success').then(() => {
+	      //     const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+	      //     modal.hide(); // → hidden.bs.modal에서 dispose + 백드롭 정리
+	      //     $('#estimateForm').trigger('reset');
+	      //     $priceHidden.val(''); $priceDisplay.val('');
+	      //   });
+	      // }).fail(function () {
+	      //   Swal.fire('실패', '등록 중 오류가 발생했습니다.', 'error');
+	      // });
+
+	      // 데모: 서버 연동 없이 즉시 닫기
+	      Swal.fire('등록 완료!', '견적이 추가되었고 총액이 갱신되었습니다.', 'success').then(() => {
+	        const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+	        modal.hide(); // → hidden.bs.modal에서 정리
+	        $('#estimateForm').trigger('reset');
+	        $priceHidden.val(''); $priceDisplay.val('');
+	      });
+	    });
+	  });
+  
+  
+  $(function(){
+	    const ctx = '${pageContext.request.contextPath}';
+
+	    // 행 클릭 시 상세 페이지로 이동
+	    $(document).on('click', '.js-row-link', function(e){
+	      // 버튼/아이콘 영역은 제외
+	      if ($(e.target).closest('.btn, .btn-group, a').length) return;
+
+	      const no = $(this).data('estimate-id');
+	      if (no) {
+	        window.location.href = ctx + '/estimate/detail.do?no=' + no;
+	      }
+	    });
+	  });
+  
+  
+</script>
+</body>
+

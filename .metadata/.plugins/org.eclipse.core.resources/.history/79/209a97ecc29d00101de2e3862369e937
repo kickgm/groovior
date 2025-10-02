@@ -1,0 +1,131 @@
+package kr.or.ddit.common.chatting.service;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.reactive.function.BodyInserters;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+@Service
+public class GooroomeeServiceImpl implements IGooroomeeService{
+
+	  private final WebClient client;                                  // WebClient 인스턴스
+	  private final ObjectMapper om = new ObjectMapper();              // JSON 파서
+
+	  public GooroomeeServiceImpl(
+	      @Value("${gooroomee.api.base-url}") String baseUrl,          // Base URL 주입
+	      @Value("${gooroomee.api.token}") String token                // 인증 토큰 주입
+	  ) {
+	    this.client = WebClient.builder()
+	        .baseUrl(baseUrl)                                          // https://openapi.gooroomee.com
+	        .defaultHeader(HttpHeaders.CONTENT_TYPE,
+	            MediaType.APPLICATION_FORM_URLENCODED_VALUE + "; charset=UTF-8") // 문서 요구사항
+	        .defaultHeader("X-GRM-AuthToken", token)                    // 인증 헤더 추가
+	        .build();
+	  }
+
+	  @Value("${gooroomee.room.duration-minutes:120}")
+	  private int durationMinutes;                      // TTL (컨트롤러 만료판단에 사용)
+
+	  public int getDurationMinutes(){ return durationMinutes; } // ← 컨트롤러에서 읽어감
+	  ...
+	  // 오버로드: roomUrlId 지원(공유용 고정 URL 생성)
+	  public String createRoom(String title, String roomUrlId) throws Exception {
+	    MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+	    form.add("roomTitle", title);
+	    form.add("callType", "SFU");
+	    form.add("layoutType", "4");
+	    form.add("maxJoinCount", "8");
+	    form.add("durationMinutes", String.valueOf(durationMinutes));
+	    if (roomUrlId != null && !roomUrlId.isBlank()) form.add("roomUrlId", roomUrlId);
+
+	    String body = client.post().uri("/api/v1/room")
+	        .body(BodyInserters.fromFormData(form))
+	        .retrieve().bodyToMono(String.class)
+	        .block();
+
+	    JsonNode json = om.readTree(body);
+	    String code = json.path("resultCode").asText("");
+	    if (!"GRM_200".equals(code)) {
+	      throw new IllegalStateException("구루미 방 생성 실패 resultCode=" + code + " raw=" + body);
+	    }
+	    String roomId = json.path("result").path("roomId").asText(null);
+	    if (roomId == null || roomId.isBlank())
+	      throw new IllegalStateException("roomId 파싱 실패 raw=" + body);
+
+	    return roomId;
+	  }
+	}
+	  
+	  
+	  // 1) 방 생성: title/callType만 최소로 사용 (SFU 권장)
+	  public String createRoom(String title, String roomUrlId) throws Exception {
+		  MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+		  form.add("roomTitle", title);
+		  form.add("callType", "SFU");
+		  form.add("layoutType", "4");
+		  form.add("maxJoinCount", "8");
+		  form.add("durationMinutes", "120");
+		  if (roomUrlId != null && !roomUrlId.isBlank()) {
+		    form.add("roomUrlId", roomUrlId);   // ✅ 공유용 고정 URL 생성
+		  }
+
+		    String body = client.post().uri("/api/v1/room")
+		        .body(BodyInserters.fromFormData(form))
+		        .retrieve().bodyToMono(String.class)
+		        .block();
+
+		    JsonNode json = om.readTree(body);
+		    String code = json.path("resultCode").asText("");
+		    if (!"GRM_200".equals(code)) {
+		      throw new IllegalStateException("구루미 방 생성 실패 resultCode=" + code + " raw=" + body);
+		    }
+
+		    String roomId = json.path("result").path("roomId").asText(null);
+		    if (isBlank(roomId)) roomId = json.path("data").path("roomId").asText(null);
+		    if (isBlank(roomId)) roomId = json.path("data").path("room").path("roomId").asText(null);
+		    if (isBlank(roomId)) throw new IllegalStateException("roomId 파싱 실패 raw=" + body);
+
+		    return roomId;
+		  }
+
+		  public String getJoinUrl(String roomId, String username) throws Exception {
+		    MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+		    form.add("roomId", roomId);
+		    // 계정/문서별 차이 커버
+		    form.add("username", username);
+		    form.add("userName", username);
+
+		    String body = client.post().uri("/api/v1/room/user/otp/url")
+		        .body(BodyInserters.fromFormData(form))
+		        .retrieve().bodyToMono(String.class)
+		        .block();
+
+		    JsonNode json = om.readTree(body);
+		    String code = json.path("resultCode").asText("");
+		    if (!"GRM_200".equals(code)) {
+		      throw new IllegalStateException("구루미 OTP 실패 resultCode=" + code + " raw=" + body);
+		    }
+
+		    String url = json.path("result").path("url").asText(null);
+		    if (isBlank(url)) url = json.path("data").path("url").asText(null);
+		    if (isBlank(url)) url = json.path("data").path("otpUrl").asText(null);
+		    if (isBlank(url)) throw new IllegalStateException("OTP url 파싱 실패 raw=" + body);
+
+		    return url;
+		  }
+
+		  private static boolean isBlank(String s){ return s==null || s.isBlank(); }
+
+		public int getDurationMinutes() {
+			// TODO Auto-generated method stub
+			return 0;
+		}
+
+		}

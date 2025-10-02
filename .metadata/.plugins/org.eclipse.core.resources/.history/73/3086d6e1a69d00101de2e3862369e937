@@ -1,0 +1,91 @@
+// GooroomeeController.java
+package kr.or.ddit.common.chatting.controller;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import kr.or.ddit.common.chatting.service.IChatService;
+import kr.or.ddit.common.chatting.service.IGooroomeeService;
+import kr.or.ddit.vo.ChatMessageVO;
+import kr.or.ddit.vo.CustomUser;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+// 요청 DTO
+record StartReq(String chatRoomNo, String username) {}
+
+@RestController
+@RequestMapping("/api/gooroomee")
+@RequiredArgsConstructor
+public class GooroomeeController {
+
+  private final IGooroomeeService service;                               // API 호출자
+  private final IChatService chatService;
+  private final SimpMessagingTemplate messagingTemplate;      // STOMP 브로드캐스트
+//기존: Map<String, String> binding → roomId만 보관
+//변경: roomId와 roomUrlId를 함께 보관
+private static record Bind(String roomId, String roomUrlId) {}
+private final Map<String, Bind> binding = new java.util.concurrent.ConcurrentHashMap<>();
+private final java.util.Set<String> announced = java.util.concurrent.ConcurrentHashMap.newKeySet(); // "[회의 시작]" 중복 방지
+
+@PostMapping("/start")
+public ResponseEntity<?> start(@RequestBody Map<String, Object> req,
+                              @AuthenticationPrincipal CustomUser user) {
+ try {
+   String roomNo = String.valueOf(req.get("chatRoomNo"));
+   if (roomNo == null || roomNo.isBlank()) {
+     return ResponseEntity.badRequest().body(Map.of("error","chatRoomNo is required"));
+   }
+   boolean forceNew = Boolean.parseBoolean(String.valueOf(req.getOrDefault("forceNew","false")));
+
+   // 로그인 사용자명 사용(프런트에서 username 보내지 말기)
+   String username = (user!=null && user.getMember()!=null && user.getMember().getEmpNm()!=null)
+       ? user.getMember().getEmpNm() : "Guest";
+   String empNoStr = (user!=null && user.getMember()!=null && user.getMember().getEmpNo()!=null)
+       ? String.valueOf(user.getMember().getEmpNo()) : "0";
+
+   Bind bind;
+   boolean createdNow = false;
+
+   if (forceNew || !binding.containsKey(roomNo)) {
+     // ✅ 방이 없거나, 강제 새 회의면 새로 생성 (GRM_701 자동 회피)
+     bind = ensureRoomOnce("Chat " + roomNo, "gw-" + roomNo); // 아래 메서드 참고
+     binding.put(roomNo, bind);
+     createdNow = true;
+   } else {
+     // ✅ 이미 있으면 그대로 재사용
+     bind = binding.get(roomNo);
+   }
+
+   // 각 사용자별 OTP URL 발급 (방 생성 X)
+   String joinUrl = service.getJoinUrl(bind.roomId(), username);
+
+   // 새로 만들었을 때만 “회의 시작” 메시지 1회 저장
+   if (createdNow && announced.add(roomNo)) {
+     ChatMessageVO m = new ChatMessageVO();
+     try { m.setChatRoomNo(Integer.parseInt(roomNo)); } catch(Exception ignore){}
+     try { m.setEmpNo(empNoStr); } catch(Exception ignore){}
+     m.setEmpNm(username);
+     m.setMsgTy("04001");
+     m.setMsgCn("[화상회의 시작]");
+     //m.setMsgWrtDt(java.time.LocalDateTime.now());
+     chatService.saveMessage(m);
+   }
+
+   String shareUrl = (bind.roomUrlId()!=null) ? "https://biz.gooroomee.com/" + bind.roomUrlId() : null;
+   return ResponseEntity.ok(Map.of("roomId", bind.roomId(), "joinUrl", joinUrl, "shareUrl", shareUrl));
+
+ } catch (Exception e) {
+   e.printStackTrace();
+   return ResponseEntity.status(500).body(Map.of("error","서버 내부 오류","detail", e.getMessage()));
+ }
+}
+
+}

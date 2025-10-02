@@ -1,0 +1,5 @@
+package kr.or.ddit.manager.admat.service;
+
+public interface IAdmatService {
+
+}

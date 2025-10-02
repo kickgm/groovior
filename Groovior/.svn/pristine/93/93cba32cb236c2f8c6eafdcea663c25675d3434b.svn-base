@@ -1,0 +1,71 @@
+package kr.or.ddit.employee.eApproval.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/eApproval")
+public class eApprovalController {
+
+	@GetMapping("dashBoard")
+	public String dashBoardForm() {
+		return "eApproval/dashBoard";
+	}
+	
+	@GetMapping("pending")
+	public String pendingForm() {
+		return "eApproval/pendingApproval";
+	}
+	
+	@GetMapping("inProcess")
+	public String inProcessForm() {
+		return "eApproval/inProcessApproval";
+	}
+	
+	@GetMapping("completed")
+	public String completedForm() {
+		return "eApproval/completedApproval";
+	}
+	
+	@GetMapping("draft")
+	public String draftForm() {
+		return "eApproval/draft";
+	}
+	
+	@GetMapping("rejectDocument")
+	public String rejectDocumentForm() {
+		return "eApproval/rejectDocument";
+	}
+	
+	@GetMapping("inbox")
+	public String inboxForm() {
+		return "eApproval/inbox";
+	}
+	
+	@GetMapping("history")
+	public String historyForm() {
+		return "eApproval/approvalHistory";
+	}
+	
+	@GetMapping("CCDocument")
+	public String ccDocumentForm() {
+		return "eApproval/CCDocument";
+	}
+	
+	@GetMapping("approvalForm")
+	public String approvalForm() {
+		return "eApproval/approvalForm";
+	}
+	
+	@GetMapping("trash")
+	public String trashForm() {
+		return "eApproval/trash";
+	}
+	
+	
+	
+}

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.employee.survey.mapper.ISurveyMapper">
+
+    <select id="countAllSurveys" resultType="int">
+        SELECT
+            COUNT(*)
+        FROM
+            survey
+        WHERE
+            survey_ddln_dt > SYSDATE
+        AND
+            del_yn = 'N'
+    </select>
+    
+    <select id="selectSurveyList" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="kr.or.ddit.vo.SurveyVO">
+        SELECT
+            b.*
+        FROM (
+            SELECT
+                ROW_NUMBER() OVER (ORDER BY survey_reg_dt DESC) rnum,
+                survey_no,
+                survey_title,
+                survey_reg_dt,
+                survey_ddln_dt,
+                private_yn,
+                othbc_yn
+            FROM
+                survey
+            WHERE
+                survey_ddln_dt > SYSDATE
+            AND
+                del_yn = 'N'
+        ) b
+        <![CDATA[
+        WHERE b.rnum BETWEEN #{startRow} AND #{endRow}
+        ]]>
+    </select>
+    <resultMap id="qesitmMap" type="kr.or.ddit.vo.QesitmVO">
+        <id property="qesitmNo" column="QESITM_NO"/>
+        <result property="questionNo" column="QUESTION_NO"/>
+        <result property="qesitmOrdr" column="QESITM_ORDR"/>
+        <result property="qesitmCn" column="QESITM_CN"/>
+    </resultMap>
+    
+    <resultMap id="questionWithOptionsMap" type="kr.or.ddit.vo.QuestionVO">
+        <id property="questionNo" column="QUESTION_NO"/>
+        <result property="surveyNo" column="SURVEY_NO"/>
+        <result property="questionCn" column="QUESTION_CN"/>
+        <result property="questionTy" column="QUESTION_TY"/>
+        <result property="questionOrdr" column="QUESTION_ORDR"/>
+        <result property="mandatoryYn" column="MANDATORY_YN"/>
+        <collection property="qesitmList" ofType="kr.or.ddit.vo.QesitmVO" column="QUESTION_NO" select="selectQesitms"/>
+    </resultMap>
+
+    <resultMap id="surveyWithQuestionsMap" type="kr.or.ddit.vo.SurveyVO">
+        <id property="surveyNo" column="SURVEY_NO"/>
+        <result property="surveyTitle" column="SURVEY_TITLE"/>
+        <result property="surveyCn" column="SURVEY_CN"/>
+        <result property="surveyRegDt" column="SURVEY_REG_DT"/>
+        <result property="surveyDdlnDt" column="SURVEY_DDLN_DT"/>
+        <result property="privateYn" column="PRIVATE_YN"/>
+        <result property="othbcYn" column="OTHBC_YN"/>
+        <result property="ddlnYn" column="DDLN_YN"/>
+        <result property="delYn" column="DEL_YN"/>
+        <collection property="questionList" ofType="kr.or.ddit.vo.QuestionVO" column="SURVEY_NO" select="selectQuestions"/>
+    </resultMap>
+
+    <select id="selectSurvey" parameterType="int" resultMap="surveyWithQuestionsMap">
+        SELECT
+            SURVEY_NO,
+            SURVEY_TITLE,
+            SURVEY_CN,
+            SURVEY_REG_DT,
+            SURVEY_DDLN_DT,
+            PRIVATE_YN,
+            OTHBC_YN,
+            DDLN_YN,
+            DEL_YN
+        FROM SURVEY
+        WHERE SURVEY_NO = #{surveyNo} AND DEL_YN = 'N'
+    </select>
+    
+    <select id="selectQuestions" parameterType="int" resultMap="questionWithOptionsMap">
+        SELECT
+            QUESTION_NO,
+            SURVEY_NO,
+            QUESTION_CN,
+            QUESTION_ORDR,
+            QUESTION_TY,
+            MANDATORY_YN
+        FROM QUESTION
+        WHERE SURVEY_NO = #{surveyNo}
+        ORDER BY QUESTION_ORDR
+    </select>
+    
+    <select id="selectQesitms" parameterType="int" resultMap="qesitmMap">
+        SELECT
+            QESITM_NO,
+            QUESTION_NO,
+            QESITM_ORDR,
+            QESITM_CN
+        FROM QESITM
+        WHERE QUESTION_NO = #{questionNo}
+        ORDER BY QESITM_ORDR
+    </select>
+    
+    <insert id="insertSurvey" parameterType="kr.or.ddit.vo.SurveyVO" useGeneratedKeys="true">
+    	<selectKey keyProperty="surveyNo" order="BEFORE" resultType="int">
+    		select SEQ_SURVEY.nextval from dual
+    	</selectKey>
+    
+    	insert into SURVEY(
+    		SURVEY_NO
+			, SURVEY_TITLE
+			, SURVEY_CN
+			, SURVEY_REG_DT
+			, SURVEY_DDLN_DT
+			, DDLN_YN
+			, DEL_YN
+			, PRIVATE_YN
+			, OTHBC_YN
+    	) values(
+    		#{surveyNo}
+    		, #{surveyTitle}
+    		, #{surveyCn}
+    		, sysdate
+    		, TO_DATE(#{surveyDdlnDt}, 'YYYY-MM-DD"T"HH24:MI')
+    		, 'N'
+    		, 'N'
+    		, #{privateYn}
+    		, #{othbcYn}
+    		
+    	)
+    </insert>
+    
+    <insert id="insertQuestion" parameterType="kr.or.ddit.vo.QuestionVO" useGeneratedKeys="true">
+    	<selectKey keyProperty="questionNo" resultType="int" order="BEFORE">
+    		select SEQ_QUESTION.nextval from dual
+    	</selectKey>    
+    	
+    	insert into question(
+	    	QUESTION_NO
+			, SURVEY_NO
+			, QUESTION_CN
+			, QUESTION_ORDR
+			, QUESTION_TY
+			, MANDATORY_YN
+    	) values(
+    		#{questionNo}
+    		, #{surveyNo}
+    		, #{questionCn}
+    		, #{questionOrdr}
+    		, #{questionTy}
+    		, #{mandatoryYn}
+    	)
+    </insert>
+    
+    <insert id="insertQesitm" parameterType="kr.or.ddit.vo.QesitmVO">
+	    insert into QESITM(
+	    	QESITM_NO
+			, QUESTION_NO
+			, QESITM_ORDR
+			, QESITM_CN
+	    ) values(
+	    	#{qesitmNo}
+	    	, #{questionNo}
+	    	, #{qesitmOrdr}
+	    	, #{qesitmCn}
+	    )
+    </insert>
+
+</mapper>

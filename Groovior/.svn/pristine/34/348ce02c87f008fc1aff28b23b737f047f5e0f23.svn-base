@@ -1,0 +1,58 @@
+package kr.or.ddit.employee.attendance.mapper;
+
+import java.util.List;
+import java.util.Map;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import kr.or.ddit.vo.DeptVO;
+import kr.or.ddit.vo.attendance.PaginationAttdInfoVO;
+import kr.or.ddit.vo.attendance.WorkHistMdfncRequstVO;
+import kr.or.ddit.vo.attendance.WorkHistVO;
+import kr.or.ddit.vo.attendance.WorkRcordVO;
+import kr.or.ddit.vo.attendance.WorkWeekRcordVO;
+import kr.or.ddit.vo.attendance.YrycSttusVO;
+
+@Mapper
+public interface IAttendanceMapper {
+
+	// 한 주간의 사원 근태 데이터를 일별로 가져오는 메서드
+	public List<WorkRcordVO> getWeeklyWorkRecord(Map<String, Object> param);
+	
+	// 한 달간의 사원 근태 데이터를 주별로 가져오는 메서드
+	public List<WorkWeekRcordVO> getMonthlyWorkRecord(Map<String, Object> param);
+
+	// 기간내에 사원의 근무 이력 데이터를 가져오는 메서드
+	public List<WorkHistVO> getRangeWorkHistory(PaginationAttdInfoVO<WorkHistVO> pagingVO);
+
+	// 조건에 맞는 이력 수를 가져오는 메서드
+	public int getWorkHistoryCount(PaginationAttdInfoVO<WorkHistVO> pagingVO);
+
+	// 요청을 저장하는 메서드
+	public int insertRequest(WorkHistMdfncRequstVO requestVO);
+	
+	// 근무 기록으로 근무 수정 요청 데이터를 가져오는 메서드
+	public WorkHistMdfncRequstVO getRequest(int workRcordNo);
+
+	// 엑셀 다운로드 용으로 기간 내의 데이터를 전부 가져오는 메서드
+	public List<WorkHistVO> getExcelData(PaginationAttdInfoVO<WorkHistVO> pagingVO);
+
+	// 기간 내에 사원의 연차 내역을 가져오는 메서드
+	public List<YrycSttusVO> getVacation(Map<String, Object> param);
+
+	// 부서 리스트 가져오는 메서드
+	public List<DeptVO> getDeptList();
+	
+	// 회사의 근태 기록을 가져오는 메서드
+	public List<WorkRcordVO> getCompanyWorkRecord(PaginationAttdInfoVO<WorkRcordVO> pagingVO);
+	
+	// 기간 내의 회사인원 수를 구하는 메서드
+	public int getHeadCount(PaginationAttdInfoVO<WorkRcordVO> pagingVO);
+
+	// 회사의 근태 기록 수를 가져오는 메서드
+	public int getCompanyWorkRecordCount(PaginationAttdInfoVO<WorkRcordVO> pagingVO);
+
+	// 엑셀 다운로드 용으로 기간 내의 회사 근태 데이터를 전부 가져오는 메서드
+	public List<WorkRcordVO> getCompanyAttendanceExcelData(PaginationAttdInfoVO<WorkHistVO> pagingVO);
+
+}

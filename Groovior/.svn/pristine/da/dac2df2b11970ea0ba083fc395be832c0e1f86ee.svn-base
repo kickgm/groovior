@@ -1,0 +1,22 @@
+package kr.or.ddit.manager.hrManagement.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import kr.or.ddit.manager.hrManagement.mapper.IHrManagementMapper;
+import kr.or.ddit.vo.EmpVO;
+
+@Service
+public class HrManagementServiceImpl implements IHrManagementService{
+
+	@Autowired
+	private IHrManagementMapper mapper;
+	
+	@Override
+	public int insert(EmpVO emp) {
+		// TODO Auto-generated method stub
+		int cnt = mapper.selectEmpNo();
+		return cnt;
+	}
+
+}

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.or.ddit.employee.project.mapper.IProjectMapper">
+
+
+   <!-- ✅ 프로젝트 + 참여자 컬렉션 맵핑 -->
+<resultMap id="projectMap" type="kr.or.ddit.vo.ProjectVO">
+	  <!-- 기본 필드 매핑 -->
+	  <id     property="prjctNo"       column="prjct_no"/>
+	  <result property="prjctCrdYmd"   column="prjct_crd_ymd"/>
+	  <!-- ⚠️ NLS 환경 영향 방지: 'YYYYMMDD' 명시 -->
+	  <result property="prjctStartYmd" column="prjct_start_ymd"/>
+	  <result property="prjctDdlnYmd"  column="prjct_ddln_ymd"/>
+	  <result property="prjctMdfcnYmd" column="prjct_mdfcn_ymd"/>
+	  <result property="prjctSttus"    column="prjct_sttus"/>
+	  <result property="sptNm"         column="spt_nm"/>
+	  <result property="sptAddr"       column="spt_addr"/>
+	  <result property="cstmrNm"       column="cstmr_nm"/>
+	  <result property="cstmrTel"      column="cstmr_tel"/>
+
+	  <!-- ✅ 참여자 컬렉션: prjct_no를 파라미터로 nested select 호출 -->
+	  <collection property="participantsList"
+	              ofType="kr.or.ddit.vo.ProjectPerticipantVO"
+	              column="prjct_no"
+	              select="selectParticipantsByProject"/>
+</resultMap>
+
+
+
+
+
+  <!-- 프로젝트 등록 -->
+  <insert id="insertProject" parameterType="kr.or.ddit.vo.ProjectVO">
+    <selectKey keyProperty="prjctNo" resultType="int" order="BEFORE">
+      SELECT seq_prjct.NEXTVAL FROM dual
+    </selectKey>
+    INSERT INTO prjct (
+      prjct_no,
+      prjct_crd_ymd,
+      prjct_start_ymd,
+      prjct_ddln_ymd,
+      prjct_mdfcn_ymd,
+      prjct_sttus,
+      spt_nm,
+      spt_addr,
+      cstmr_nm,
+      cstmr_tel
+    ) VALUES (
+      #{prjctNo},
+      TO_CHAR(SYSDATE, 'YYYYMMDD'),
+      REPLACE(#{prjctStartYmd}, '-', ''),
+      REPLACE(#{prjctDdlnYmd}, '-', ''),
+      REPLACE(#{prjctMdfcnYmd}, '-', ''),
+      CASE TRIM(#{prjctSttus})
+        WHEN '진행중' THEN '17002'
+        WHEN '보류'   THEN '17004'
+        WHEN '완료'   THEN '17003'
+        ELSE #{prjctSttus}
+      END,
+      #{sptNm},
+      #{sptAddr},
+      #{cstmrNm},
+      #{cstmrTel}
+    )
+  </insert>
+
+
+
+
+
+
+  <!-- 프로젝트 출력 -->
+   <select id="selectProjectList"
+          parameterType="kr.or.ddit.vo.PaginationInfoVO"
+          resultMap="projectMap">
+    SELECT
+      p.prjct_no,
+      p.prjct_crd_ymd,
+     
+      TO_CHAR(TO_DATE(p.prjct_start_ymd, 'YYYYMMDD'), 'YYYY-MM-DD') AS prjct_start_ymd,
+      TO_CHAR(TO_DATE(p.prjct_ddln_ymd,  'YYYYMMDD'), 'YYYY-MM-DD') AS prjct_ddln_ymd,
+      p.prjct_mdfcn_ymd,
+   
+      CASE TRIM(p.prjct_sttus)
+        WHEN '17002' THEN '진행중'
+        WHEN '17004' THEN '보류'
+        WHEN '17003' THEN '완료'
+        ELSE TRIM(p.prjct_sttus)
+      END AS prjct_sttus,
+      p.spt_nm,
+      p.spt_addr,
+      p.cstmr_nm,
+      p.cstmr_tel
+    FROM prjct p
+    <where>
+      <include refid="searchProject"/>
+    </where>
+    ORDER BY p.prjct_crd_ymd DESC, p.prjct_no DESC
+    <!--
+      ⚠ row_number 페이징 예시
+      SELECT * FROM (
+        SELECT t.*, ROW_NUMBER() OVER(ORDER BY t.prjct_crd_ymd DESC, t.prjct_no DESC) rn
+        FROM ( 위 SELECT 본문 ) t
+      ) WHERE rn BETWEEN #{startRow} AND #{endRow}
+    -->
+  </select>
+
+
+
+
+  <!-- 프로젝트 담당자 지정 -->
+  <insert id="insertProjectParticipants" parameterType="ProjectPerticipantVO">
+    INSERT INTO prjct_prtcpnt (
+      prjct_no,
+      emp_no,
+      timhder_yn
+    ) VALUES (
+      #{prjctNo},
+      #{empNo},
+      #{timhderYn}
+    )
+  </insert>
+
+
+
+
+
+
+  <!-- Pagination용 -->
+  <select id="selectProjectListCount" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+  	select count(*)
+  	from prjct p
+  	where 1=1
+    <include refid="searchProject"/>
+  </select>
+
+
+
+
+ <!-- 🔎 검색 조건 (오타 수정 완료: b.board_title → p.spt_nm) -->
+  <sql id="searchProject">
+    <if test="searchType != null and searchType != '' 
+           and searchWord != null and searchWord != ''">
+      <choose>
+        <!-- 제목=현장명 기준 검색 -->
+        <when test="searchType == 'title'">
+          AND p.spt_nm LIKE '%' || #{searchWord} || '%'
+        </when>
+        <!-- 필요 시 다른 타입 추가 -->
+      </choose>
+    </if>
+  </sql>
+  
+  
+ <!-- ✅ participantsList 채우기용 nested select -->
+<select id="selectParticipantsByProject"
+        parameterType="int"
+        resultType="kr.or.ddit.vo.ProjectPerticipantVO">
+  SELECT
+    e.emp_no    AS empNo,
+    e.emp_nm  AS empNm,
+    d.dept_nm AS deptNm,
+    CASE
+      WHEN d.dept_nm LIKE '%디자인%' THEN 'DESIGN'
+      WHEN d.dept_nm LIKE '%현장%'   THEN 'FIELD'
+      ELSE 'FIELD'
+    END AS team
+  FROM prjct_prtcpnt pp
+    JOIN emp e   ON e.emp_no   = pp.emp_no
+    LEFT JOIN dept d ON d.dept_no = e.dept_no
+  WHERE pp.prjct_no = #{prjctNo}
+  ORDER BY e.emp_nm
+</select>
+  
+
+</mapper>

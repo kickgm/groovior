@@ -1,0 +1,342 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.functions" prefix="fn" %>
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+<head>
+  <!-- ▼▼▼ Frappe Gantt(조회 전용)용 CSS/JS 추가 ▼▼▼ -->
+  <link rel="stylesheet" href="https://unpkg.com/frappe-gantt/dist/frappe-gantt.css">
+  <script src="https://unpkg.com/frappe-gantt/dist/frappe-gantt.umd.js"></script>
+
+
+  <%@ include file="/module/headPart.jsp" %>
+
+
+</head>
+
+  <%@ include file="/module/header.jsp" %>
+
+<style>
+  #gantt { min-height: 420px; }
+  /* 읽기 전용: 드래그/리사이즈/진행률 핸들 비활성화 */
+  .gantt .bar-wrapper .handle,
+  .gantt .bar-wrapper .bar-progress,
+  .gantt .gantt-container svg .bar-wrapper { pointer-events: none; }
+
+  /* 바탕(미진행) 막대는 항상 연회색 */
+  #gantt svg.gantt .bar { fill:#e5e7eb; stroke:#e5e7eb; }
+  /* 간트 내부 텍스트 가독성 */
+  #gantt svg.gantt text { fill:#000!important; stroke:none!important; opacity:1!important; }
+
+  /* 레전드 */
+  .legend{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .legend-item{display:flex; align-items:center; gap:6px; font-size:12px; color:#6b7280;}
+  .legend-dot{width:10px; height:10px; border-radius:9999px; display:inline-block;}
+  .dot-wait{background:#e5e7eb;} .dot-doing{background:#9ec5ff;}
+  .dot-review{background:#a78bfa;} .dot-done{background:#86efac;}
+</style>
+    
+
+  <!-- ▲▲▲ Frappe Gantt(조회 전용)용 CSS/JS 추가 ▲▲▲ -->
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+    
+    <div class="body-wrapper">
+  <div class="container mt-4">
+                <!-- 상단 브레드크럼 (고정 텍스트) -->
+<div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+  <div class="card-body px-4 py-3">
+    <div class="row align-items-center">
+      <div class="col-9">
+        <h4 class="fw-semibold mb-8">프로젝트</h4>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a class="text-muted text-decoration-none" href="/main/dashboard">Home</a>
+            </li>
+            <li class="breadcrumb-item">
+              <a class="text-muted text-decoration-none" href="/project/dashboard">Project</a>
+            </li>
+            <li class="breadcrumb-item" aria-current="page">Gantt</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+        
+      <%@ include file="/WEB-INF/views/project/carousels.jsp"%>
+
+      <!-- =======================
+           Gantt (Read-only) Card
+           ======================= -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h5 class="card-title mb-0">프로젝트 간트 (조회 전용)</h5>
+
+                <div class="toolbar-right">
+                  <div class="btn-group" role="group" aria-label="View mode">
+                    <button type="button" class="btn btn-outline-secondary btn-sm active" data-view="Day">Day</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-view="Month">Month</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-view="Year">Year</button>
+                  </div>
+
+                  <!-- 상태 레전드 -->
+                  <div class="legend">
+                    <span class="legend-item"><i class="legend-dot dot-wait"></i>대기</span>
+                    <span class="legend-item"><i class="legend-dot dot-doing"></i>진행중</span>
+                    <span class="legend-item"><i class="legend-dot dot-review"></i>검토중</span>
+                    <span class="legend-item"><i class="legend-dot dot-done"></i>완료</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="gantt" class="border rounded-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /Gantt Card -->
+
+    </div><!-- /.container-fluid -->
+  </div><!-- /.body-wrapper -->
+
+  <%@ include file="/module/footerPart.jsp" %>
+
+  <!-- ▼▼▼ Gantt 초기화 스크립트 ▼▼▼ -->
+ 
+ 
+  <script>
+  $(function () {
+    var ganttInstance, currentView = 'Day';
+    var projectId = '<%= request.getParameter("projectId") == null ? "" : request.getParameter("projectId") %>';
+
+    // 1) 일감 DOM → 간트
+    var tasksFromDom = buildTasksFromIssueList();
+    if (tasksFromDom.length > 0) {
+      applyProgressClass(tasksFromDom);
+      renderGantt(tasksFromDom);
+      bindToolbar();
+      repaintBars (tasksFromDom); // bar-progress 색 동기화
+      return;
+    }
+
+    // 2) /api/gantt → 실패 시 가데이터
+    var url = projectId ? '/api/gantt?projectId=' + projectId : '/api/gantt';
+    $.getJSON(url).done(function (tasks) {
+      tasks = tasks || [];
+      if (!tasks.length) tasks = sampleTasks();
+      applyProgressClass(tasks);
+      renderGantt(tasks);
+      bindToolbar();
+      repaintBars(tasks);
+    }).fail(function () {
+      var mock = sampleTasks();
+      applyProgressClass(mock);
+      renderGantt(mock);
+      bindToolbar();
+      repaintBars(mock);
+    });
+
+    // ===== 진행률별 custom_class (1~80 연파랑, 90 보라, 100 연두) =====
+    function applyProgressClass(tasks){
+      for (var i=0; i<tasks.length; i++){
+        var p = parseInt(tasks[i].progress, 10) || 0;
+        if (p >= 100)              tasks[i].custom_class = 'p-100';
+        else if (p >= 90)          tasks[i].custom_class = 'p-90';
+        else if (p >= 1 && p <= 80) tasks[i].custom_class = 'p-low';
+        else                       tasks[i].custom_class = ''; // 0%는 회색
+      }
+    }
+
+    // ===== DOM → tasks 변환 =====
+    function buildTasksFromIssueList(){
+      var tasks = [];
+      $('.issue-item').each(function(){
+        var $card = $(this);
+        var id = $card.data('issue-id');
+        var name = $.trim($card.find('.card-title').clone().children().remove().end().text());
+
+        var bodyText = $card.find('.card-body p').text() || '';
+        var start = extractMatch(bodyText, /시작일\s*:\s*(\d{4}-\d{2}-\d{2})/);
+        var end   = extractMatch(bodyText, /마감일\s*:\s*(\d{4}-\d{2}-\d{2})/);
+        var assignee = extractMatch(bodyText, /담당자\s*:\s*([^\n\r]+)/);
+
+        var status = null;
+        $card.find('.badge').each(function(){
+          var t = ($(this).text() || '').trim();
+          if (/(대기|진행중|검토중|완료|보류|지연|TODO|DOING|REVIEW|DONE)/i.test(t)) {
+            status = t;
+          }
+        });
+
+        var progress = null;
+        var $bar = $card.find('.progress-bar');
+        if ($bar.length){
+          var v = parseInt($bar.attr('aria-valuenow'), 10);
+          if (!isFinite(v)) v = parseInt(($bar.text() || '').replace(/[^\d]/g,''),10);
+          if (!isFinite(v)) {
+            var m = ($bar.attr('style') || '').match(/width\s*:\s*(\d+)%/);
+            v = m ? parseInt(m[1],10) : NaN;
+          }
+          if (isFinite(v)) progress = clamp(v, 0, 100);
+        }
+        if (progress == null) progress = mapStatusToProgress(status);
+
+        tasks.push({
+          id: String(id || name || ('issue-' + (tasks.length+1))),
+          name: name || ('일감 #' + (id || tasks.length+1)),
+          start: start || todayYmd(),
+          end: end || plusDaysYmd(start || todayYmd(), 7),
+          progress: progress,
+          dependencies: '',
+          assignee: assignee || '',
+          status: status || ''
+        });
+      });
+      return tasks;
+    }
+
+    // ===== 가데이터 =====
+    function sampleTasks(){
+      return [
+        { id:'101', name:'옥실 타일 색상 불일치', start:'2025-09-01', end:'2025-10-02', progress:30,  assignee:'김현장', status:'진행중' },
+        { id:'102', name:'거실 조명 교체',       start:'2025-07-28', end:'2025-08-29', progress:90,  assignee:'박소장', status:'검토중' },
+        { id:'103', name:'현관 문짝 교체',       start:'2025-08-20', end:'2025-09-12',  progress:100, assignee:'이반장', status:'완료' }
+      ];
+    }
+
+    // ===== 렌더링 =====
+    function renderGantt(tasks) {
+      ganttInstance = new Gantt('#gantt', tasks, {
+        view_mode: currentView,
+        language: 'ko',
+        bar_height: 24,
+        padding: 28,
+        on_date_change: function(){ ganttInstance.refresh(ganttInstance.tasks); setTimeout(function(){ repaintBars(tasks); }, 0); },
+        on_progress_change: function(){ ganttInstance.refresh(ganttInstance.tasks); setTimeout(function(){ repaintBars(tasks); }, 0); },
+        on_click: function(task){ console.log('task:', task); },
+        custom_popup_html: function(task) {
+          var statusPart   = task.status   ? ' | 상태: ' + task.status : '';
+          var assigneePart = task.assignee ? ' | 담당: ' + task.assignee : '';
+          return '' +
+            '<div class="details-container p-2">' +
+              '<h6 class="mb-1">' + task.name + '</h6>' +
+              '<p class="mb-1">기간: ' + task._start.toLocaleDateString() +
+                ' ~ ' + task._end.toLocaleDateString() + '</p>' +
+              '<p class="mb-0">진행률: ' + task.progress + '%' + statusPart + assigneePart + '</p>' +
+            '</div>';
+        }
+      });
+      // 최초 렌더 직후 색 적용
+      setTimeout(function(){ repaintBars(tasks); }, 0);
+    }
+
+    function bindToolbar() {
+      var btns = document.querySelectorAll('[data-view]');
+      for (var i=0; i<btns.length; i++){
+        btns[i].addEventListener('click', function () {
+          for (var j=0; j<btns.length; j++){ btns[j].classList.remove('active'); }
+          this.classList.add('active');
+          currentView = this.getAttribute('data-view');
+          ganttInstance.change_view_mode(currentView);
+          setTimeout(function(){ repaintBars(ganttInstance.tasks); }, 0);
+        });
+      }
+    }
+
+    function repaintBars(tasks){
+    	  try {
+    	    var svg = document.querySelector('#gantt svg.gantt');
+    	    if (!svg) return;
+
+    	    tasks.forEach(function(t){
+    	      var id = String(t.id);
+    	      var idEsc = (window.CSS && CSS.escape) ? CSS.escape(id) : id.replace(/"/g, '\\"');
+    	      var group = svg.querySelector('g.bar-wrapper[data-id="' + idEsc + '"]');
+    	      if (!group) return;
+
+    	      var bar  = group.querySelector('rect.bar');
+    	      var prog = group.querySelector('rect.bar-progress');
+
+    	      // ✅ 바탕 막대 = 아주 연한 회색
+    	      if (bar) {
+    	        bar.classList.remove('p-low','p-90','p-100');
+    	        setImportant(bar, 'fill',   '#e5e7eb');
+    	        setImportant(bar, 'stroke', '#e5e7eb');
+    	        setImportant(bar, 'opacity', '1');
+    	        setImportant(bar, 'fill-opacity', '1');
+    	      }
+
+    	      // ✅ 진행률 막대 = 규칙 색상
+    	      if (prog) {
+    	        var color = pickColor(t.progress);
+    	        setImportant(prog, 'fill',   color);
+    	        setImportant(prog, 'stroke', color);
+    	        setImportant(prog, 'opacity', '1');
+    	        setImportant(prog, 'fill-opacity', '1');
+    	      }
+    	    });
+    	  } catch (e) {
+    	    console.warn('repaintBars 오류:', e);
+    	  }
+
+    	  function setImportant(el, prop, val){
+    	    try { el.style.setProperty(prop, val, 'important'); } catch(e){}
+    	    try { el.setAttribute(prop, val); } catch(e){}
+    	  }
+    	}
+
+    	// 진행률 → 색상 규칙 (0%도 아주 연한 회색으로)
+    	function pickColor(p){
+    	  p = parseInt(p,10) || 0;
+    	  if (p >= 100)          return '#86efac'; // 연두
+    	  if (p >= 90)           return '#a78bfa'; // 보라
+    	  if (p >= 1 && p <= 80) return '#9ec5ff'; // 연파랑
+    	  return '#e5e7eb';                          // 0%: 아주 연한 회색
+    	}
+
+    // Utils
+    function extractMatch(text, regex){
+      var m = (text || '').match(regex);
+      return m ? (m[1] || '').trim() : null;
+    }
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+    function mapStatusToProgress(status){
+      if (!status) return 0;
+      var s = String(status).toUpperCase();
+      if (s.indexOf('완료') >= 0 || s.indexOf('DONE') >= 0) return 100;
+      if (s.indexOf('검토') >= 0 || s.indexOf('REVIEW') >= 0 || s.indexOf('QA') >= 0) return 90;
+      if (s.indexOf('진행') >= 0 || s.indexOf('DOING') >= 0 || s.indexOf('IN_PROGRESS') >= 0) return 50;
+      if (s.indexOf('대기') >= 0 || s.indexOf('TODO') >= 0 || s.indexOf('BACKLOG') >= 0) return 0;
+      return 0;
+    }
+    function todayYmd(){
+      var d = new Date();
+      var m = (d.getMonth()+1).toString().padStart(2,'0');
+      var day = d.getDate().toString().padStart(2,'0');
+      return d.getFullYear() + '-' + m + '-' + day;
+    }
+    function plusDaysYmd(ymd, days){
+      var d = new Date(ymd);
+      d.setDate(d.getDate() + (days || 0));
+      var m = (d.getMonth()+1).toString().padStart(2,'0');
+      var day = d.getDate().toString().padStart(2,'0');
+      return d.getFullYear() + '-' + m + '-' + day;
+    }
+  });
+  
+</script>
+
+
+  <!-- ▲▲▲ Gantt 초기화 스크립트 ▲▲▲ -->
+
+</body>
+</html>

@@ -1,0 +1,176 @@
+// GooroomeeController.java
+package kr.or.ddit.common.chatting.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import kr.or.ddit.common.chatting.service.IGooroomeeService;
+import kr.or.ddit.common.chatting.service.GooroomeeServiceImpl; // 구현체 캐스팅용
+import kr.or.ddit.common.chatting.service.IChatService;
+import kr.or.ddit.vo.ChatMessageVO;
+import kr.or.ddit.vo.CustomUser;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+@RestController
+@RequestMapping("/api/gooroomee")
+@RequiredArgsConstructor
+public class GooroomeeController {
+
+  private final IGooroomeeService service;
+  private final IChatService chatService;
+  private final SimpMessagingTemplate messagingTemplate;
+
+  // 인메모리 매핑 (운영은 DB/Redis 권장)
+  private record Bind(String roomId, String roomUrlId, Instant createdAt) {}
+  private final Map<String, Bind> binding = new ConcurrentHashMap<>();
+  private final Set<String> announced = ConcurrentHashMap.newKeySet(); // "[화상회의 시작]" 1회 알림 제어
+
+  @PostMapping("/start")
+  public ResponseEntity<?> start(@RequestBody Map<String, Object> req,
+                                 @AuthenticationPrincipal CustomUser user) {
+    try {
+      // 0) 입력/사용자
+      String roomNo = String.valueOf(req.get("chatRoomNo"));
+      if (roomNo == null || roomNo.isBlank()) {
+        return ResponseEntity.badRequest().body(Map.of("error","bad request","detail","chatRoomNo is required"));
+      }
+      String username = (user != null && user.getMember() != null && user.getMember().getEmpNm() != null)
+          ? user.getMember().getEmpNm() : "Guest";
+      String empNoStr = (user != null && user.getMember() != null && user.getMember().getEmpNo() != null)
+          ? String.valueOf(user.getMember().getEmpNo()) : "0";
+
+      // 1) 매핑 로드: 없거나 만료면 생성
+      final boolean[] createdNowRef = new boolean[1];
+      Bind bind = binding.compute(roomNo, (key, old) -> {
+        if (old == null || isExpired(old)) {
+          createdNowRef[0] = true;
+          return ensureRoomOnce("Chat " + key, "gw-" + key);
+        }
+        return old;
+      });
+      boolean createdNow = createdNowRef[0];
+
+      // 2) OTP 발급 (유효하면 재사용)
+      String joinUrl;
+      try {
+        joinUrl = service.getJoinUrl(bind.roomId(), username); // roomId만 사용
+      } catch (Exception e) {
+        String msg = String.valueOf(e.getMessage());
+        // invalid roomId(만료/삭제)면 즉시 새로 만들고 1회 재시도 → "항상 되는 버튼"
+        if (msg.contains("GRM_700") || msg.contains("invalid roomId")) {
+          Bind newBind = ensureRoomOnce("Chat " + roomNo, "gw-" + roomNo);
+          binding.put(roomNo, newBind);
+          joinUrl = service.getJoinUrl(newBind.roomId(), username);
+          bind = newBind;
+          createdNow = true; // 이번 호출에서 새로 만들었음
+        } else {
+          e.printStackTrace();
+          return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+              .body(Map.of("error","OTP 발급 실패","detail", e.getMessage()));
+        }
+      }
+
+      // 3) 처음 생성(또는 이번에 재생성)된 경우에만 1회 시스템 메시지 저장 (링크 저장 금지)
+      if (createdNow && announced.add(roomNo)) {
+        saveSystemStartMessage(roomNo, username, empNoStr);
+      }
+
+      String shareUrl = (bind.roomUrlId() != null) ? ("https://biz.gooroomee.com/" + bind.roomUrlId()) : null;
+      return ResponseEntity.ok(Map.of(
+          "roomId", bind.roomId(),
+          "joinUrl", joinUrl,
+          "shareUrl", shareUrl
+      ));
+
+    } catch (Exception e) {
+      e.printStackTrace();
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .body(Map.of("error","서버 내부 오류","detail", e.getMessage()));
+    }
+  }
+
+  /* ===================== helpers ===================== */
+
+  // TTL 만료 판단 (service 설정 있으면 사용, 없으면 120분)
+  private boolean isExpired(Bind b){
+    long mins = Duration.between(b.createdAt(), Instant.now()).toMinutes();
+    int ttl = durationMinutesOrDefault();
+    return mins >= ttl;
+  }
+
+  private int durationMinutesOrDefault(){
+    try {
+      return ((GooroomeeServiceImpl) service).getDurationMinutes();
+    } catch (Throwable ignore) {
+      return 120;
+    }
+  }
+
+  // 선호 urlId → 중복(GRM_701) 시 랜덤 suffix 재시도 → 최후 urlId 없이 생성
+  private Bind ensureRoomOnce(String title, String baseUrlId){
+    try {
+      String roomId = createRoomViaService(title, baseUrlId);
+      return new Bind(roomId, baseUrlId, Instant.now());
+    } catch (IllegalStateException e) {
+      if (!String.valueOf(e.getMessage()).contains("GRM_701")) throw e;
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+    for (int i=0;i<5;i++){
+      String candidate = baseUrlId + "-" + randomId(6);
+      try {
+        String roomId = createRoomViaService(title, candidate);
+        return new Bind(roomId, candidate, Instant.now());
+      } catch (IllegalStateException e) {
+        if (!String.valueOf(e.getMessage()).contains("GRM_701")) throw e;
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    }
+    try {
+      String roomId = createRoomViaService(title, null);
+      return new Bind(roomId, null, Instant.now());
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+  // 구현체에 오버로드 있으면 사용, 아니면 기본 createRoom(title) 호출
+  private String createRoomViaService(String title, String roomUrlId) throws Exception {
+    if (service instanceof GooroomeeServiceImpl) {
+      return ((GooroomeeServiceImpl) service).createRoom(title, roomUrlId);
+    }
+    return service.createRoom(title);
+  }
+
+  private static final char[] ALPH = "abcdefghijklmnopqrstuvwxyz0123456789".toCharArray();
+  private static String randomId(int len){
+    var r = java.util.concurrent.ThreadLocalRandom.current();
+    var buf = new char[len];
+    for(int i=0;i<len;i++) buf[i] = ALPH[r.nextInt(ALPH.length)];
+    return new String(buf);
+  }
+
+  private void saveSystemStartMessage(String roomNo, String username, String empNoStr){
+    try {
+      ChatMessageVO m = new ChatMessageVO();
+      try { m.setChatRoomNo(Integer.parseInt(roomNo)); } catch (Exception ignore) {}
+      try { m.setEmpNo(Integer.parseInt(empNoStr)); } catch (Exception ignore) {}
+      m.setEmpNm(username);
+      m.setMsgTy("04001");
+      m.setMsgCn("[화상회의 시작]");  // 링크 저장 금지
+      m.setMsgWrtDt(LocalDateTime.now());
+      chatService.saveMessage(m);
+    } catch (Exception ignore) {}
+  }
+}

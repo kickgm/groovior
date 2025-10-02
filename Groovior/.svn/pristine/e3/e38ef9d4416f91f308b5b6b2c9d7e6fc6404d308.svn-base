@@ -1,0 +1,65 @@
+package kr.or.ddit.employee.library.Plibrary.service;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import kr.or.ddit.employee.library.Plibrary.mapper.IplibraryMapper;
+import kr.or.ddit.vo.FolderFileVO;
+import kr.or.ddit.vo.FoldersVO;
+
+@Service
+public class IplibraryServiceImpl implements Iplibrary {
+	
+	@Autowired
+	private IplibraryMapper mapper;
+
+	@Override
+	public void PinsertFile(FolderFileVO folderFileVO) {
+		mapper.PinsertFile(folderFileVO);
+
+	}
+
+	@Override
+	public void PinsertFolder(FoldersVO foldersVO) {
+		mapper.PinsertFolder(foldersVO);
+	}
+
+	@Override
+	public List<FoldersVO> selectPfolderList(Map<String, Object> folderParam) {
+		return mapper.selectPfolderList(folderParam);
+	}
+
+	@Override
+	public List<FolderFileVO> selectPfileList(Map<String, Object> fileParam) {
+		return mapper.selectPfileList(fileParam);
+	}
+
+	@Override
+	public FoldersVO selectFolder(int upperFolder) {
+		return mapper.selectFolder(upperFolder);
+	}
+	@Override
+	public List<FoldersVO> getParentFolders(int folderNo) {
+		List<FoldersVO> path = new ArrayList<>();
+        FoldersVO currentFolder = selectFolder(folderNo);
+
+        while (currentFolder != null) {
+            path.add(currentFolder);
+            // 상위 폴더가 null이 아니면 계속 상위 폴더를 찾음
+            if (currentFolder.getUpperFolder() != null) {
+                currentFolder = selectFolder(currentFolder.getUpperFolder());
+            } else {
+                // 최상위 폴더에 도달하면 반복문 종료
+                currentFolder = null;
+            }
+        }
+		
+		Collections.reverse(path);
+		return path;
+	}
+}

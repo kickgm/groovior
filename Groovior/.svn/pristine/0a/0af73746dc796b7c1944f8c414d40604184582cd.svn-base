@@ -1,0 +1,32 @@
+package kr.or.ddit.employee.boards.freeBoard;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("boards")
+public class FreeBoardController {
+	
+	@GetMapping("freeboard")
+	public String freeboard() {
+		log.info("freeboard 실행...!");
+		return "boards/freeboard";
+	}
+	
+	@GetMapping("freeboardinsert")
+	public String freeboardinsert() {
+		log.info("freeboardinsert 실행...!");
+		return "boards/freeboardinsert";
+	}
+	
+	@GetMapping("freeboarddetail")
+	public String freeboarddetail() {
+		log.info("freeboarddetail 실행...!");
+		return "boards/freeboarddetail";
+	}
+
+}

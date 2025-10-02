@@ -1,0 +1,65 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<style>
+.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl{ max-width: 1450px !important;}
+.body-wrapper{ padding-top:50px !important;}
+html[data-boxed-layout=boxed] .container-fluid, html[data-boxed-layout=boxed] .container-lg, html[data-boxed-layout=boxed] 
+.container-md, html[data-boxed-layout=boxed] .container-sm, html[data-boxed-layout=boxed] .container-xl, html[data-boxed-layout=boxed] .container-xxl
+{max-width: 1450px !important;}
+
+
+.noti-item.is-unread { background: var(--bs-primary-bg-subtle); }
+/* 숫자 배지: 위치/겹침 고정 */
+#chatTotalBadge{
+  position: absolute !important;
+  top: -6px !important;
+  right: -6px !important;
+  z-index: 20 !important;
+
+  font-size: .70rem;
+  line-height: 1;
+  padding: .25rem .40rem;
+  min-width: 1.25rem;
+  text-align: center;
+}
+
+/* 부트스트랩이 .badge:empty를 숨기는 걸 막는다 (혹시 비어도 보이게) */
+.badge:empty { display: inline-block !important; }
+
+/* 이벤트에 왼쪽 막대 + 불투명 + 오른쪽 라운드 */
+.fc .fc-daygrid-event,
+.fc .fc-timegrid-event{
+  /* 왼쪽만 보더 */
+  border-left-width: 6px !important;
+  border-left-style: solid !important;
+  border-left-color: var(--fc-event-border-color, currentColor) !important;
+
+  /* 나머지 변은 0 */
+  border-top: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+
+  /* 라운드(멀티데이에서 자동으로 한쪽만 둥글게 됨) */
+  border-radius: 6px !important;
+
+  /* 배경/글자는 FC가 넣어주는 값 그대로 */
+  opacity: 1 !important;
+  background-clip: padding-box;
+}
+.fc .fc-daygrid-event{ outline:1px dashed red !important; } /* 확인 후 삭제 */
+
+.fc .fc-daygrid-event,
+.fc .fc-timegrid-event{
+  --ev-bg: rgb(207,226,255); /* 이벤트별로 JS에서 넣어주면 동적 적용 가능 */
+  background-color: var(--ev-bg) !important;
+  border-left: 6px solid transparent !important;
+  border-left-color: color-mix(in oklch, var(--ev-bg) 80%, white 20%) !important;
+  color: #000 !important;
+}
+@supports not (color: color-mix(in oklch, white, black)) {
+  .fc .fc-daygrid-event,
+  .fc .fc-timegrid-event{
+    border-left-color: var(--ev-bg) !important; /* 폴백: 배경과 동일 */
+  }
+}
+</style>

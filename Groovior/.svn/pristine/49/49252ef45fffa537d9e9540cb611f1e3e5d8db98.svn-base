@@ -1,0 +1,372 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+  <%@ include file="/module/header.jsp" %>
+<style>
+  .folder-card, .file-card {
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 15px;
+    text-align: left;
+    position: relative;
+    transition: 0.2s;
+    cursor: pointer; 
+  }
+  .folder-card:hover, .file-card:hover {
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .folder-icon {
+    font-size: 2rem;
+    color: #2c7be5;
+  }
+  .file-icon {
+    font-size: 2rem;
+    color: #6c757d;
+  }
+  .folder-menu, .file-menu {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+  .drop-highlight {
+    border: 2px dashed #2c7be5;
+    background-color: #eef5ff;
+  }
+    /* 읽기 전용 입력 상자 스타일 (배경색 추가) */
+    .form-control[readonly] {
+        background-color: #e9ecef; /* 부트스트랩 기본 회색 */
+        opacity: 1; /* 투명도 제거 */
+    }
+</style>
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+
+<c:set var="uri" value="${pageContext.request.requestURI}" />
+
+<div class="body-wrapper">
+<div id="alert-area" 
+     style="position: fixed; top: 20px; right: 20px; width: 350px; z-index: 9999;">
+</div>
+  <div class="container">
+  <div class="d-flex justify-content-end mb-3">
+</div>
+
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadModalLabel">자료 등록</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="fileUploadForm" action="#" method="post" enctype="multipart/form-data">
+                    
+                    <div class="mb-3">
+                        <label class="form-label d-block">자료 종류 선택</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="uploadType" id="typeFile" value="file" checked>
+                            <label class="form-check-label" for="typeFile">파일 업로드</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="uploadType" id="typeFolder" value="folder">
+                            <label class="form-check-label" for="typeFolder">폴더 생성</label>
+                        </div>
+                    </div>
+
+                    <div id="folderNameGroup" class="mb-3 d-none">
+                        <label for="folderName" class="form-label">폴더 이름</label>
+                        <input type="text" class="form-control" id="folderName" name="folderName" placeholder="새 폴더 이름을 입력하세요.">
+                    </div>
+
+                    <div id="fileUploadGroup">
+                        <div class="mb-3">
+                            <label for="fileUpload" class="form-label">파일 선택</label>
+                            <input class="form-control" type="file" id="fileUpload" name="fileUpload" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fileName" class="form-label">파일 이름</label>
+                            <input type="text" class="form-control" id="fileName" name="fileName" readonly>
+                        </div>
+                        <div class="mb-3 row g-2">
+                            <div class="col">
+                                <label for="fileSize" class="form-label">파일 크기</label>
+                                <input type="text" class="form-control" id="fileSize" name="fileSize" readonly>
+                            </div>
+                            <div class="col">
+                                <label for="fileDate" class="form-label">등록 날짜</label>
+                                <input type="text" class="form-control" id="fileDate" name="fileDate" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">닫기</button>
+                <a href="${pageContext.request.contextPath}/main/alllibrary" class="btn btn-primary px-4">등록</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+			<div class="card-body px-4 py-3">
+				<div class="row align-items-center">
+					<div class="col-9">
+						<h4 class="fw-semibold mb-8">전체 자료실</h4>
+						<nav aria-label="breadcrumb">
+							<ol class="breadcrumb">
+								<li class="breadcrumb-item"><a
+									class="text-muted text-decoration-none" href="../main/index">Home</a>
+								</li>
+								<li class="breadcrumb-item" aria-current="page">AllLibrary</li>
+							</ol>
+							
+						</nav>
+					</div>
+				 </div>
+			</div>
+		</div>
+    <!-- 상단 카테고리 (c:if로 active 처리) -->
+    <div class="d-flex justify-content-center my-4">
+      <div class="btn-group" role="group" aria-label="자료실 카테고리">
+        <a href="${pageContext.request.contextPath}/main/personallibrary"
+           class="btn <c:if test='${fn:contains(uri, "/library/personallibrary")}'>btn-primary active</c:if><c:if test='${!fn:contains(uri, "/files/personal")}'>btn-outline-primary</c:if>">
+          <i class="ti ti-user"></i> 개인 자료실
+        </a>
+        <a href="${pageContext.request.contextPath}/main/teamlibrary"
+           class="btn <c:if test='${fn:contains(uri, "/library/teamlibrary")}'>btn-primary active</c:if><c:if test='${!fn:contains(uri, "/files/team")}'>btn-outline-primary</c:if>">
+          <i class="ti ti-users"></i> 팀별 자료실
+        </a>
+        <a href="${pageContext.request.contextPath}/main/alllibrary"
+           class="btn <c:if test='${fn:contains(uri, "/library/alllibrary")}'>btn-primary active</c:if><c:if test='${!fn:contains(uri, "/files/all")}'>btn-outline-primary</c:if>">
+          <i class="ti ti-folder"></i> 전체 자료실
+        </a>
+      </div>
+    </div>
+
+    <!-- 자료등록 + 검색 -->
+    <div class="d-flex justify-content-end mb-3 gap-2">
+      <input type="text" class="form-control w-25" placeholder="파일 검색...">
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#uploadModal">자료 등록</button>
+    </div>
+
+    <!-- 파일/폴더 목록 -->
+    <div class="row g-3" id="fileArea">
+
+      <!-- 폴더 -->
+      <div class="col-md-3">
+        <div class="folder-card drop-target" data-folder="업무자료">
+          <i class="ti ti-folder folder-icon"></i>
+          <div class="mt-2 fw-semibold">업무자료</div>
+          <small class="text-muted">2025-08-18</small>
+          <div class="dropdown folder-menu">
+            <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown">
+              <i class="ti ti-dots-vertical"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item text-primary" href="#">수정</a></li>
+              <li><a class="dropdown-item" href="#">이동</a></li>
+              <li><a class="dropdown-item text-danger" href="#">삭제</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      
+        <div class="col-md-3">
+        <div class="folder-card drop-target" data-folder="업무자료">
+          <i class="ti ti-folder folder-icon"></i>
+          <div class="mt-2 fw-semibold">전체자료</div>
+          <small class="text-muted">2025-08-15</small>
+          <div class="dropdown folder-menu">
+            <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown">
+              <i class="ti ti-dots-vertical"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item text-primary" href="#">수정</a></li>
+              <li><a class="dropdown-item" href="#">이동</a></li>
+              <li><a class="dropdown-item text-danger" href="#">삭제</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 파일 -->
+      <div class="col-md-3">
+        <div class="file-card" draggable="true" data-file="보고서.docx">
+          <i class="ti ti-file-description file-icon"></i>
+          <div class="mt-2 fw-semibold">보고서.docx</div>
+          <small class="text-muted">2025-08-25 · 120KB</small>
+          <div class="dropdown file-menu">
+            <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown">
+              <i class="ti ti-dots-vertical"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item text-primary" href="#">수정</a></li>
+              <li><a class="dropdown-item" href="#">이동</a></li>
+              <li><a class="dropdown-item text-danger" href="#">삭제</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="file-card" draggable="true" data-file="회의록.pdf">
+          <i class="ti ti-file-analytics file-icon"></i>
+          <div class="mt-2 fw-semibold">회의록.pdf</div>
+          <small class="text-muted">2025-08-20 · 850KB</small>
+          <div class="dropdown file-menu">
+            <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown">
+              <i class="ti ti-dots-vertical"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item text-primary" href="#">수정</a></li>
+              <li><a class="dropdown-item" href="#">이동</a></li>
+              <li><a class="dropdown-item text-danger" href="#">삭제</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+<script>
+  // Drag & Drop (파일 → 폴더 이동 UI)
+  const files = document.querySelectorAll(".file-card");
+  const folders = document.querySelectorAll(".drop-target");
+
+  files.forEach(file => {
+    file.addEventListener("dragstart", () => {
+      file.classList.add("dragging");
+    });
+    file.addEventListener("dragend", () => {
+      file.classList.remove("dragging");
+    });
+  });
+
+  folders.forEach(folder => {
+    folder.addEventListener("dragover", e => {
+      e.preventDefault();
+      folder.classList.add("drop-highlight");
+    });
+
+    folder.addEventListener("dragleave", () => {
+      folder.classList.remove("drop-highlight");
+    });
+
+    folder.addEventListener("drop", e => {
+      e.preventDefault();
+      folder.classList.remove("drop-highlight");
+      const file = document.querySelector(".dragging");
+      if (file) {
+    	    showMoveAlert(file, folder);
+    	}
+
+    });
+  });
+  function showMoveAlert(file, folder) {
+	    const folderName = folder.querySelector(".fw-semibold").innerText;
+	    Swal.fire({
+	        title: '📂 파일 이동 완료!',
+	        html: `<b>${file.dataset.file}</b> 파일이 <b>${folderName}</b> 폴더로 이동되었습니다.`,
+	        icon: 'success',
+	        confirmButtonText: '확인',
+	        timer: 3000,
+	        timerProgressBar: true
+	    });
+	}
+</script>
+<script>
+    const typeFile = document.getElementById('typeFile');
+    const typeFolder = document.getElementById('typeFolder');
+    const folderNameGroup = document.getElementById('folderNameGroup');
+    const fileUploadGroup = document.getElementById('fileUploadGroup');
+    const fileUploadInput = document.getElementById('fileUpload');
+    const fileNameInput = document.getElementById('fileName');
+    const fileSizeInput = document.getElementById('fileSize');
+    const fileDateInput = document.getElementById('fileDate');
+
+    // 모달이 열릴 때 초기 상태 설정
+    document.getElementById('uploadModal').addEventListener('show.bs.modal', function () {
+        typeFile.checked = true;
+        updateForm();
+        resetFileInputs();
+    });
+
+    // 라디오 버튼 선택에 따라 폼 내용 전환
+    function updateForm() {
+        if (typeFile.checked) {
+            fileUploadGroup.classList.remove('d-none');
+            folderNameGroup.classList.add('d-none');
+            fileUploadInput.required = true;
+        } else {
+            fileUploadGroup.classList.add('d-none');
+            folderNameGroup.classList.remove('d-none');
+            fileUploadInput.required = false;
+        }
+    }
+
+    // 파일 선택 필드 초기화
+    function resetFileInputs() {
+        fileUploadInput.value = '';
+        fileNameInput.value = '';
+        fileSizeInput.value = '';
+        fileDateInput.value = '';
+        document.getElementById('folderName').value = '';
+    }
+
+    typeFile.addEventListener('change', updateForm);
+    typeFolder.addEventListener('change', updateForm);
+
+    // 파일 정보 동적으로 가져오기
+    fileUploadInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            // 파일 이름 (확장자 포함)
+            fileNameInput.value = file.name;
+
+            // 파일 크기
+            let size = file.size;
+            let sizeStr = '';
+            if (size < 1024) {
+                sizeStr = size + ' B';
+            } else if (size < 1024 * 1024) {
+                sizeStr = (size / 1024).toFixed(2) + ' KB';
+            } else {
+                sizeStr = (size / (1024 * 1024)).toFixed(2) + ' MB';
+            }
+            fileSizeInput.value = sizeStr;
+
+            // 등록 날짜
+            const date = new Date();
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            fileDateInput.value = `${year}-${month}-${day}`;
+        } else {
+            // 파일이 선택되지 않았을 때 초기화
+            resetFileInputs();
+        }
+    });
+</script>
+
+<%@ include file="/module/footerPart.jsp" %>
+</body>
+

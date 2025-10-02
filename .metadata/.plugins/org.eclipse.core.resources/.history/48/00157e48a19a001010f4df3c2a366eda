@@ -1,0 +1,59 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<style>
+.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl{ max-width: 1450px !important;}
+.body-wrapper{ padding-top:50px !important;}
+html[data-boxed-layout=boxed] .container-fluid, html[data-boxed-layout=boxed] .container-lg, html[data-boxed-layout=boxed] 
+.container-md, html[data-boxed-layout=boxed] .container-sm, html[data-boxed-layout=boxed] .container-xl, html[data-boxed-layout=boxed] .container-xxl
+{max-width: 1450px !important;}
+
+
+.noti-item.is-unread { background: var(--bs-primary-bg-subtle); }
+/* 숫자 배지: 위치/겹침 고정 */
+#chatTotalBadge{
+  position: absolute !important;
+  top: -6px !important;
+  right: -6px !important;
+  z-index: 20 !important;
+
+  font-size: .70rem;
+  line-height: 1;
+  padding: .25rem .40rem;
+  min-width: 1.25rem;
+  text-align: center;
+}
+
+/* 부트스트랩이 .badge:empty를 숨기는 걸 막는다 (혹시 비어도 보이게) */
+.badge:empty { display: inline-block !important; }
+
+.fc .fc-has-stripe{
+  border: 0;
+  border-radius: 12px;
+  padding-left: 14px;               /* 막대 공간 */
+  background-image: linear-gradient(to right, var(--stripe,#6366f1) 4px, transparent 0);
+  background-repeat: no-repeat;
+  background-size: 4px 100%;
+  background-position: left top;
+}
+
+/* 이벤트 왼쪽 짙은 막대 */
+.fc .fc-has-stripe .fc-event-main{
+  position: relative;
+  padding-left: 14px;                 /* 글자 왼쪽에 여백 */
+}
+.fc .fc-has-stripe .fc-event-main::before{
+  content: "";
+  position: absolute;
+  left: 6px;                          /* 막대 위치 */
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;                         /* 막대 두께 */
+  height: calc(100% - 8px);           /* 위아래 4px 여백 */
+  border-radius: 999px;
+  background: var(--stripe, #6366f1); /* 막대 색 (JS에서 주입) */
+  opacity: .9;
+}
+
+/* 월간(dayGrid) 카드 모양일 때 테두리 충돌 방지 */
+.fc .fc-has-stripe{ border: 0 !important; }
+</style>

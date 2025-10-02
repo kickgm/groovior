@@ -1,0 +1,101 @@
+package kr.or.ddit.security;
+
+import java.io.IOException;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.Locale;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.web.WebAttributes;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.savedrequest.RequestCache;
+import org.springframework.security.web.savedrequest.SavedRequest;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import kr.or.ddit.vo.CustomUser;
+import kr.or.ddit.vo.EmpVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+public class CustomLoginSuccessHandler implements AuthenticationSuccessHandler {
+
+    private final RequestCache requestCache = new HttpSessionRequestCache();
+
+    // ★ 기기별 기본 목적지(원하는 경로로 바꿔도 됨)
+    private static final String PC_DEFAULT_URL     = "/main/dashboard";
+    private static final String MOBILE_DEFAULT_URL = "/m/home"; // 모바일 전용 React 페이지(네가 만든 경로로 변경 OK)
+
+    @Override
+    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
+            Authentication authentication) throws IOException, ServletException {
+
+        log.info("## CustomLoginSuccessHandler.onAuthenticationSuccess() 실행...!");
+
+        // (네 기존 로직 유지)
+        User user = (User) authentication.getPrincipal();
+        CustomUser custom = (CustomUser) authentication.getPrincipal();
+        EmpVO emp = custom.getMember();
+
+        HttpSession session = request.getSession();
+        session.setAttribute("empVO", emp);
+
+        if (user.isEnabled()) {
+            log.info("## username : {}", user.getUsername());
+            log.info("## password : {}", user.getPassword());
+            Collection<GrantedAuthority> grantedAuthority = user.getAuthorities();
+            Iterator<GrantedAuthority> ite_authority = grantedAuthority.iterator();
+            while (ite_authority.hasNext()) {
+                GrantedAuthority authority = ite_authority.next();
+                log.info("## auth : {}", authority.getAuthority());
+            }
+        }
+
+        // SPRING_SECURITY_EXCEPTION 제거
+        clearAuthenticationAttribute(request);
+
+        // 1) 사용자가 원래 가려던 URL이 있으면 그쪽으로 (SavedRequest 우선)
+        SavedRequest savedRequest = requestCache.getRequest(request, response);
+
+        String targetUrl;
+        if (savedRequest != null) {
+            targetUrl = savedRequest.getRedirectUrl(); // 절대 URL일 수 있음
+            log.info("## SavedRequest 존재 → {}", targetUrl);
+            // 절대 URL이면 그대로 리다이렉트
+            response.sendRedirect(targetUrl);
+            return;
+        }
+
+        // 2) 없으면, 여기서 '기기 판별' 해서 기본 목적지 결정
+        boolean mobile = isMobileOrTablet(request);
+        targetUrl = mobile ? MOBILE_DEFAULT_URL : PC_DEFAULT_URL;
+
+        // 3) contextPath 보정하여 리다이렉트
+        String ctx = request.getContextPath(); // 예: "/gw"
+        String finalUrl = ctx + targetUrl;     // 예: "/gw/main/dashboard" 또는 "/gw/m/home"
+        log.info("## Login Success target URL : {}", finalUrl);
+
+        response.sendRedirect(finalUrl);
+    }
+
+    private void clearAuthenticationAttribute(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null) return;
+        session.removeAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
+    }
+
+    // ★ 간단한 UA 판별: 모바일/태블릿이면 true
+    private boolean isMobileOrTablet(HttpServletRequest req) {
+        String ua = String.valueOf(req.getHeader("User-Agent"));
+        String l = ua.toLowerCase(Locale.ROOT);
+        // 태블릿 키워드 먼저 체크
+        if (l.contains("ipad") || l.contains("tablet") || l.contains("sm-t") || l.contains("tab")) return true;
+        // 모바일 키워드
+        return l.contains("mobi") || l.contains("iphone") || l.contains("android");
+    }
+}

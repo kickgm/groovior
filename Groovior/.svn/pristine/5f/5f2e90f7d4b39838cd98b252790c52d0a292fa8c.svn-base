@@ -1,0 +1,67 @@
+package kr.or.ddit.employee.attendance.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import kr.or.ddit.employee.attendance.service.IAttendanceService;
+import kr.or.ddit.vo.CustomUser;
+import kr.or.ddit.vo.EmpVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/attendance")
+public class AttendanceController {
+	
+	@Autowired
+	private IAttendanceService attendanceService;
+	
+	// 근태 메인 페이지 
+	@GetMapping
+	public String myattd(@AuthenticationPrincipal CustomUser user, Model model) {
+		
+		// 사용자 정보 가져오기
+		EmpVO empVO = user.getMember();
+		
+		
+		// model에 담아서 전송
+		model.addAttribute("empVO", empVO);				// 사원정보
+		model.addAttribute("activeMenu","attendance");	// 근태메뉴
+		return "attendance/attendance";
+	}
+	
+	@GetMapping("/history")
+	public String attdHistory() {
+		return "attendance/attendanceHistory";
+	}
+	
+	@GetMapping("/yearVacation")
+	public String attdYearVacation() {
+		return "attendance/yearVacation";
+	}
+	
+	@GetMapping("/companyAttd")
+	public String companyAttd() {
+		return "attendance/companyAttd";
+	}
+
+	@GetMapping("/companyAttdAnalytics")
+	public String companyAttdAnalytics() {
+		return "attendance/companyAttdAnalytics";
+	}
+
+	@GetMapping("/companyYearVacation")
+	public String companyYearVacation() {
+		return "attendance/companyYearVacation";
+	}
+
+	@GetMapping("/attdUpdateReq")
+	public String attdUpdateReq() {
+		return "attendance/attdUpdateReq";
+	}
+
+}

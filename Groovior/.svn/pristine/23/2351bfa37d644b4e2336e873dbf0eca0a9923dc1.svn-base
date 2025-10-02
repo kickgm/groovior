@@ -1,0 +1,26 @@
+package kr.or.ddit.employee.boards.notice;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/boards")
+public class NoticeController {
+
+	@GetMapping("notice")
+	public String notice() {
+		log.info("notice 실행...!");
+		return "boards/notice";
+	}
+	
+	@GetMapping("noticeinsert")
+	public String noticeinsert() {
+		log.info("noticeinsert 실행...!");
+		return "boards/noticeinsert";
+	}
+	
+}

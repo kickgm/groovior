@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.manager.hrManagement.mapper.IHrManagementMapper">
+
+	<sql id="Search">
+		<if test="searchWord != null ">
+			and (emp_nm like '%'||#{searchWord}||'%')
+		</if>
+	</sql>
+
+	<resultMap type="kr.or.ddit.vo.EmpVO" id="empMap">
+		<id property="empNo" column="emp_no"/>
+		<result property="empNo" column="emp_no"/>
+		<result property="password" column="PASSWORD"/>
+		<result property="jbgdCd" column="JBGD_CD"/>
+		<result property="empNm" column="EMP_NM"/>
+		<result property="brdt" column="BRDT"/>
+		<result property="email" column="EMAIL"/>
+		<result property="wnmpyEmail" column="WNMPY_EMAIL"/>
+		<result property="telno" column="TELNO"/>
+		<result property="extNo" column="EXT_NO"/>
+		<result property="empZip" column="EMP_ZIP"/>
+		<result property="homeAddr" column="HOME_ADDR"/>
+		<result property="homeDaddr" column="HOME_DADDR"/>
+		<result property="jncmpYmd" column="JNCMP_YMD"/>
+		<result property="rsgntnYmd" column="RSGNTN_YMD"/>
+		<result property="bankCd" column="BANK_CD"/>
+		<result property="actno" column="ACTNO"/>
+		<result property="dpstrNm" column="DPSTR_NM"/>
+		<result property="salary" column="SALARY"/>
+		<result property="profileFilePath" column="PROFILE_FILE_PATH"/>
+		<result property="signFilePath" column="SIGN_FILE_PATH"/>
+		<result property="userFolderUsgqty" column="USER_FOLDER_USGQTY"/>
+		<result property="photoKey" column="PHOTO_KEY"/>
+		<result property="enabled" column="ENABLED"/>
+		<result property="upperDeptNo" column="upper_dept_no"/>
+		<result property="workTyNo" column="work_ty_no"/>
+		<result property="deptNm" column="dept_nm"/>
+		<collection property="authList" resultMap="authMap" />
+		<collection property="deptList" resultMap="deptmap"></collection>
+	</resultMap>
+	
+	<resultMap type="kr.or.ddit.vo.EmpAuthVO" id="authMap">
+		<result property="empNo" column="emp_no"/>
+		<result property="authNm" column="auth_nm"/>
+	</resultMap>
+	
+	<resultMap type="kr.or.ddit.vo.DeptVO" id="deptmap">
+		<result property="deptNo" column="DEPT_NO"/>
+		<result property="upperDept_No" column="UPPER_DEPT_NO"/>
+		<result property="workTy_No" column="WORK_TY_NO"/>
+		<result property="deptNm" column="DEPT_NM"/>
+		<result property="deptCrt_Ymd" column="DEPT_CRT_YMD"/>
+	</resultMap>
+
+	<select id="selectEmpNo">
+		SELECT count(*)
+			FROM EMP
+		WHERE SUBSTR(TO_CHAR(emp_no), 1, 6) = TO_CHAR(SYSDATE, 'YYYYMM')
+	
+	</select>
+
+	<select id="selectDeptNm" resultType="kr.or.ddit.vo.DeptVO">
+		select * from dept
+        where upper_dept_no is not null
+	</select>
+
+	<insert id="insertEmp" parameterType="kr.or.ddit.vo.EmpVO">
+		insert into emp
+		(EMP_NO,
+		DEPT_NO,
+		PASSWORD,
+		JBGD_CD,
+		EMP_NM,
+		BRDT,
+		EMAIL,
+		WNMPY_EMAIL,
+		TELNO,
+		EXT_NO,
+		EMP_ZIP,
+		HOME_ADDR,
+		HOME_DADDR,
+		JNCMP_YMD,
+		RSGNTN_YMD,
+		BANK_CD,
+		ACTNO,
+		DPSTR_NM,
+		SALARY,
+		PROFILE_FILE_PATH,
+		SIGN_FILE_PATH,
+		USER_FOLDER_USGQTY,
+		PHOTO_KEY,
+		ENABLED
+		)
+		values
+		(
+		#{empNo},
+		#{deptNo},
+		#{password},
+		#{jbgdCd},
+		#{empNm},
+		#{brdt},
+		#{email},
+		#{wnmpyEmail},
+		#{telno},
+		'1234',
+		'11111',
+		#{homeAddr},
+		#{homeDaddr},
+		#{jncmpYmd},
+		'',
+		'1233',
+		#{actno},
+		#{dpstrNm},
+		10000000,
+		#{profileFilePath},
+		'',
+		15,
+		'',
+		0
+		)
+	</insert>
+
+	<insert id="insertAuth" parameterType="kr.or.ddit.vo.EmpAuthVO">
+		insert into auth (emp_no,auth_nm)values(#{empNo},#{authNm})
+	</insert>
+
+	<select id="selectEmpCount" parameterType="kr.or.ddit.vo.PaginationInfoVO">
+		select count(*) 
+		from emp ep 
+		inner join 
+		auth at on ep.emp_no = at.emp_no 
+		inner join dept dp on ep.dept_no = dp.dept_no
+		<include refid="Search"></include>
+	</select>
+
+	<select id="selectAllEmp" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultMap="empMap">
+		select b.* from 
+		(select a.*, row_number() over (order by a.jbgd_cd desc) rnum 
+		 from (
+	    select * from emp ep 
+	    inner join auth at on ep.emp_no = at.emp_no 
+	    inner join dept dp on ep.dept_no = dp.dept_no
+	    where 1=1
+	    <include refid="Search"></include>
+	     order by jbgd_cd desc ) a ) b
+		<![CDATA[
+		where b.rnum >= #{startRow} and b.rnum <= #{endRow}
+		]]>
+	</select>
+
+
+	<select id="selectOne" resultMap="empMap">
+		select 
+            ep.emp_no
+            ,ep.DEPT_NO
+            ,ep.PASSWORD
+            ,ep.JBGD_CD
+            ,ep.EMP_NM
+            ,ep.BRDT
+            ,ep.EMAIL
+            ,ep.WNMPY_EMAIL
+            ,ep.TELNO
+            ,ep.EXT_NO
+            ,ep.EMP_ZIP
+            ,ep.HOME_ADDR
+            ,ep.HOME_DADDR
+            ,ep.JNCMP_YMD
+            ,ep.RSGNTN_YMD
+            ,ep.BANK_CD
+            ,ep.ACTNO
+            ,ep.DPSTR_NM
+            ,ep.SALARY
+            ,ep.PROFILE_FILE_PATH
+            ,ep.SIGN_FILE_PATH
+            ,ep.USER_FOLDER_USGQTY
+            ,ep.PHOTO_KEY
+            ,ep.ENABLED
+			,dp.UPPER_DEPT_NO
+			,dp.WORK_TY_NO
+			,dp.DEPT_NM
+			,dp.DEPT_CRT_YMD
+			,at.auth_Nm 
+			from emp ep
+			inner join dept dp on ep.dept_no = dp.dept_no
+			inner join auth at on ep.emp_no = at.emp_no
+		where ep.emp_no =  #{empNo}
+	</select>
+</mapper>

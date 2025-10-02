@@ -1,0 +1,388 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+	<!DOCTYPE html>
+	<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+<%@ taglib uri="http://www.springframework.org/security/tags" prefix="sec"%>
+	<head>
+		<!-- Required meta tags -->
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>GroupWare</title>
+		<%@ include file="/module/headPart.jsp" %>
+	</head>
+	<%@ include file="/module/header.jsp" %>
+
+		<body>
+			<%@ include file="/module/aside.jsp" %>
+				<div class="body-wrapper">
+					<div class="container-fluid">
+
+						<div class="body-wrapper">
+							<div class="container">
+								<div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+									<div class="card-body px-4 py-3">
+										<div class="row align-items-center">
+											<div class="col-9">
+												<h4 class="fw-semibold mb-8">근태 수정 요청</h4>
+												<nav aria-label="breadcrumb">
+													<ol class="breadcrumb">
+														<li class="breadcrumb-item">
+															<a class="text-muted text-decoration-none"
+																href="${pageContext.request.contextPath}/main/index">Home</a>
+														</li>
+														<li class="breadcrumb-item" aria-current="page">
+															<a class="text-muted text-decoration-none"
+																href="${pageContext.request.contextPath}/attendance">Attendance</a>
+														</li>
+														<li class="breadcrumb-item" aria-current="page">
+															AttendanceUpdateRequest</li>
+													</ol>
+												</nav>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="card overflow-hidden chat-application">
+									<div class="d-flex align-items-center justify-content-between gap-6 m-3 d-lg-none">
+										<button class="btn btn-primary d-flex" type="button" data-bs-toggle="offcanvas"
+											data-bs-target="#chat-sidebar" aria-controls="chat-sidebar">
+											<i class="ti ti-menu-2 fs-5"></i>
+										</button>
+										<form class="position-relative w-100">
+											<input type="text" class="form-control search-chat py-2 ps-5" id="text-srh"
+												placeholder="Search Contact" /> <i
+												class="ti ti-search position-absolute top-50 start-0 translate-middle-y fs-6 text-dark ms-3"></i>
+										</form>
+									</div>
+
+									<div class="d-flex w-100">
+										<!-- Left rail -->
+										<div class="left-part border-end w-20 flex-shrink-0 d-none d-lg-block">
+											<div class="px-6 pt-4">
+												<div class="card">
+													<div class="card-header">
+														<div class="d-flex align-items-center">
+															<h6 class="card-title 1h-base mb-0">근태</h6>
+														</div>
+														<div class="row px-6 pt-2">김지후 (디자인팀 사원)</div>
+													</div>
+												</div>
+											</div>
+
+											<%@ include file="/WEB-INF/views/attendance/attdMenu.jsp" %>
+										</div>
+
+										<!-- Main content -->
+										<div class="d-flex w-100">
+											<div class="w-100 p-3">
+
+												<!-- 필터 및 날짜 영역 -->
+												<form class="mb-3 align-items-center">
+													<!-- 오른쪽 정렬 영역 -->
+													<div class="d-flex justify-content-end gap-2 ms-auto">
+														<!-- 검색 조건 select -->
+														<select class="form-select w-auto" id="type">
+															<option selected>전체</option>
+															<option value="1">사원명</option>
+															<option value="2">부서명</option>
+														</select>
+
+														<!-- 검색어 입력 -->
+														<input type="text" class="form-control w-auto"
+															style="min-width:180px;" />
+
+														<!-- 버튼 -->
+														<button type="button"
+															class="btn bg-secondary-subtle text-secondary">
+															<i class="ti ti-search"></i> 검색
+														</button>
+													</div>
+												</form>
+												<!-- 날짜 영역 끝 -->
+
+												<!-- 4가지 정보 -->
+												<div class="row">
+													<div class="col-md-6 col-lg-3">
+														<div class="card rounded-3 card-hover">
+															<div class="card-body">
+																<div class="d-flex align-items-center">
+																	<span class="flex-shrink-0"> <i
+																			class="ti ti-file-import display-6"></i>
+																	</span>
+																	<div class="ms-4">
+																		<h2 class="fw-bolder fs-6">8(123)</h2>
+																		<h3 class="mb-1 fs-3">전체 요청</h3>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+
+													<div class="col-md-6 col-lg-3">
+														<div class="card rounded-3 card-hover">
+															<div class="card-body">
+																<div class="d-flex align-items-center">
+																	<span class="flex-shrink-0"> <i
+																			class="ti ti-clock text-warning display-6"></i>
+																	</span>
+																	<div class="ms-4">
+																		<h2 class="fw-bolder fs-6">2(12)</h2>
+																		<h3 class="mb-1 fs-3">처리중</h3>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+
+													<div class="col-md-6 col-lg-3">
+														<div class="card rounded-3 card-hover">
+															<div class="card-body">
+																<div class="d-flex align-items-center">
+																	<span class="flex-shrink-0"> <i
+																			class="ti ti-check text-success display-6"></i>
+																	</span>
+																	<div class="ms-4">
+																		<h2 class="fw-bolder fs-6">3(100)</h2>
+																		<h3 class="mb-1 fs-3">승인</h3>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+
+													<div class="col-md-6 col-lg-3">
+														<div class="card rounded-3 card-hover">
+															<div class="card-body">
+																<div class="d-flex align-items-center">
+																	<span class="flex-shrink-0"> <i
+																			class="ti ti-x text-danger display-6"></i>
+																	</span>
+																	<div class="ms-4">
+																		<h2 class="fw-bolder fs-6">3(11)</h2>
+																		<h3 class="mb-1 fs-3">반려</h3>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+
+												</div>
+												<!-- 4가지 정보 끝 -->
+
+												<!-- 근태 현황 데이터 -->
+												<div class="table-responsive">
+													<table class="table table-hover align-middle mb-0"
+														style="table-layout: fixed;">
+														<thead class="bg-body-tertiary text-center">
+															<tr>
+																<th>(사원명)</th>
+																<th>(부서)</th>
+																<th>요청일</th>
+																<th>대상일</th>
+																<th>요청유형</th>
+																<th>기존시간</th>
+																<th>요청시간</th>
+																<th>처리상태</th>
+															</tr>
+														</thead>
+														<tbody class="text-center">
+															<!-- 가데이터 -->
+															<tr>
+																<td>(이대리)</td>
+																<td>(디자인1팀)</td>
+																<td>2025-08-16</td>
+																<td>2025-08-15</td>
+																<td>출근시간 변경</td>
+																<td>09:00</td>
+																<td>09:30</td>
+																<td>
+																	<span
+																		class="mb-1 badge rounded-pill bg-success-subtle text-success">승인</span>
+																</td>
+															</tr>
+															<tr>
+																<td>(이대리)</td>
+																<td>(디자인1팀)</td>
+																<td>2025-08-16</td>
+																<td>2025-08-15</td>
+																<td>퇴근시간 변경</td>
+																<td>18:00</td>
+																<td>17:30</td>
+																<td>
+																	<span
+																		class="mb-1 badge rounded-pill bg-warning-subtle text-warning">처리중</span>
+																</td>
+															</tr>
+															<tr>
+																<td>(이대리)</td>
+																<td>(디자인1팀)</td>
+																<td>2025-08-16</td>
+																<td>2025-08-15</td>
+																<td>출근시간 변경</td>
+																<td>09:00</td>
+																<td>09:30</td>
+																<td>
+																	<span
+																		class="mb-1 badge rounded-pill bg-danger-subtle text-danger">반려</span>
+																</td>
+															</tr>
+															<tr>
+																<td>(이대리)</td>
+																<td>(디자인1팀)</td>
+																<td>2025-08-16</td>
+																<td>2025-08-15</td>
+																<td>출근시간 변경</td>
+																<td>09:00</td>
+																<td>09:30</td>
+																<td>
+																	<span
+																		class="mb-1 badge rounded-pill bg-danger-subtle text-danger">반려</span>
+																</td>
+															</tr>
+															<tr>
+																<td>(이대리)</td>
+																<td>(디자인1팀)</td>
+																<td>2025-08-16</td>
+																<td>2025-08-15</td>
+																<td>출근시간 변경</td>
+																<td>09:00</td>
+																<td>09:30</td>
+																<td>
+																	<span
+																		class="mb-1 badge rounded-pill bg-danger-subtle text-danger">반려</span>
+																</td>
+															</tr>
+
+														</tbody>
+													</table>
+												</div>
+												<!-- 근태 현황 데이터 끝  -->
+
+												<!-- 페이징 처리-->
+												<div class="align-items-center mb-3 mt-3">
+
+													<div class="d-flex justify-content-center">
+														<nav aria-label="...">
+															<ul class="pagination mb-0">
+																<li class="page-item disabled">
+																	<a class="page-link" href="javascript:void(0)"
+																		tabindex="-1" aria-disabled="true">Previous</a>
+																</li>
+																<li class="page-item">
+																	<a class="page-link" href="javascript:void(0)">1</a>
+																</li>
+																<li class="page-item active" aria-current="page">
+																	<a class="page-link" href="javascript:void(0)">2</a>
+																</li>
+																<li class="page-item">
+																	<a class="page-link" href="javascript:void(0)">3</a>
+																</li>
+																<li class="page-item">
+																	<a class="page-link"
+																		href="javascript:void(0)">Next</a>
+																</li>
+															</ul>
+														</nav>
+													</div>
+
+												</div>
+
+												<!-- 페이징 처리 및 내보내기 버튼 끝-->
+											</div>
+										</div>
+
+									</div>
+								</div>
+
+							</div>
+						</div>
+
+					</div> <!-- <div class="container-fluid"> -->
+				</div> <!-- <div class="body-wrapper"> -->
+
+				<!-- 모달 2 -->
+				<div class="modal fade" id="modal" tabindex="-1">
+					<div class="modal-dialog modal-lg modal-dialog-centered">
+						<div class="modal-content">
+							<!-- 헤더 -->
+							<div class="modal-header">
+								<h5 class="modal-title fw-bold" id="attdEditModalLabel">
+									근태 수정 요청
+								</h5>
+							</div>
+
+							<!-- 바디 -->
+							<div class="modal-body">
+
+								<!-- 근태 목록 -->
+								<div class="row mb-3">
+									<div class="col-md-6">
+										<label class="form-label">대상 날짜</label>
+										<input class="form-control" type="text" id="updAttendanceDate"
+											value="2025-08-21" readonly>
+									</div>
+									<div class="col-md-6">
+										<label class="form-label">상태</label>
+										<input class="form-control" type="text" id="updAttendanceStatus" value="지각"
+											readonly>
+									</div>
+								</div>
+
+								<div class="mb-3">
+									<label class="form-label">요청 유형</label>
+									<input class="form-control" type="text" id="updAttendanceType" value="출근시간 변경"
+										readonly>
+								</div>
+
+								<!-- 요청 시간 -->
+								<div class="form-group mb-3">
+									<label class="form-label">요청 시간</label>
+									<input type="time" class="form-control" id="updAttendanceTime" value="22:33"
+										readonly>
+								</div>
+
+								<!-- 사유 -->
+								<div class="mb-3">
+									<label class="form-label">사유</label>
+									<textarea class="form-control" rows="3" style="resize: none;"
+										readonly>늦게 일어났습니다 죄송합니다</textarea>
+								</div>
+
+								<!-- 반려사유 -->
+								<div class="mb-3">
+									<label class="form-label">반려사유</label>
+									<input class="form-control" type="text" id="updAttendanceType" value="반려사유는 ~~~"
+										readonly>
+								</div>
+
+								<!-- 첨부파일 -->
+								<div class="mb-3">
+									<label for="formFile" class="form-label">첨부파일</label>
+									<input class="form-control" type="file" id="formFile">
+								</div>
+
+							</div>
+
+							<!-- 푸터 -->
+							<div class="modal-footer">
+								<button type="button" class="btn btn-success">승인</button>
+								<button type="button" id="cancel" data-bs-dismiss="modal"
+									class="btn btn-danger">거절</button>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<%@ include file="/module/footerPart.jsp" %>
+					<script>
+
+						// 테이블 행 클릭 시
+						document.querySelectorAll("table tbody tr").forEach((row) => {
+							row.addEventListener("click", function () {
+								// 모달 띄우기
+								$("#modal").modal("show");
+							});
+						});
+					</script>
+		</body>

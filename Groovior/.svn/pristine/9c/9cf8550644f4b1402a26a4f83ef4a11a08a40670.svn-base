@@ -1,0 +1,199 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+<!-- DataTables + Buttons CSS (필요 시만 유지) -->
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css">
+</head>
+  <%@ include file="/module/header.jsp" %>
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+
+<div class="body-wrapper">
+  <div class="container">
+
+    <!-- 배너 -->
+    <div class="card bg-info-subtle shadow-none rounded-3 mb-3">
+      <div class="card-body px-4 py-3">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="fw-semibold mb-2">자재 관리</h4>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item">
+                  <a class="text-muted text-decoration-none" href="${pageContext.request.contextPath}/main/index">Home</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">MatManage</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 통계 카드 -->
+    <div class="d-flex gap-3 align-items-end mb-2">
+      <div class="card bg-info-subtle shadow-none border-0 rounded-3 mb-0">
+        <div class="card-body d-flex align-items-center gap-3 py-2 px-5" style="padding:16px 150px 16px 16px !important">
+          <span class="d-inline-flex align-items-center justify-content-center bg-primary-subtle rounded-3" style="width:44px;height:44px;">
+            <i class="ti ti-cube text-primary fs-5"></i>
+          </span>
+          <div>
+            <div class="small text-primary mb-1"><b>전체 자재</b></div>
+            <div class="fw-semibold text-primary">10개</div>
+          </div>
+        </div>
+      </div>
+      <div class="card bg-info-subtle shadow-none border-0 rounded-3 mb-0">
+        <div class="card-body d-flex align-items-center gap-3 py-2 px-5" style="padding:16px 150px 16px 16px !important">
+          <span class="d-inline-flex align-items-center justify-content-center bg-success-subtle rounded-3" style="width:44px;height:44px;">
+            <i class="ti ti-cube text-success fs-5"></i>
+          </span>
+          <div>
+            <div class="small text-primary mb-1"><b>총 재고량</b></div>
+            <div class="fw-semibold text-primary">10개</div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary ms-auto">
+        <i class="ti ti-plus me-1"></i>자재 추가하기
+      </button>
+    </div>
+
+    <!-- 검색바 -->
+    <div class="input-group input-group-sm mb-5">
+      <span class="input-group-text bg-transparent"><i class="ti ti-search"></i></span>
+      <input type="text" class="form-control" placeholder="장비명 또는 번호로 검색...">
+      <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        전체 (10)
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><button class="dropdown-item" type="button">전체 (10)</button></li>
+        <li><button class="dropdown-item" type="button">사용 가능 (7)</button></li>
+        <li><button class="dropdown-item" type="button">대여중 (2)</button></li>
+        <li><button class="dropdown-item" type="button">수리 필요 (1)</button></li>
+      </ul>
+    </div>
+
+    <!-- ================= File export ================= -->
+    <div class="card">
+      <div class="card-body">
+        <div class="mb-2 d-flex align-items-center justify-content-between">
+          <h4 class="card-title mb-0">File export</h4>
+        </div>
+        <p class="card-subtitle mb-3">
+          Export the table via <b>Excel / PDF</b>.
+        </p>
+
+        <!-- ✅ 버튼 전용 컨테이너 (추가) -->
+        <div id="export_controls" class="mb-3"></div>
+
+        <div class="table-responsive">
+          <table id="file_export" class="table w-100 table-striped table-bordered display text-nowrap align-middle">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Position</th>
+                <th>Age</th>
+                <th>Start date</th>
+                <th>Salary</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Tiger Nixon</td><td>System Architect</td><td>61</td><td>2011/04/25</td><td>$320,800</td></tr>
+              <tr><td>Garrett Winters</td><td>Accountant</td><td>63</td><td>2011/07/25</td><td>$170,750</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <!-- ================ /File export ================ -->
+
+  </div>
+</div>
+
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+
+
+<!-- 필수 JS (footer에 없으면 포함) -->
+<script src="${pageContext.request.contextPath}/assets/libs/jquery/dist/jquery.min.js"></script>
+<script src="${pageContext.request.contextPath}/assets/libs/datatables.net/js/jquery.dataTables.min.js"></script>
+<script src="${pageContext.request.contextPath}/assets/libs/datatables.net-bs5/js/dataTables.bootstrap5.min.js"></script>
+<script src="${pageContext.request.contextPath}/assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js"></script>
+<script src="${pageContext.request.contextPath}/assets/libs/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js"></script>
+<script src="${pageContext.request.contextPath}/assets/libs/jszip/jszip.min.js"></script>
+<script src="${pageContext.request.contextPath}/assets/libs/pdfmake/pdfmake.min.js"></script>
+<script src="${pageContext.request.contextPath}/assets/libs/pdfmake/vfs_fonts.js"></script>
+<script src="${pageContext.request.contextPath}/assets/libs/datatables.net-buttons/js/buttons.html5.min.js"></script>
+
+<!-- 테마 충돌 시 버튼 가시성 보정 -->
+<style>
+  .dt-buttons{display:inline-flex!important;gap:.5rem;flex-wrap:wrap}
+  .dt-buttons .btn{display:inline-flex;align-items:center}
+</style>
+
+<!-- DataTables 초기화 (Excel/PDF만) -->
+<script>
+  $(function () {
+    // 중복 초기화 방지
+    if ($.fn.DataTable.isDataTable('#file_export')) {
+      $('#file_export').DataTable().destroy();
+    }
+
+    var today = new Date().toISOString().slice(0,10); // YYYY-MM-DD
+
+    // dom에 'B'를 넣지 않고, 생성 후 우리가 만든 컨테이너로 이동(테마 가림 회피)
+    var dt = $('#file_export').DataTable({
+      responsive: true,
+      lengthChange: true,
+      pageLength: 10,
+      dom: 'frtip',
+      buttons: [
+        {
+          extend: 'excelHtml5',
+          text: 'Excel',
+          className: 'btn btn-primary btn-sm',
+          filename: 'export_' + today,
+          exportOptions: { columns: ':visible' }
+        },
+        {
+          extend: 'pdfHtml5',
+          text: 'PDF',
+          className: 'btn btn-primary btn-sm',
+          filename: 'export_' + today,
+          orientation: 'landscape',
+          pageSize: 'A4',
+          exportOptions: { columns: ':visible' }
+          // 한글 폰트 필요 시:
+          // customize: (doc) => { doc.defaultStyle = { font: 'NotoSansKR' } }
+        }
+      ],
+      language: {
+        search: "검색:",
+        lengthMenu: "_MENU_ 개씩 보기",
+        info: "총 _TOTAL_개 중 _START_–_END_",
+        infoEmpty: "데이터 없음",
+        zeroRecords: "일치하는 항목이 없습니다",
+        paginate: { previous: "이전", next: "다음" }
+      }
+    });
+
+    // ✅ 버튼을 제목 아래 컨테이너에 꽂기
+    dt.buttons().container().appendTo('#export_controls');
+  });
+</script>
+<%@ include file="/module/footerPart.jsp" %>
+</body>

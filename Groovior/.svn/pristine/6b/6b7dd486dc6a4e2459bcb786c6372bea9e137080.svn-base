@@ -1,0 +1,347 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.functions" prefix="fn" %>
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>${status eq 'u' ? '일감 수정' : '일감 등록'}</title>
+  <%-- ✅ head 리소스는 여기에서만 include --%>
+  <%@ include file="/module/headPart.jsp" %>
+  <style>
+    .form-section-title{font-weight:600;font-size:.95rem;text-transform:uppercase;color:var(--bs-secondary-color);margin-bottom:.75rem;}
+    .progress-lg{height:26px;}
+  </style>
+</head>
+
+<body>
+  <%-- ✅ header/aside 는 body 시작 직후 1회만 --%>
+  <%@ include file="/module/header.jsp" %>
+  <%@ include file="/module/aside.jsp" %>
+
+  <div class="body-wrapper">
+    <div class="container-fluid mt-4">
+      <div class="container">
+
+        <%-- ✅ 여기 카드가 이제 정상 출력됨 --%>
+        <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+          <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+              <div class="col-9">
+                <h4 class="fw-semibold mb-8">프로젝트</h4>
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                      <a class="text-muted text-decoration-none" href="/main/dashboard">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                      <a class="text-muted text-decoration-none" href="/project/dashboard?prjctNo=${prjctNo}">Project</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                      <%-- ✅ 이중 슬래시 제거 --%>
+                      <a class="text-muted text-decoration-none" href="/project/tasks?prjctNo=${prjctNo}">Tasks</a>
+                    </li>
+                    <li class="breadcrumb-item" aria-current="page">Tasks Insert</li>
+                  </ol>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+    <%@ include file="/WEB-INF/views/project/carousels.jsp" %>
+
+    <form id="taskForm"
+          method="post"
+          action="${pageContext.request.contextPath}/project/tasks/${status eq 'u' ? 'update' : 'insert'}"
+          novalidate
+          enctype="multipart/form-data"> 
+      <input type="hidden" name="prjctNo" value="${prjctNo}">
+      <c:if test="${status eq 'u'}">
+        <input type="hidden" name="taskNo" value="${task.taskNo}"/>
+      </c:if>
+
+      <input type="hidden" id="taskProgrs" name="taskProgrs"
+             value="${status eq 'u' ? task.taskProgrs : 30}">
+
+      <div class="card">
+        <div class="card-body">
+
+         <!-- 제목 + 긴급 스위치 -->
+			<div class="row g-3 align-items-end mb-3">
+			  <div class="col-md-9">
+			    <label for="taskTitle" class="form-label mb-0">
+			      제목 <span class="text-danger">*</span>
+			    </label>
+			    <input type="text"
+			           class="form-control"
+			           id="taskTitle"
+			           name="taskTitle"
+			           value="${status eq 'u' ? task.taskTitle : ''}"
+			           required />
+			    <div class="invalid-feedback">제목을 입력해 주세요.</div>
+			  </div>
+			
+			  <div class="col-md-3 d-flex justify-content-md-end align-items-center">
+			    <div class="form-check form-switch m-0">
+			      <input class="form-check-input danger"
+			             type="checkbox"
+			             id="emrgncyYn"
+			             name="emrgncyYn"
+			             value="Y"
+			             <c:if test="${status eq 'u' && task.emrgncyYn eq 'Y'}">checked</c:if> />
+			      <label class="form-check-label" for="emrgncyYn">긴급</label>
+			    </div>
+			  </div>
+			</div>
+
+          <div class="mb-3">
+            <label for="taskCn" class="form-label">설명</label>
+            <textarea class="form-control" id="taskCn" name="taskCn" rows="4" required>${status eq 'u' ? task.taskCn : ''}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <label for="taskCharger" class="form-label">담당자</label>
+            <select id="taskCharger" name="taskCharger" class="form-select" required>
+              <c:forEach var="p" items="${participants}">
+                <option value="${p.empNo}"
+                  <c:if test="${status eq 'u' && task.taskCharger eq p.empNo}">selected</c:if>>
+                  ${p.empNm}
+                  <c:if test="${not empty p.jbgdNm}">(${p.jbgdNm})</c:if>
+                  <c:if test="${not empty p.deptNm}"> - ${p.deptNm}</c:if>
+                </option>
+              </c:forEach>
+            </select>
+          </div>
+
+         <div class="mb-3">
+            <label for="procsTy" class="form-label">유형 <span class="text-danger">*</span></label>
+            <select id="procsTy" name="procsTy" class="form-select" required>
+              <c:set var="curType" value="${status eq 'u' ? task.procsTy : ''}"/>
+              <option value="">선택하세요</option>
+              <c:forEach var="t" items="${fn:split('철거,설비,목공,전기,타일,도배,필름,도장,가구,마감', ',')}">
+                <option value="${t}" <c:if test="${curType eq t}">selected</c:if>>${t}</option>
+              </c:forEach>
+            </select>
+            <div class="invalid-feedback">유형을 선택해 주세요.</div>
+          </div>
+
+<!-- 시작일/마감일 -->
+<div class="row g-3">
+  <div class="col-md-6">
+    <label for="taskBeginYmd" class="form-label">시작일 <span class="text-danger">*</span></label>
+    <input type="date"
+           id="taskBeginYmd"
+           name="taskBeginYmd"
+           class="form-control"
+           required
+           value="${status eq 'u' ? task.taskBeginYmd : ''}">
+    <div class="invalid-feedback">시작일을 선택해 주세요.</div>
+  </div>
+
+  <div class="col-md-6">
+    <label for="taskDdlnYmd" class="form-label">마감일 <span class="text-danger">*</span></label>
+    <input type="date"
+           id="taskDdlnYmd"
+           name="taskDdlnYmd"
+           class="form-control"
+           required
+           value="${status eq 'u' ? task.taskDdlnYmd : ''}">
+    <div class="invalid-feedback">마감일을 선택해 주세요.</div>
+  </div>
+</div>
+          
+          <div class="mb-3">
+              <label for="files" class="form-label">첨부파일</label>
+              <input class="form-control" type="file" id="files" name="files" multiple>
+          </div>
+
+          <div class="col-12 mb-3">
+            <div class="card mb-0">
+              <div class="card-body">
+                <div class="form-section-title">진행률</div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDec">-10%</button>
+                  <div class="progress flex-grow-1 progress-lg">
+                    <div class="progress-bar bg-success" id="progressBar"
+                         role="progressbar" style="width: 30%;" aria-valuenow="30"
+                         aria-valuemin="0" aria-valuemax="100">30%</div>
+                  </div>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="btnInc">+10%</button>
+                </div>
+                <small class="text-muted">상태를 바꾸면 진행률이 자동으로 맞춰집니다.</small>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="card-footer text-end">
+          <button type="submit" class="btn btn-primary">${status eq 'u' ? '수정' : '등록'}</button>
+          <a href="${pageContext.request.contextPath}/project/tasks?prjctNo=${prjctNo}" class="btn btn-secondary">취소</a>
+        </div>
+      </div>
+    </form>
+
+  </div>
+</div>
+</div>
+</div>
+
+<%@ include file="/module/footerPart.jsp" %>
+
+<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/assets/libs/sweetalert2/dist/sweetalert2.min.css">
+<script src="${pageContext.request.contextPath}/resources/assets/libs/sweetalert2/dist/sweetalert2.all.min.js"></script>
+
+<c:if test="${not empty message}">
+  <div id="flash-message" class="d-none"><c:out value="${message}"/></div>
+</c:if>
+<c:if test="${not empty error}">
+  <div id="flash-error" class="d-none"><c:out value="${error}"/></div>
+</c:if>
+
+<script>
+$(function(){
+  // 진행률 UI 기존 로직
+  const $hidden = $("#taskProgrs");
+  const $bar    = $("#progressBar");
+  const $decBtn = $("#btnDec");
+  const $incBtn = $("#btnInc");
+
+  const clamp = (v) => {
+	    v = parseInt(v || 0, 10);
+	    if (isNaN(v)) v = 0;
+	    return Math.max(0, Math.min(100, v));
+	  };
+
+	  const applyBarStyle = (val) => {
+	    // 기존 컬러 클래스/스타일 제거
+	    $bar.removeClass("bg-success bg-secondary bg-light")
+	        .css({ backgroundColor: "", color: "" });
+
+	    if (val === 100) {
+	      // 100%: success
+	      $bar.addClass("bg-success");
+	    } else if (val === 90) {
+	      // 90%: 커스텀 라일락
+	      $bar.css({ backgroundColor: "#E3C8FA", color: "#000" });
+	    } else if (val === 0) {
+	      // 0%: 연한 느낌
+	      $bar.addClass("bg-light").css({ color: "#000" });
+	    } else if (val >= 10 && val <= 80) {
+	      // 10~80%: secondary
+	      $bar.addClass("bg-secondary");
+	    } else {
+	      // 그 외(1~9 등)도 secondary로 통일
+	      $bar.addClass("bg-secondary");
+	    }
+	  };
+
+	  const setProgress = (v) => {
+	    const val = clamp(v);
+	    $hidden.val(val);
+	    $bar.css("width", val + "%")
+	        .attr("aria-valuenow", val)
+	        .text(val + "%");
+	    applyBarStyle(val);
+	  };
+
+	  // 초기 세팅 (초기 값 30%)
+	  setProgress(parseInt($hidden.val() || "30", 10));
+
+	  // 증감 버튼
+	  $decBtn.on("click", function(){ setProgress(parseInt($hidden.val() || 0, 10) - 10); });
+	  $incBtn.on("click", function(){ setProgress(parseInt($hidden.val() || 0, 10) + 10); });
+
+	  // 숨김 input이 외부에서 바뀌는 경우도 반영
+	  $hidden.on("input change", function(){ setProgress($(this).val()); });
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  // SweetAlert 플래시 메시지
+  const flashMsg = ($("#flash-message").text() || "").trim();
+  const flashErr = ($("#flash-error").text() || "").trim();
+  if (flashMsg) {
+    Swal.fire({ icon: 'success', title: '완료', text: flashMsg, confirmButtonText: '확인' });
+  }
+  if (flashErr) {
+    Swal.fire({ icon: 'error', title: '오류', text: flashErr, confirmButtonText: '확인' });
+  }
+
+  // 폼 유효성 검사
+  $("#taskForm").on("submit", function(e){
+    const $title = $("#taskTitle");
+    const $type  = $("#procsTy");
+    const $begin = $("#taskBeginYmd");
+    const $ddln  = $("#taskDdlnYmd");
+
+    [$title, $type, $begin, $ddln].forEach($el => $el.removeClass("is-invalid"));
+
+    let valid = true;
+    
+    if (!($title.val() || "").trim()) { 
+    	$title.addClass("is-invalid"); 
+    	valid = false; 
+    	}
+    
+    if (!($type.val()  || "")){ 
+    	$type.addClass("is-invalid");
+    	valid = false; 
+    	}
+    
+    if (!($begin.val() || "")){ 
+    	$begin.addClass("is-invalid"); 
+    	valid = false; 
+    	}
+    
+    if (!($ddln.val()  || "")){ 
+    	$ddln.addClass("is-invalid"); 
+    	valid = false; 
+    	}
+
+    if ($begin.val() && $ddln.val() && $ddln.val() < $begin.val()) {
+      $ddln.addClass("is-invalid")
+          .next(".invalid-feedback")
+          .text("마감일은 시작일 이후여야 합니다.");
+      valid = false;
+    } else {
+      $ddln.next(".invalid-feedback").text("마감일을 선택해 주세요.");
+    }
+
+    if (!valid) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      Swal.fire({
+        icon: 'error',
+        title: '필수 항목을 확인하세요',
+        html: '제목, 유형, 시작일, 마감일은 <b>필수</b>입니다.',
+        confirmButtonText: '확인'
+      });
+
+      const $first = $(".is-invalid").first();
+      if ($first.length) {
+        $("html, body").animate({ scrollTop: $first.offset().top - 120 }, 300);
+      }
+    }
+  });
+
+  $("#taskTitle, #procsTy, #taskBeginYmd, #taskDdlnYmd").on("input change", function(){
+    $(this).removeClass("is-invalid");
+    if (this.id === "taskBeginYmd") {
+      $("#taskDdlnYmd").attr("min", this.value || null);
+    }
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<%@ include file="/module/headPart.jsp" %>
+<%@ include file="/module/aside.jsp" %>
+
+<div class="body-wrapper">
+  <div class="container">
+
+    <!-- 상단 헤더 -->
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+      <div class="card-body px-4 py-3">
+        <div class="row align-items-center">
+          <div class="col-9">
+            <h4 class="fw-semibold mb-8">Form Detail</h4>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                  <a class="text-muted text-decoration-none" href="../minisidebar/index.html">Home</a>
+                </li>
+                <li class="breadcrumb-item" aria-current="page">Form Detail</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- start Form with view only -->
+    <div class="card">
+      <div class="card-header text-bg-primary">
+        <h5 class="mb-0 text-white">직원 프로필</h5>
+      </div>
+      <form class="form-horizontal">
+        <div class="form-body">
+          <div class="card-body text-center">
+
+            <!-- 프로필 사진/아바타 -->
+            <div style="width:120px;height:120px;border-radius:50%;
+                        display:flex;align-items:center;justify-content:center;
+                        font-size:24px;font-weight:700;color:#2a6bff;
+                        background:#e9f1ff;box-shadow:0 2px 6px rgba(0,0,0,0.06);
+                        margin:0 auto;">
+              김지후
+            </div>
+
+            <!-- 이름, 직책/부서 -->
+            <h5 class="mt-3 mb-0">김지후</h5>
+            <p class="text-muted mb-2">사원 · 디자인팀</p>
+            <span class="badge bg-success rounded-pill">재직중</span>
+
+            <hr class="my-3">
+
+            <!-- 사번/입사일 -->
+            <p><strong>사번 :</strong> EMP-2021-0342</p>
+            <p><strong>입사일 :</strong> 2021-03-15</p>
+
+            <hr class="my-3">
+
+            <!-- 연락처 정보 -->
+            <h6 class="mb-3">연락처 정보</h6>
+            <p><i class="fa fa-envelope me-2"></i> jihoo.kim@company.com</p>
+            <p><i class="fa fa-mobile-alt me-2"></i> 010-1234-5678</p>
+            <p><i class="fa fa-phone me-2"></i> 내선번호 : 342</p>
+            <p><i class="fa fa-building me-2"></i> 부서 : 디자인팀</p>
+            <p><i class="fa fa-users me-2"></i> 팀 : 1팀</p>
+
+          </div>
+
+          <!-- 버튼 영역 -->
+          <div class="form-actions border-top">
+            <div class="card-body text-center">
+              <button type="submit" class="btn btn-primary">
+                <i class="ti ti-edit fs-5"></i> Edit
+              </button>
+              <button type="button" class="btn bg-danger-subtle text-danger ms-2">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <!-- end Form with view only -->
+
+  </div>
+</div>
+
+<%@ include file="/module/footerPart.jsp" %>

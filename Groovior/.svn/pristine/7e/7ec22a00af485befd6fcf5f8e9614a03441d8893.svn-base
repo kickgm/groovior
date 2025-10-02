@@ -1,0 +1,114 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+
+<!-- 상단 브레드크럼 (고정 텍스트) -->
+<div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+  <div class="card-body px-4 py-3">
+    <div class="row align-items-center">
+      <div class="col-9">
+        <h4 class="fw-semibold mb-8">프로젝트</h4>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a class="text-muted text-decoration-none" href="/project/dashboard">Home</a>
+            </li>
+            <li class="breadcrumb-item" aria-current="page">Project</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 캐러셀 -->
+<div id="project-carousel" class="owl-carousel counter-carousel owl-theme">
+
+  <!-- 이슈 관리 -->
+  <div class="item">
+    <div class="card border-0 card-hover bg-success-subtle shadow-none position-relative">
+      <div class="card-body">
+        <div class="text-center">
+          <img src="/resources/assets/images/svgs/cwarning.svg" width="50" height="50" class="mb-3" alt="이슈 관리" />
+          <p class="fw-semibold fs-3 text-success mb-1">이슈 관리</p>
+          <a href="/project/issues" class="stretched-link" aria-label="이슈 관리로 이동"></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 현장사진 -->
+  <div class="item">
+    <div class="card border-0 card-hover bg-info-subtle shadow-none position-relative">
+      <div class="card-body">
+        <div class="text-center">
+          <img src="/resources/assets/images/svgs/camera.svg" width="50" height="50" class="mb-3" alt="현장사진" />
+          <p class="fw-semibold fs-3 text-info mb-1">현장사진</p>
+          <a href="/project/photos" class="stretched-link" aria-label="현장사진으로 이동"></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 견적서 -->
+  <div class="item">
+    <div class="card border-0 card-hover bg-danger-subtle shadow-none position-relative">
+      <div class="card-body">
+        <div class="text-center">
+          <img src="/resources/assets/images/svgs/design.svg" width="50" height="50" class="mb-3" alt="견적서" />
+          <p class="fw-semibold fs-3 text-danger mb-1">견적서</p>
+          <a href="/project/estimate" class="stretched-link" aria-label="견적서로 이동"></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 일감 리스트 -->
+  <div class="item">
+    <div class="card border-0 card-hover bg-info-subtle shadow-none position-relative">
+      <div class="card-body">
+        <div class="text-center">
+          <img src="/resources/assets/images/svgs/tasksboard.svg" width="50" height="50" class="mb-3" alt="일감 리스트" />
+          <p class="fw-semibold fs-3 text-info mb-1">일감 리스트</p>
+          <a href="/project/tasks" class="stretched-link" aria-label="일감 리스트로 이동"></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 현장 자료 -->
+  <div class="item">
+    <div class="card border-0 card-hover bg-warning-subtle shadow-none position-relative">
+      <div class="card-body">
+        <div class="text-center">
+          <img src="/resources/assets/images/svgs/workers.svg" width="50" height="50" class="mb-3" alt="현장 자료" />
+          <p class="fw-semibold fs-3 text-warning mb-1">현장 자료</p>
+          <a href="/project/site" class="stretched-link" aria-label="현장 자료로 이동"></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 디자인 자료 -->
+  <div class="item">
+    <div class="card border-0 card-hover bg-primary-subtle shadow-none position-relative">
+      <div class="card-body">
+        <div class="text-center">
+          <img src="/resources/assets/images/svgs/design.svg" width="50" height="50" class="mb-3" alt="디자인 자료" />
+          <p class="fw-semibold fs-3 text-primary mb-1">디자인 자료</p>
+          <a href="/project/design" class="stretched-link" aria-label="디자인 자료로 이동"></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- (옵션) 현재 URL과 일치하는 카드 자동 하이라이트 -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const path = location.pathname;
+  document.querySelectorAll('#project-carousel a.stretched-link').forEach(a => {
+    if (a.getAttribute('href') === path) {
+      a.closest('.card')?.classList.add('border','border-2','border-primary');
+    }
+  });
+});
+</script>

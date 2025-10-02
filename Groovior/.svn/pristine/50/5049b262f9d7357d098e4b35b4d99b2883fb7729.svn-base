@@ -1,0 +1,543 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.functions" prefix="fn" %>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+  
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/assets/libs/dropzone/dist/min/dropzone.min.css">
+<script src="${pageContext.request.contextPath}/resources/assets/libs/dropzone/dist/min/dropzone.min.js"></script>
+  
+  
+</head>
+  <%@ include file="/module/header.jsp" %>
+  <style>
+/* 기존 썸네일 공통 스타일 */
+.photo-thumb {
+  position: relative;
+  display: block;
+  border-radius: .75rem;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+}
+
+.photo-thumb .select-checkbox {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  display: none; /* 기본적으로 숨겨놓음 */
+}
+
+.photo-thumb.is-selected img {
+  outline: 3px solid rgba(13, 110, 253, .7);
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1400px) {
+  .photo-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 992px) {
+  .photo-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .photo-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .photo-grid {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}
+
+.photo-thumb img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+  transition: transform .25s ease;
+}
+
+.photo-thumb:hover img {
+  transform: scale(1.03);
+}
+
+/* ------------------------- 모달 배경 반투명 처리 ------------------------- */
+
+/* 모달 배경을 반투명하게 설정 */
+.modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.5); /* 검정색 반투명 배경 */
+}
+
+/* 모달 내용 부분도 배경 반투명 처리 */
+.modal-content {
+  background-color: rgba(0, 0, 0, 0.75); /* 검정색 반투명 배경 */
+}
+
+/* 이미지의 크기를 최대화하고 중앙에 배치 */
+.modal-body {
+  position: relative;
+}
+
+/* 모달 내부 이미지를 반투명 배경에서 잘 보이도록 */
+.modal-body img {
+  background-color: rgba(0, 0, 0, 0.3); /* 이미지 주변을 살짝 흐리게 */
+}
+
+/* 이전/다음 화살표 버튼 스타일 */
+#modalPrev, #modalNext {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  font-size: 30px; /* 화살표 크기 */
+  color: rgba(255, 255, 255, 0.8); /* 흰색 화살표 */
+  background: none;
+  border: none;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.3s ease;
+}
+
+/* 이전 버튼 위치 (왼쪽) */
+#modalPrev {
+  left: 15px;
+}
+
+/* 다음 버튼 위치 (오른쪽) */
+#modalNext {
+  right: 15px;
+}
+
+/* 화살표에 마우스 올렸을 때 색상 변경 */
+#modalPrev:hover, #modalNext:hover {
+  color: rgba(255, 255, 255, 1); /* 호버 시 화살표 색상 */
+}
+
+
+
+  /* 이전에 넣은 .modal-content 배경 어둡게/투명하게 하는 규칙 무력화 */
+  .modal-backdrop { background-color: rgba(0,0,0,.5) !important; }
+  #uploadModal .modal-content,
+  #photoModal  .modal-content {
+    background-color: #fff !important;
+  }
+  /* 업로드 미리보기 카드 배경도 밝게 */
+  #uploadModal .bg-dark-subtle { background-color: #fff !important; }
+/* 다크 모드: 모달 전체 + Dropzone 톤 맞춤 */
+:root[data-bs-theme="dark"] #uploadModal .modal-content {
+  background-color: #121212 !important;
+  color: #e9ecef !important;
+}
+:root[data-bs-theme="dark"] #uploadModal .modal-header,
+:root[data-bs-theme="dark"] #uploadModal .modal-body {
+  background-color: #121212 !important;
+  border-color: #2a2a2a !important;
+}
+:root[data-bs-theme="dark"] #uploadModal .modal-footer {
+  background-color: #121212 !important;
+  border-color: #2a2a2a !important;
+}
+:root[data-bs-theme="dark"] #uploadModal #photoDropzone {
+  background-color: #1b1b1b !important;
+  border-color: #2a2a2a !important;
+}
+
+/* 라이트 모드: 기본값 유지(보정 필요 시만) */
+:root[data-bs-theme="light"] #uploadModal #photoDropzone {
+  background-color: #fff !important;
+  border-color: #e9ecef !important;
+}
+
+</style>
+
+
+  
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+
+
+<div class="body-wrapper">
+  <div class="container py-4">
+    <%@ include file="/WEB-INF/views/project/carousels.jsp" %>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0 fw-semibold">현장 사진</h4>
+
+      <div class="d-flex gap-2">
+        <!-- 수정 버튼 ↔ 취소 버튼 (토글) -->
+        <button type="button" id="editToggleBtn" class="btn btn-secondary btn-sm">
+          수정
+        </button>
+        <button type="button" id="editCancelBtn" class="btn btn-light btn-sm d-none">
+          취소
+        </button>
+
+        <!-- 업로드 버튼 ↔ 삭제 버튼 (토글) -->
+        <form id="uploadForm" class="m-0" method="post"
+              action="${pageContext.request.contextPath}/project/photos/upload"
+              enctype="multipart/form-data">
+          <input type="file" id="photoUploadInput" name="files" class="d-none" multiple accept="image/*" />
+         <button
+			  type="button"
+			  id="uploadBtn"
+			  class="btn btn-primary btn-sm"
+			  data-bs-toggle="modal"
+			  data-bs-target="#uploadModal">
+			  업로드
+		</button>
+        </form>
+
+        <form id="deleteForm" class="m-0 d-none" method="post"
+              action="${pageContext.request.contextPath}/project/photos/delete">
+          <!-- 선택된 이미지 id들을 JS가 hidden input으로 추가 -->
+          <button type="submit" id="deleteBtn" class="btn btn-danger btn-sm" disabled>
+            삭제
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 사진 그리드 -->
+    <div class="photo-grid">
+      <c:forEach var="n" begin="1" end="6">
+        <a href="javascript:void(0)" class="photo-thumb" data-id="${n}" data-src="${pageContext.request.contextPath}/resources/assets/images/photos/현장${n}.jpg">
+          <img src="${pageContext.request.contextPath}/resources/assets/images/photos/현장${n}.jpg" alt="photo${n}" loading="lazy" />
+          <input type="checkbox" class="select-checkbox form-check-input" />
+        </a>
+      </c:forEach>
+    </div>
+
+  </div><!-- /.container -->
+
+  <!-- 모달 (부트스트랩) -->
+  <div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content bg-dark">
+        <div class="modal-body p-0 position-relative">
+          <!-- 닫기 -->
+          <button type="button" class="btn-close btn-close-white position-absolute end-0 m-3 z-3"
+                  data-bs-dismiss="modal" aria-label="Close"></button>
+
+          <!-- 이미지 -->
+          <img id="modalImg" src="" alt="preview"
+               class="w-100 h-100 object-fit-contain" style="max-height:85vh;">
+
+          <!-- Prev -->
+          <button type="button" id="modalPrev"
+                  class="btn btn-light btn-lg rounded-circle shadow position-absolute top-50 start-0 translate-middle-y ms-2 z-3"
+                  aria-label="Previous">
+            &#10094;
+          </button>
+
+          <!-- Next -->
+          <button type="button" id="modalNext"
+                  class="btn btn-light btn-lg rounded-circle shadow position-absolute top-50 end-0 translate-middle-y me-2 z-3"
+                  aria-label="Next">
+            &#10095;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /.body-wrapper -->
+
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <!-- 헤더: 닫기 버튼 제거, 우측에 업로드 버튼 배치 -->
+  <div class="modal-header d-flex justify-content-between align-items-center">
+  <h5 class="modal-title fw-semibold mb-0">사진 업로드</h5>
+  <div class="d-flex gap-2">
+    <button type="button" id="dzSelectBtn" class="btn btn-primary btn-sm">파일 선택</button>
+    <button type="button" id="dzClearBtn" class="btn btn-light btn-sm">모두 지우기</button>
+  </div>
+</div>
+
+<div class="modal-body">
+<!-- 항상 존재하는 네이티브 파일 입력 (숨김) -->
+<input id="dzNativeInput" type="file" accept="image/*" multiple class="d-none" />
+
+  <!-- Dropzone 영역 -->
+  <form
+    id="photoDropzone"
+    class="dropzone border border-dashed rounded-3 p-3"
+    action="${pageContext.request.contextPath}/project/photos/upload"
+    method="post"
+    enctype="multipart/form-data">
+    <div class="fallback">
+      <input name="files" type="file" multiple accept="image/*" />
+    </div>
+
+    <div class="dz-message needsclick py-4 text-center">
+      <i class="ti ti-cloud-upload fs-1 d-block mb-2"></i>
+      <span class="fw-semibold">여기로 이미지를 드래그하거나, 상단의 <u>파일 선택</u> 버튼을 누르세요.</span>
+      <div class="text-muted mt-1">이미지 전용 · 여러 장 가능</div>
+    </div>
+  </form>
+
+  <div id="dzPreviewList" class="row g-3 mt-2"></div>
+
+  <!-- 업로드 버튼: 크기를 크게 키움 -->
+  <div class="d-flex justify-content-end mt-3">
+    <button type="button" id="dzStartBtn" class="btn btn-outline-success btn-lg px-4">업로드</button>
+  </div>
+</div>
+  </div>
+</div>
+</div>
+
+
+<%@ include file="/module/footerPart.jsp" %>
+<script>
+$(function () {
+  /* =========================
+   * 캐시 / 상태
+   * ========================= */
+  const $grid          = $('.photo-grid');
+  const $uploadForm    = $('#uploadForm');
+  const $deleteForm    = $('#deleteForm');
+  const $deleteBtn     = $('#deleteBtn');
+  const $editToggleBtn = $('#editToggleBtn');
+  const $editCancelBtn = $('#editCancelBtn');
+
+  const photoModalEl = document.getElementById('photoModal');
+  const $modalImg    = $('#modalImg');
+  const photoModal   = new bootstrap.Modal(photoModalEl, { keyboard: true, focus: true });
+
+  const uploadModalEl = document.getElementById('uploadModal');
+  const $uploadBtn    = $('#uploadBtn');      // 업로드(모달 열기)
+  const $dzSelectBtn  = $('#dzSelectBtn');    // 파일 선택
+  const $dzClearBtn   = $('#dzClearBtn');     // 모두 지우기
+  const $dzStartBtn   = $('#dzStartBtn');     // 업로드
+  const $dzNativeInput= $('#dzNativeInput');  // ★ 우리가 추가한 숨김 input
+
+  let isEditMode = false;
+  let thumbOrder = [];
+  let currentIdx = -1;
+
+  // Dropzone
+  let dz = null;
+  let dzInited = false;
+
+  /* =========================
+   * 업로드 버튼 → 모달 열기
+   * ========================= */
+  $uploadBtn.on('click', function () {
+    const m = bootstrap.Modal.getOrCreateInstance(uploadModalEl, { keyboard: true, focus: true });
+    m.show();
+  });
+
+  /* =========================
+   * 썸네일 모달 네비
+   * ========================= */
+  function rebuildThumbOrder() {
+    thumbOrder = $grid.find('.photo-thumb').map(function () {
+      const $el = $(this);
+      const src = $el.data('src') || $el.find('img').attr('src');
+      return { $el, id: $el.data('id'), src };
+    }).get();
+  }
+  rebuildThumbOrder();
+
+  function showAt(i) {
+    if (!thumbOrder.length) return;
+    if (i < 0) i = thumbOrder.length - 1;
+    if (i >= thumbOrder.length) i = 0;
+    currentIdx = i;
+    $modalImg.attr('src', thumbOrder[currentIdx].src);
+    photoModal.show();
+  }
+
+  $grid.on('click', '.photo-thumb', function (e) {
+    const $thumb = $(this);
+    if (isEditMode) {
+      $thumb.toggleClass('is-selected');
+      $thumb.find('.select-checkbox').prop('checked', $thumb.hasClass('is-selected'));
+      refreshSelectionState();
+      return;
+    }
+    e.preventDefault();
+    rebuildThumbOrder();
+    const id  = $thumb.data('id');
+    const idx = thumbOrder.findIndex(it => String(it.id) === String(id));
+    showAt(idx >= 0 ? idx : 0);
+  });
+  $('#modalPrev').on('click', () => showAt(currentIdx - 1));
+  $('#modalNext').on('click', () => showAt(currentIdx + 1));
+  photoModalEl.addEventListener('shown.bs.modal', () => {
+    $(document).on('keydown.photoNav', (ev) => {
+      if (ev.key === 'ArrowLeft')  showAt(currentIdx - 1);
+      if (ev.key === 'ArrowRight') showAt(currentIdx + 1);
+    });
+  });
+  photoModalEl.addEventListener('hidden.bs.modal', () => $(document).off('keydown.photoNav'));
+
+  function refreshSelectionState() {
+    const $selected = $grid.find('.photo-thumb.is-selected');
+    const ids = $selected.map(function(){ return $(this).data('id'); }).get();
+    $deleteBtn.prop('disabled', ids.length === 0);
+    $deleteForm.find('input[name="ids"]').remove();
+    ids.forEach(id => $('<input>', {type:'hidden', name:'ids', value:id}).appendTo($deleteForm));
+  }
+
+  function enterEditMode() {
+    isEditMode = true;
+    $editToggleBtn.addClass('d-none');
+    $editCancelBtn.removeClass('d-none');
+    $uploadForm.addClass('d-none');
+    $deleteForm.removeClass('d-none');
+    $grid.find('.select-checkbox').css('display', 'block');
+  }
+  function exitEditMode(clear = true) {
+    isEditMode = false;
+    $editToggleBtn.removeClass('d-none');
+    $editCancelBtn.addClass('d-none');
+    $uploadForm.removeClass('d-none');
+    $deleteForm.addClass('d-none');
+    if (clear) {
+      $grid.find('.photo-thumb').removeClass('is-selected');
+      $grid.find('.select-checkbox').prop('checked', false);
+      refreshSelectionState();
+    }
+    $grid.find('.select-checkbox').css('display', 'none');
+  }
+  $editToggleBtn.on('click', enterEditMode);
+  $editCancelBtn.on('click', () => exitEditMode(true));
+  $deleteForm.on('submit', function (e) {
+    if ($deleteForm.find('input[name="ids"]').length === 0) e.preventDefault();
+  });
+
+  /* =========================
+   * Dropzone 초기화 (모달 표시 시 1회)
+   * ========================= */
+  uploadModalEl.addEventListener('shown.bs.modal', ensureDZ);
+
+  function ensureDZ() {
+    if (dzInited) return dz;
+    dzInited = true;
+
+    Dropzone.autoDiscover = false;
+
+    const previewTemplate =
+      '<div class="col-md-6 col-lg-4 dz-preview dz-file-preview">' +
+        '<div class="card h-100 card-hover">' +
+          '<img data-dz-thumbnail class="card-img-top" style="height:180px; object-fit:cover;">' +
+          '<div class="card-body py-2">' +
+            '<div class="small fw-semibold text-truncate" data-dz-name></div>' +
+            '<div class="small text-muted" data-dz-size></div>' +
+            '<strong class="text-danger small d-none" data-dz-errormessage></strong>' +
+            '<div class="progress mt-2" style="height:6px;"><div class="progress-bar" style="width:0%"></div></div>' +
+          '</div>' +
+          '<div class="card-footer d-flex justify-content-between py-2">' +
+            '<button class="btn btn-light btn-sm" data-dz-remove>제거</button>' +
+            '<span class="badge bg-secondary-subtle text-secondary-emphasis dz-status">대기</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    dz = new Dropzone('#photoDropzone', {
+      url: $('#photoDropzone').attr('action'),
+      method: 'post',
+      paramName: 'files',
+      acceptedFiles: 'image/*',
+      uploadMultiple: false,
+      parallelUploads: 3,
+      maxFilesize: 20,
+      autoProcessQueue: false,
+      previewsContainer: '#dzPreviewList',
+      previewTemplate,
+      dictDefaultMessage: '',
+      clickable: false // ★ Dropzone의 내부 input은 쓰지 않음(우리가 직접 관리)
+    });
+
+    // 진행/상태
+    dz.on('addedfile', (file) => {
+      $(file.previewElement).find('.dz-status').text('대기');
+    });
+    dz.on('uploadprogress', (file, progress) => {
+      $(file.previewElement).find('.progress-bar').css('width', progress + '%');
+      $(file.previewElement).find('.dz-status').text('전송중');
+    });
+    dz.on('success', (file) => {
+      $(file.previewElement).find('.dz-status')
+        .text('완료').removeClass('bg-secondary-subtle').addClass('bg-success text-white');
+    });
+    dz.on('error', (file, errMsg, xhr) => {
+      $(file.previewElement).find('.dz-status')
+        .text('실패').removeClass('bg-secondary-subtle').addClass('bg-danger text-white');
+      $(file.previewElement).find('[data-dz-errormessage]').removeClass('d-none');
+      if (xhr) console.error('Upload failed:', xhr.status, xhr.responseText);
+    });
+
+    return dz;
+  }
+
+  /* =========================
+   * 파일 선택(네이티브 input) / 모두 지우기 / 업로드
+   * ========================= */
+  // 파일 선택: 버튼 → 숨김 input을 직접 클릭 (항상 뜸)
+  $dzSelectBtn.off('click').on('click', function (e) {
+    e.preventDefault();
+    ensureDZ();
+    $dzNativeInput.val('');   // 같은 파일 재선택도 감지되도록 초기화
+    $dzNativeInput.trigger('click');
+  });
+
+  // 파일 선택 후 Dropzone 큐에 추가
+  $dzNativeInput.off('change').on('change', function () {
+    const files = this.files;
+    if (!files || files.length === 0) return;
+    const inst = ensureDZ();
+    // FileList → Dropzone에 추가
+    for (let i = 0; i < files.length; i++) {
+      inst.addFile(files[i]);
+    }
+  });
+
+  // 모두 지우기
+  $dzClearBtn.on('click', function (e) {
+    e.preventDefault();
+    const inst = ensureDZ();
+    inst.removeAllFiles(true);
+    $('#dzPreviewList').empty();
+  });
+
+  // 업로드(서버 붙은 뒤 활성)
+  $dzStartBtn.on('click', function () {
+    const inst = ensureDZ();
+    if (inst.getQueuedFiles().length > 0) inst.processQueue();
+  });
+});
+</script>
+
+
+</body>
+

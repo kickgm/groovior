@@ -1,0 +1,37 @@
+package kr.or.ddit.employee.project.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/project")
+public class ProjectEstimateController {
+
+	
+	
+	
+	@GetMapping("/estimate")
+	public String estimatePanel(Model model) {
+		return "project/tab/estimate";
+	}
+	@GetMapping("/estimateDetail")
+	public String estimateDetail(Model model) {
+		return "project/tab/estimate_detail";
+	}
+	
+	@GetMapping("/estimateUpdate")
+	public String estimateUpdate(Model model) {
+		return "project/tab/estimate_update";
+	}
+
+	
+	
+}
+	
+	
+

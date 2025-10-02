@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.employee.eApproval.mapper.IeApprovalMapper">
+
+	<insert id="insertSaveLineEmp" parameterType="kr.or.ddit.vo.SanctnLineBkmkVO" useGeneratedKeys="true">
+		<selectKey order="BEFORE" keyProperty="bkmkNo" resultType="int">
+			select seq_sanctn_line_bkmk.nextval
+			from dual
+		</selectKey>
+		insert into sanctn_line_bkmk(
+			bkmk_no, emp_no, bkmk_nm, crt_ymd
+		)values(
+			#{bkmkNo}, #{empNo}, #{bkmkNm}, sysdate
+		)
+	</insert>
+	
+	<insert id="insertSaveLineEmpList">
+		insert into sanctn_line_bkmk_emp(
+			bkmk_no, emp_no, sanctn_ordr
+		)values(
+			#{bkmkNo}, #{empNo}, #{sanctnOrdr}
+		)
+	</insert>
+	
+	<select id="getSaveLineList" parameterType="String" resultType="kr.or.ddit.vo.SanctnLineBkmkVO">
+		select bkmk_no, bkmk_nm
+		from sanctn_line_bkmk
+		where emp_no = #{empNo}
+	</select>
+
+	<select id="getSaveLineEmp" parameterType="int" resultType="kr.or.ddit.vo.SanctnLineBkmkVO">
+		select e.emp_no, e.emp_nm, d.dept_nm, cd.cmmn_cd_nm as jbgd_nm
+		from emp e
+		inner join sanctn_line_bkmk_emp slbe on (slbe.bkmk_no = #{bkmkNo} and e.emp_no = slbe.emp_no )
+		inner join dept d on(d.dept_no = e.dept_no)
+		inner join cmmn_cd cd on (cd.cmmn_cd_id = e.jbgd_cd)
+	</select>
+	
+	<insert id="insertSanctnDoc" parameterType="kr.or.ddit.vo.SanctnDocVO" useGeneratedKeys="true">
+		<selectKey keyProperty="sanctnDocNo" order="BEFORE" resultType="String">
+			select 'REQ' || to_char(sysdate, 'yymm') || 
+			       lpad( nvl(
+			             (select to_number(substr(max(sanctn_doc_no), 8)) + 1
+			              from sanctn_doc
+			             where sanctn_doc_no like 'REQ' || to_char(sysdate, 'yymm') || '%'), 1
+			         ), 3, '0') as sanctn_doc_no
+			from dual
+		</selectKey>
+		insert into sanctn_doc(
+			sanctn_doc_no, form_no, emp_no, wrt_dt, sanctn_title, sanctn_cn, sanctn_ty, 
+			doc_process_sttus, sanctn_opinion, last_atrz_dt, del_ty, emrgncy_yn, file_group_no
+		)values(
+			#{sanctnDocNo}, #{formNo}, #{empNo}, sysdate, #{sanctnTitle}, null, #{sanctnTy}, 
+			'09002', null, null, 'N', #{emrgncyYn}, null
+		)
+	</insert>
+	
+	<insert id="insertProxySanctner" parameterType="kr.or.ddit.vo.ProxySanctnerVO" useGeneratedKeys="true">
+		<selectKey keyProperty="proxySanctnerNo" order="BEFORE" resultType="int">
+			select seq_proxy_sanctner.nextval
+			from dual
+		</selectKey>
+		insert into proxy_sanctner(
+			proxy_sanctner_no, emp_no, proxy_emp_no, begin_ymd, end_ymd
+		)values(
+			#{proxySanctnerNo}, #{empNo}, #{proxyEmpNo}, #{beginYmd}, #{endYmd}
+		)
+	</insert>
+	
+	<select id="getEmpNo" resultType="String" parameterType="String">
+		select emp_no
+		from proxy_sanctner
+		where emp_no = #{loginEmpNo}
+		and end_ymd >= to_char(trunc(sysdate),'yyyymmdd')
+	</select>
+	
+	<select id="getProxyInfo" parameterType="String" resultType="kr.or.ddit.vo.ProxySanctnerVO">
+		select ps.proxy_sanctner_no, ps.emp_no, ps.proxy_emp_no, ps.begin_ymd, ps.end_ymd, e.emp_nm as proxyNm, cc.cmmn_cd_nm as jbgdCd, d.dept_nm as deptNm
+		from proxy_sanctner ps
+		inner join emp e on(ps.proxy_emp_no = e.emp_no)
+		inner join cmmn_cd cc on(e.jbgd_cd = cc.cmmn_cd_id)
+		inner join dept d on(e.dept_no = d.dept_no)
+		where ps.emp_no = #{empNo}
+		and ps.end_ymd >= to_char(trunc(sysdate),'yyyymmdd')
+	</select>
+	
+	<delete id="deleteProxySanctner" parameterType="int">
+		delete from proxy_sanctner
+		where proxy_sanctner_no = #{proxySanctnerNo}
+	</delete>
+	
+	<select id="getProxySanctner" parameterType="String" resultType="kr.or.ddit.vo.ProxySanctnerVO">
+		select ps.proxy_emp_no, e.emp_nm as proxyNm, d.dept_nm as deptNm, cc.cmmn_cd_nm as jbgdCd
+		from proxy_sanctner ps 
+		inner join emp e on(ps.proxy_emp_no = e.emp_no)
+		inner join dept d on(e.dept_no = d.dept_no)
+		inner join cmmn_cd cc on(e.jbgd_cd = cc.cmmn_cd_id)
+		where ps.emp_no = #{empNo}
+		and ps.end_ymd >= to_char(trunc(sysdate),'yyyymmdd')
+	</select>
+	
+	<insert id="insertSanctner" parameterType="kr.or.ddit.vo.SanctnerVO" useGeneratedKeys="true">
+		<selectKey order="BEFORE" keyProperty="sanctnerNo" resultType="int">
+			select seq_sanctner.nextval
+			from dual		
+		</selectKey>
+		insert into sanctner(
+			sanctner_no, sanctn_doc_no, emp_no, last_sanctner, last_sanctner_jbgd, 
+			sanctn_ordr, sanctn_sttus, atrz_dt, sanctn_opinion, dcrb_auth_yn, sign_file_path
+		)values(
+			#{sanctnerNo}, #{sanctnDocNo}, #{empNo}, #{lastSanctner}, #{lastSanctnerJbgd},
+			#{sanctnOrdr}, '20002', null, null, #{dcrbAuthYn}, null
+		)
+	</insert>
+	
+	<insert id="insertSanctnCC" parameterType="kr.or.ddit.vo.SanctnCCVO">
+		insert into sanctn_cc(
+			sanctn_doc_no, emp_no
+		)values(
+			#{sanctnDocNo}, #{empNo}
+		)
+	</insert>
+		
+	<!--	전자결재 양식 관련	  -->
+	<insert id="approvalFormRegister" parameterType="kr.or.ddit.vo.SanctnFormVO" useGeneratedKeys="true">
+		<selectKey order="BEFORE" keyProperty="formNo" resultType="int">
+			select seq_form_no.nextval from dual
+		</selectKey>
+		insert into sanctn_form(
+			form_no, upper_form_no, form_nm, form_dc, form_cn, reg_ymd, mdfcn_ymd, is_folder
+		)values(
+			
+		)
+	</insert>
+	
+	<select id="getApprovalFolderList" resultType="kr.or.ddit.vo.SanctnFormVO">
+		select form_no, upper_form_no, form_nm, form_dc, form_cn, reg_ymd, mdfcn_ymd, is_folder
+		from sanctn_form
+		where upper_form_no is null
+		and is_folder = 'Y'
+	</select>
+	
+	<select id="getApprovalFolderListCnt" resultType="int">
+		select count(*)
+		from sanctn_form
+		where upper_form_no is null
+		and is_folder = 'Y'
+	</select>
+	
+	<select id="getApprovalFormList" resultType="kr.or.ddit.vo.SanctnFormVO">
+		select form_no, upper_form_no, form_nm, form_dc, form_cn, reg_ymd, mdfcn_ymd, is_folder
+		from sanctn_form
+		where upper_form_no is not null
+		and is_folder = 'N'
+		and upper_form_no = #{formNo}
+	</select>
+	
+	<select id="getApprovalFormListCnt" resultType="int">
+		select count(*)
+		from sanctn_form
+		where upper_form_no is not null
+		and is_folder = 'N'
+		and upper_form_no = #{formNo}
+	</select>
+	
+</mapper>

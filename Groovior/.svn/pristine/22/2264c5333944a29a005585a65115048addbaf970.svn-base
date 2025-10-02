@@ -1,0 +1,19 @@
+package kr.or.ddit.manager.hrManagement.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import kr.or.ddit.vo.DeptVO;
+import kr.or.ddit.vo.EmpVO;
+
+@Mapper
+public interface IHrManagementMapper {
+
+	public int selectEmpNo();
+
+	public List<DeptVO> selectDeptNm();
+
+	public int insertEmp(EmpVO emp);
+
+}

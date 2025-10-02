@@ -1,0 +1,223 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
+<%@ include file="/module/headPart.jsp"%>
+<%@ include file="/module/aside.jsp"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c"%>
+
+<style>
+/* ... (기존 스타일 유지) ... */
+.detail-card {
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.detail-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+}
+.detail-meta-group {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+.detail-content {
+    min-height: 200px;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+}
+.attachment-section {
+    padding: 1.5rem;
+}
+.file-link-item {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0;
+    text-decoration: none;
+    color: #212529;
+}
+.file-link-item i {
+    margin-right: 8px;
+    color: #495057;
+}
+
+/* 댓글 섹션 스타일 */
+.comment-section {
+    padding: 2rem 0;
+}
+.comment-input-area {
+    margin-bottom: 1rem;
+}
+.comment-list-container {
+    max-height: 300px; /* 댓글 목록 최대 높이 설정 */
+    overflow-y: auto; /* 내용이 넘치면 스크롤바 생성 */
+    padding-top: 1rem;
+    border-top: 1px solid #e9ecef;
+}
+.comment-item {
+    padding: 1rem 0;
+    border-bottom: 1px solid #f1f3f5;
+}
+.comment-item:last-child {
+    border-bottom: none;
+}
+.comment-meta {
+    font-size: 0.8rem;
+    color: #868e96;
+}
+.comment-actions a {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-left: 0.5rem;
+}
+.reply-item {
+    margin-top: 1rem;
+    margin-left: 2rem;
+    padding-left: 1rem;
+    border-left: 2px solid #ced4da;
+}
+</style>
+
+<div class="body-wrapper">
+	<div class="container-fluid">
+		<div
+			class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+			<div class="card-body px-4 py-3">
+				<div class="row align-items-center">
+					<div class="col-9">
+						<h4 class="fw-semibold mb-8">자유게시판</h4>
+						<nav aria-label="breadcrumb">
+							<ol class="breadcrumb">
+								<li class="breadcrumb-item"><a
+									class="text-muted text-decoration-none" href="../main/index">Home</a></li>
+								<li class="breadcrumb-item"><a
+									class="text-muted text-decoration-none" href="${pageContext.request.contextPath}/boards/freeboard">FreeBoard</a></li>
+								<li class="breadcrumb-item" aria-current="page">Detail</li>
+							</ol>
+						</nav>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="card detail-card">
+            <div class="detail-header">
+                <h4 class="detail-title mb-2">안녕하세요 저는 신입 입니당</h4>
+                <div class="d-flex justify-content-start detail-meta-group">
+                    <span class="me-4">작성자: 송욱진</span>
+                    <span class="me-4">작성일시: 2025-08-25</span>
+                    <span>조회수: 210</span>
+                </div>
+            </div>
+            
+            <div class="detail-content">
+                <p>
+                 무지무지 잘 부탁 드립니다!!!
+                </p>
+            </div>
+
+            <div class="attachment-section">
+                <h5 class="mb-3">첨부 파일</h5>
+                <ul class="list-unstyled">
+                    <li class="file-link-item">
+                        <i class="ti ti-file-filled text-primary"></i>
+                        <a href="#" class="text-decoration-none">첨부파일_디자인_시안.zip</a>
+                    </li>
+                    <li class="file-link-item">
+                        <i class="ti ti-file-filled text-success"></i>
+                        <a href="#" class="text-decoration-none">기획서_최종본.pdf</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-end my-3">
+            <a href="#" class="btn btn-warning me-2">수정</a>
+            <a href="#" class="btn btn-danger me-2">삭제</a>
+            <a href="${pageContext.request.contextPath}/boards/freeboard" class="btn btn-secondary">목록으로</a>
+        </div>
+        
+        <div class="card detail-card mt-4 p-4">
+            <h5 class="fw-semibold mb-4">댓글</h5>
+
+            <div class="comment-input-area">
+                <textarea class="form-control" rows="3" placeholder="댓글을 입력하세요"></textarea>
+                <div class="d-flex justify-content-end mt-2">
+                    <button class="btn btn-primary btn-sm">댓글 작성</button>
+                </div>
+            </div>
+
+            <div class="comment-list-container">
+                <div class="comment-item">
+                    <div class="d-flex align-items-center mb-1">
+                        <h6 class="fw-semibold me-2 mb-0">송욱진</h6>
+                        <span class="comment-meta">2025-08-25 10:30</span>
+                        <div class="comment-actions ms-auto">
+                            <a href="#">수정</a> | <a href="#">삭제</a> | <a href="#" class="text-primary reply-toggle">답글 달기</a>
+                        </div>
+                    </div>
+                    <p class="mb-0">정말 유익한 게시글 감사합니다! 자주 들르겠습니다.</p>
+                    <div class="d-none reply-form-area mt-2">
+                        <div class="input-group">
+                            <textarea class="form-control" rows="1" placeholder="답글을 입력하세요"></textarea>
+                            <button class="btn btn-secondary btn-sm me-2">답글 작성</button>
+                            <button class="btn btn-outline-secondary btn-sm reply-cancel">취소</button>
+                        </div>
+                    </div>
+                    <div class="reply-item">
+                        <div class="d-flex align-items-center mb-1">
+                             <h6 class="fw-semibold me-2 mb-0">운영자</h6>
+                            <span class="comment-meta">2025-08-25 10:35</span>
+                            <div class="comment-actions ms-auto">
+                                <a href="#">수정</a> | <a href="#">삭제</a>
+                            </div>
+                        </div>
+                        <p class="mb-0">감사합니다! 더 좋은 정보로 찾아뵙겠습니다.</p>
+                    </div>
+                </div>
+                
+                <div class="comment-item">
+                    <div class="d-flex align-items-center mb-1">
+                        <h6 class="fw-semibold me-2 mb-0">이유진</h6>
+                        <span class="comment-meta">2025-08-25 11:45</span>
+                        <div class="comment-actions ms-auto">
+                            <a href="#">수정</a> | <a href="#">삭제</a> | <a href="#" class="text-primary reply-toggle">답글 달기</a>
+                        </div>
+                    </div>
+                    <p class="mb-0">좋은 정보 감사합니다. 궁금한 점이 있는데..</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-4">
+            <a href="${pageContext.request.contextPath}/boards/freeboard" class="btn btn-secondary">목록으로</a>
+        </div>
+	</div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // 답글 달기 버튼 클릭 시 입력 폼 토글
+        const replyToggles = document.querySelectorAll('.reply-toggle');
+        replyToggles.forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                const replyForm = this.closest('.comment-item').querySelector('.reply-form-area');
+                if (replyForm) {
+                    replyForm.classList.toggle('d-none');
+                }
+            });
+        });
+        
+        // 답글 취소 버튼 클릭 시 입력 폼 숨기기
+        const replyCancels = document.querySelectorAll('.reply-cancel');
+        replyCancels.forEach(cancel => {
+            cancel.addEventListener('click', function(e) {
+                e.preventDefault();
+                const replyForm = this.closest('.reply-form-area');
+                if (replyForm) {
+                    replyForm.classList.add('d-none');
+                }
+            });
+        });
+    });
+</script>
+
+<%@ include file="/module/footerPart.jsp"%>

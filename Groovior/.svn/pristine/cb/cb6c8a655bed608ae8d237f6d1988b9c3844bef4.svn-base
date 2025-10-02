@@ -1,0 +1,60 @@
+package kr.or.ddit.employee.eApproval.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import kr.or.ddit.employee.eApproval.mapper.IeApprovalMapper;
+import kr.or.ddit.vo.ProxySanctnerVO;
+import kr.or.ddit.vo.SanctnDocVO;
+import kr.or.ddit.vo.SanctnLineBkmkVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+public class EApprovalServiceImpl implements IeApprovalService {
+
+	@Autowired
+	private IeApprovalMapper mapper; 
+	
+	// 결재선 저장
+	@Override
+	public void insertSaveLine(SanctnLineBkmkVO saveLine) {
+		mapper.insertSaveLineEmp(saveLine);
+		
+		// 즐겨찾기 상세 지정
+		int order = 1;
+		for(String empNo : saveLine.getEmpNoList()) {
+			mapper.insertSaveLineEmpList(saveLine.getBkmkNo(), empNo, order++);
+		}
+		
+	}
+
+	// 결재선 저장 목록 불러오기
+	@Override
+	public List<SanctnLineBkmkVO> getSaveLineList(String empNo) {
+		List<SanctnLineBkmkVO> getSaveLineList = mapper.getSaveLineList(empNo);
+		return getSaveLineList;
+	}
+
+	// 결재선 저장 목록 선택시 결재선 불러오기
+	@Override
+	public List<SanctnLineBkmkVO> getSaveLineEmp(int saveLineSelect) {
+		List<SanctnLineBkmkVO> getSaveLineEmp= mapper.getSaveLineEmp(saveLineSelect);
+		return getSaveLineEmp;
+	}
+
+	// 문서정보 insert
+	@Override
+	public void insertSanctnDoc(SanctnDocVO sanctnDoc) {
+		mapper.insertSanctnDoc(sanctnDoc);
+	}
+
+	// 대결자 insert
+	@Override
+	public void insertPorxySanctner(ProxySanctnerVO proxySanctner) {
+		mapper.insertPorxySanctner(proxySanctner);
+	}
+
+}

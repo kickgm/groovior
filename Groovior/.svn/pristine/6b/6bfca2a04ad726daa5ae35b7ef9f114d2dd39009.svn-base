@@ -1,0 +1,312 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+</head>
+  <%@ include file="/module/header.jsp" %>
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+      
+<div class="body-wrapper">
+  <div class="container">
+
+    <!-- 상단 헤더 (등록하기 버튼 오른쪽 정렬) -->
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+      <div class="card-body px-4 py-3 d-flex justify-content-between align-items-center">
+        <div>
+          <h4 class="fw-semibold mb-0">인사관리</h4>
+          <nav aria-label="breadcrumb" class="mt-1">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item">
+                <a class="text-muted text-decoration-none" href="/main/index">Home</a>
+              </li>
+              <li class="breadcrumb-item" aria-current="page">Hr</li>
+            </ol>
+          </nav>
+        </div>
+
+        <!-- 오른쪽 끝에 정렬된 버튼 (모달 연결) -->
+        <div class="text-end">
+          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#emp-register-modal">
+            등록하기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 검색영역 -->
+    <div class="row mb-3">
+      <div class="col-md-6 col-lg-5">
+        <input type="text" class="form-control" placeholder="이름으로검색">
+      </div>
+      <div class="col-md-2 col-lg-1">
+        <button class="btn btn-outline-secondary w-100" type="button">검색하기</button>
+      </div>
+    </div>
+
+    <!-- 메인 영역: 왼쪽 사이드바 + 카드 그리드 -->
+    <div class="d-flex w-100">
+      <!-- 왼쪽 고정 영역: desktop에서만 보임 -->
+      <div class="left-part border-end flex-shrink-0 d-none d-lg-block" style="width:260px;">
+        <div class="px-3 pt-4 d-flex flex-column gap-3" style="height:100%;">
+          <!-- 카드 1 -->
+          <div class="card h-100 d-flex flex-column">
+            <div class="card-header bg-primary text-white py-2">부서별 현황</div>
+            <div class="card-body flex-grow-1">
+              <ul class="list-unstyled mb-0 small">
+                <li class="mb-2">
+                  <span class="d-inline-block rounded-circle bg-primary" style="width:10px;height:10px;vertical-align:middle;margin-right:8px;"></span>
+                  디자인팀: <strong>12명</strong>
+                </li>
+                <li class="mb-2">
+                  <span class="d-inline-block rounded-circle bg-success" style="width:10px;height:10px;vertical-align:middle;margin-right:8px;"></span>
+                  인사팀: <strong>5명</strong>
+                </li>
+                <li>
+                  <span class="d-inline-block rounded-circle bg-warning" style="width:10px;height:10px;vertical-align:middle;margin-right:8px;"></span>
+                  현장팀: <strong>8명</strong>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 카드 2 -->
+          <div class="card h-100 d-flex flex-column">
+            <div class="card-header bg-success text-white py-2">전체 직원</div>
+            <div class="card-body flex-grow-1">
+              <p class="mb-0">총 직원 수: <strong>25</strong></p>
+            </div>
+          </div>
+
+          <!-- 카드 3 -->
+          <div class="card h-100 d-flex flex-column">
+            <div class="card-header bg-warning text-dark py-2">이번 달 현황</div>
+            <div class="card-body flex-grow-1">
+              <ul class="list-unstyled mb-0 small">
+                <li>신규 입사: 3명</li>
+                <li>부서 이동: 1명</li>
+                <li>승진: 2명</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오른쪽(메인) 그리드 -->
+      <div class="flex-grow-1 ms-0 ms-lg-4">
+        <!-- 카드 그리드: 카드 높이/본문 길이 제어 -->
+        <div class="row g-3">
+          <!-- 디자인팀 예시 카드 -->
+          <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
+            <div class="card w-100 h-100 d-flex flex-column">
+              <div class="card-header bg-primary text-white py-2" style="min-height:56px;">
+                <h5 class="mb-0 text-truncate">디자인팀 - 김민수</h5>
+              </div>
+              <div class="card-body flex-grow-1" style="max-height:140px; overflow:hidden;">
+                <h6 class="card-subtitle mb-2">팀장</h6>
+                <p class="small mb-1">010-1234-5678<br/>minsu.kim@interiorplus.com</p>
+                <p class="small text-muted mb-0">입사일: 2020-03-15</p>
+              </div>
+              <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <a href="javascript:void(0)" class="btn btn-sm btn-primary">수정</a>
+                <small class="text-muted">ID: EMP001</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- 디자인팀 예시 카드 -->
+          <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
+            <div class="card w-100 h-100 d-flex flex-column">
+              <div class="card-header bg-primary text-white py-2" style="min-height:56px;">
+                <h5 class="mb-0 text-truncate">디자인팀 - 이지영</h5>
+              </div>
+              <div class="card-body flex-grow-1" style="max-height:140px; overflow:hidden;">
+                <h6 class="card-subtitle mb-2">수석 디자이너</h6>
+                <p class="small mb-1">010-2345-6789<br/>jingyoung.lee@interiorplus.com</p>
+                <p class="small text-muted mb-0">입사일: 2021-06-10</p>
+              </div>
+              <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <a href="javascript:void(0)" class="btn btn-sm btn-primary">수정</a>
+                <small class="text-muted">ID: EMP002</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- 박준호 카드 -->
+          <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
+            <div class="card w-100 h-100 d-flex flex-column">
+              <div class="card-header bg-primary text-white py-2" style="min-height:56px;">
+                <h5 class="mb-0 text-truncate">박준호</h5>
+              </div>
+              <div class="card-body flex-grow-1" style="max-height:140px; overflow:hidden;">
+                <h6 class="card-subtitle mb-2">디자이너</h6>
+                <p class="small mb-1">010-3456-7890<br/>junho.park@interiorplus.com</p>
+                <p class="small text-muted mb-0">입사일: 2022-01-20</p>
+              </div>
+              <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <a href="javascript:void(0)" class="btn btn-sm btn-primary">수정</a>
+                <small class="text-muted">ID: EMP003</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- === 새로 추가한 인사팀 한 사람 === -->
+          <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
+            <div class="card w-100 h-100 d-flex flex-column">
+              <!-- 인사팀은 bg-success로 표시 -->
+              <div class="card-header bg-success text-white py-2" style="min-height:56px;">
+                <h5 class="mb-0 text-truncate">인사팀 - 정유진</h5>
+              </div>
+              <div class="card-body flex-grow-1" style="max-height:140px; overflow:hidden;">
+                <h6 class="card-subtitle mb-2">인사 담당</h6>
+                <p class="small mb-1">010-6789-0123<br/>yujin.jung@interiorplus.com</p>
+                <p class="small text-muted mb-0">입사일: 2023-07-18</p>
+              </div>
+              <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <a href="javascript:void(0)" class="btn btn-sm btn-success">수정</a>
+                <small class="text-muted">ID: EMP004</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- 반복 끝: 필요하면 서버사이드에서 루프 돌려 카드 추가 -->
+        </div> <!-- /.row (그리드) -->
+      </div> <!-- /.메인 그리드 영역 -->
+    </div> <!-- /.d-flex 전체 영역 -->
+
+    <!-- 직원 등록 모달 -->
+    <div id="emp-register-modal" class="modal fade" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-body">
+            <div class="text-center mt-2 mb-4">
+              <span>
+                <img src="${pageContext.request.contextPath }/resources/assets/images/logos/logo.png"
+                     alt="logo"
+                     class="img-fluid d-block mx-auto"
+                     style="max-width:65px;">
+              </span>
+            </div>
+
+            <!-- 직원 등록 Form -->
+            <form class="ps-3 pr-3" action="/hr/employee/register" method="post" enctype="multipart/form-data">
+              <!-- 프로필 이미지 -->
+              <div class="mb-3">
+                <label for="profileImage" class="form-label">프로필 이미지</label>
+                <input class="form-control" type="file" id="profileImage" name="profileImage" accept="image/*">
+              </div>
+
+              <!-- 이름 / 생년월일 -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="empNm">이름</label>
+                  <input class="form-control" type="text" id="empNm" name="empNm" required placeholder="홍길동">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="birth">생년월일</label>
+                  <input class="form-control" type="date" id="birth" name="birth">
+                </div>
+              </div>
+
+              <!-- EMAIL -->
+              <div class="mb-3">
+                <label for="email">EMAIL</label>
+                <input class="form-control" type="email" id="email" name="email" required placeholder="user@example.com">
+              </div>
+
+              <!-- 휴대전화 -->
+              <div class="mb-3">
+                <label for="phone">휴대전화</label>
+                <input class="form-control" type="text" id="phone" name="phone" placeholder="010-1234-5678">
+              </div>
+
+              <!-- 주소 -->
+              <div class="mb-3">
+                <label for="addr">주소</label>
+                <div class="input-group">
+                  <input class="form-control" type="text" id="addr" name="addr" placeholder="주소를 입력해주세요.">
+                  <button type="button" class="btn btn-secondary">우편번호 찾기</button>
+                </div>
+                <input class="form-control mt-2" type="text" id="addrDetail" name="addrDetail" placeholder="상세주소를 입력해주세요.">
+              </div>
+
+              <!-- 사번 -->
+              <div class="mb-3">
+                <label for="empId">사번</label>
+                <input class="form-control" type="text" id="empId" name="empId" placeholder="사번을 입력해주세요.">
+              </div>
+
+              <!-- 부서 / 직급 -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="deptNm">부서</label>
+                  <select class="form-select" id="deptNm" name="deptNm" required>
+                    <option value="">부서를 선택해주세요.</option>
+                    <option value="디자인팀">디자인팀</option>
+                    <option value="개발팀">개발팀</option>
+                    <option value="영업팀">영업팀</option>
+                    <option value="인사팀">인사팀</option>
+                  </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="position">직급</label>
+                  <input class="form-control" type="text" id="position" name="position" placeholder="팀장 / 사원 / 디자이너">
+                </div>
+              </div>
+
+              <!-- 입사일 -->
+              <div class="mb-3">
+                <label for="joinDate">입사일</label>
+                <input class="form-control" type="date" id="joinDate" name="joinDate">
+              </div>
+
+              <!-- 은행 / 예금주 -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="bank">은행</label>
+                  <input class="form-control" type="text" id="bank" name="bank" placeholder="은행을 입력해주세요.">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="accountHolder">예금주</label>
+                  <input class="form-control" type="text" id="accountHolder" name="accountHolder" placeholder="예금주를 입력해주세요.">
+                </div>
+              </div>
+
+              <!-- 계좌번호 -->
+              <div class="mb-3">
+                <label for="accountNumber">계좌번호</label>
+                <input class="form-control" type="text" id="accountNumber" name="accountNumber" placeholder="계좌번호를 입력해주세요.">
+              </div>
+
+              <!-- 버튼 -->
+              <div class="d-flex justify-content-between mt-4">
+                <button class="btn btn-danger" type="button" data-bs-dismiss="modal">취소</button>
+                <button class="btn btn-primary" type="submit">등록</button>
+              </div>
+            </form>
+            <!-- /직원 등록 Form -->
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /직원 등록 모달 -->
+
+  </div> <!-- /.container -->
+</div> <!-- /.body-wrapper -->
+
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+<%@ include file="/module/footerPart.jsp" %>
+</body>

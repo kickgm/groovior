@@ -1,0 +1,5 @@
+package kr.or.ddit.employee.hrResource.service;
+
+public interface IHrService {
+
+}

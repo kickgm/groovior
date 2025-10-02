@@ -1,0 +1,157 @@
+package kr.or.ddit.employee.survey.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import kr.or.ddit.ServiceResult;
+import kr.or.ddit.employee.survey.mapper.ISurveyMapper;
+import kr.or.ddit.vo.PaginationInfoVO;
+import kr.or.ddit.vo.QesitmVO;
+import kr.or.ddit.vo.QuestionVO;
+import kr.or.ddit.vo.SurveyVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+public class SurveyServiceImpl implements ISurveyService {
+
+	@Autowired
+	private ISurveyMapper mapper;
+
+//	@Override
+//	public int generateSurveyNo() {
+//		return mapper.generateSurveyNo();
+//	}
+//
+//	@Override
+//	public void insertSurvey(SurveyVO surveyVO) {
+//		 mapper.insertSurvey(surveyVO);
+//	}
+//
+//	@Override
+//	public int generateQuestionNo() {
+//		return mapper.generateQuestionNo();
+//	}
+//
+//	@Override
+//	public QuestionVO insertQuestion(QuestionVO questionVO) {
+//		return mapper.insertQuestion(questionVO);
+//	}
+//
+//
+//	@Override
+//	public void insertQesitm(QesitmVO qesitmVO) {
+//		mapper.insertQesitm(qesitmVO);
+//	}
+
+	@Override
+	public int countAllSurveys() {
+		return mapper.countAllSurveys();
+	}
+
+	@Override
+	public List<SurveyVO> selectSurveyList(PaginationInfoVO<SurveyVO> pagingVO) {
+		return mapper.selectSurveyList(pagingVO);
+	}
+
+	 @Override
+	    public SurveyVO selectSurvey(int surveyNo) {
+	        // 1. Survey 기본 정보 가져오기
+	        SurveyVO surveyVO = mapper.selectSurvey(surveyNo);
+	        if (surveyVO == null) {
+	            return null; // 설문 정보가 없으면 null 반환
+	        }
+
+	        // 2. Survey에 속한 모든 Question 목록 가져오기
+	        List<QuestionVO> questionList = mapper.selectQuestions(surveyNo);
+	        
+	        // 3. 각 Question에 속한 Qesitm 목록을 가져와서 채워넣기 (for문 사용)
+	        if (questionList != null && !questionList.isEmpty()) {
+	            for (QuestionVO question : questionList) {
+	                int questionNo = question.getQuestionNo(); // 각 질문의 PK를 가져옴
+	                List<QesitmVO> qesitmList = mapper.selectQesitms(questionNo);
+	                question.setQesitmList(qesitmList); // QesitmVO 리스트를 QuestionVO에 설정
+	            }
+	        }
+	        
+	        // 4. 완성된 질문 목록을 SurveyVO에 설정
+	        surveyVO.setQuestionList(questionList);
+
+	        return surveyVO;
+	    }
+	@Override
+	public ServiceResult insertSurvey(SurveyVO surveyVO) {
+		ServiceResult result = null;
+		
+		if(surveyVO.getPrivateYn() == null) {
+			surveyVO.setPrivateYn("N");
+		}
+		if(surveyVO.getOthbcYn() == null) {
+			surveyVO.setOthbcYn("N");
+		}
+		
+		int status1 = mapper.insertSurvey(surveyVO);
+		
+		if(status1 > 0) {
+			int status2 = 0;
+			
+			for(QuestionVO questionVO : surveyVO.getQuestionList()) {
+				questionVO.setSurveyNo(surveyVO.getSurveyNo());
+				
+				if(questionVO.getMandatoryYn() == null) {
+					questionVO.setMandatoryYn("N");
+				}
+				
+				status2 = mapper.insertQuestion(questionVO);
+				
+				if(status2 > 0) {
+					int status3 = 0;
+					int questionNo = questionVO.getQuestionNo();
+					int count = 1;
+					
+					if(questionVO.getQesitmList() != null && !questionVO.getQesitmList().isEmpty()) {
+						for(QesitmVO qesitmVO : questionVO.getQesitmList()) {
+							qesitmVO.setQuestionNo(questionNo);
+							qesitmVO.setQesitmNo(count);
+							qesitmVO.setQesitmOrdr(count++);
+							
+							status3 = mapper.insertQesitm(qesitmVO);
+							
+							if(status3 <= 0) {
+								result = ServiceResult.FAILED;
+								break;
+							}
+						}
+					}
+					
+				} else {
+					result = ServiceResult.FAILED;
+					break;
+				}
+				
+			}
+			
+			result = ServiceResult.OK;
+		} else {
+			result = ServiceResult.FAILED;
+		}
+		
+		return result;
+	}
+
+	@Override
+	public List<QuestionVO> selectQuestions(int surveyNo) {
+	    // 설문 번호에 해당하는 질문 목록을 반환합니다.
+	    return mapper.selectQuestions(surveyNo);
+	}
+
+	@Override
+	public List<QesitmVO> selectQesitms(int questionNo) {
+	    // 질문 번호에 해당하는 문항 목록을 반환합니다.
+	    return mapper.selectQesitms(questionNo);
+	}
+
+}

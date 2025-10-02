@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.controller.mapper.IBoardTagMapper">
+
+	<insert id="insertBoard" parameterType="kr.or.ddit.vo.TagBoard" useGeneratedKeys="true">
+		<selectKey keyProperty="boNo" order="BEFORE" resultType="int">
+			select seq_tagboard.nextval from dual
+		</selectKey>
+		insert into tagboard (
+			BO_NO, BO_TITLE, BO_CONTENT, BO_WRITER, BO_DATE, BO_HIT
+		) 
+		values(
+			#{boNo},#{boTitle},#{boContent},#{boWriter},sysdate,0
+		)
+	</insert>
+
+	<insert id="insertTag" parameterType="kr.or.ddit.vo.Tag">
+		insert into tag (
+			bo_no,tag
+		)
+		values(
+			#{boNo},#{tag}
+		)
+	</insert>
+
+	<select id="list" resultType="kr.or.ddit.vo.TagBoard">
+		select * from tagboard order by bo_no desc
+	</select>
+
+	<select id="searchList" parameterType="hashMap" resultType="kr.or.ddit.vo.TagBoard">
+		
+		select * 
+		from tagboard
+		where 1=1
+		<if test="searchType == 'title'">
+			and bo_title like '%' ||#{searchWord}|| '%'
+		</if>
+		<if test="searchType == 'writer'">
+			and bo_writer like '%' ||#{searchWord}|| '%'
+		</if>
+		<if test="searchType == 'both'">
+			and bo_title like '%' ||#{searchWord}|| '%' or bo_writer like '%' ||#{searchWord}|| '%'
+		</if>
+		order by bo_no desc
+	
+	</select>
+
+	<select id="read" parameterType="int" resultType="kr.or.ddit.vo.TagBoard">
+		select * from tagboard where bo_no = #{boNo}
+	</select>
+
+	<select id="tagread" parameterType="int" resultType="kr.or.ddit.vo.Tag">
+		select * from tag 
+		where bo_no = #{boNo}
+	</select>
+
+	<update id="updateHit" parameterType="int">
+		update tagboard
+		set
+			bo_hit = bo_hit + 1
+		where
+			bo_no = #{boNo}
+	</update>
+
+	<update id="updateBoard" parameterType="kr.or.ddit.vo.TagBoard">
+		update tagboard
+		set
+			BO_TITLE = #{boTitle},
+			BO_CONTENT= #{boContent},
+			BO_WRITER= #{boWriter},
+			BO_DATE= sysdate
+		where
+		BO_NO = #{boNo}
+	</update>
+
+	<delete id="deleteTag" parameterType="kr.or.ddit.vo.TagBoard">
+		delete from tag
+		where
+			bo_no = #{boNo}
+	</delete>
+
+	<delete id="deleteBoard" parameterType="int">
+		delete from tagboard
+		where bo_no = #{boNo}
+	</delete>
+
+</mapper>

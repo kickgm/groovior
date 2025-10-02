@@ -1,0 +1,32 @@
+package kr.or.ddit.employee.library;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("main")
+public class LibraryController {
+
+	@GetMapping("personallibrary")
+	public String personallibrary() {
+		log.info("personallibrary 실행...!");
+		return "library/personallibrary";
+	}
+	
+	@GetMapping("teamlibrary")
+	public String teamlibrary() {
+		log.info("teamlibrary 실행...!");
+		return "library/teamlibrary";
+	}
+	
+	@GetMapping("alllibrary")
+	public String alllibrary() {
+		log.info("alllibrary 실행...!");
+		return "library/alllibrary";
+	}
+	
+}

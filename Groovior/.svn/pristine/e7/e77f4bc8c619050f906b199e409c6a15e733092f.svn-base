@@ -1,0 +1,715 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+
+<div id="alert-area" 
+     style="position: fixed; top: 20px; right: 20px; width: 250px; z-index: 9999;">
+</div>
+
+
+<div class="left-part border-end w-20 flex-shrink-0 d-none d-lg-block">
+	<div class="px-6 pt-4">
+		<div class="card">
+			<div class="card-header">
+				<div class="d-flex align-items-center">
+					<h6 class="card-title 1h-base">전자결재</h6>
+					<div class="ms-auto">
+						<div
+							class="link d-flex btn-minimize px-2 text-white align-items-center">
+							<button class="btn btn-sm btn-outline-primary" id="treeModalBtn">
+								<i class="ti ti-file-plus fs-5"></i> 새 결재 작성
+							</button>
+						</div>
+					</div>
+				</div>
+				<div class="row px-6">나는야 이유진 (디자인팀 사원)</div>
+			</div>
+		</div>
+	</div>
+	<ul class="list-group list-group-menu mh-n100">
+		<li class="border-bottom my-3"></li>
+		<li class="list-group-item has-submenu"><a
+			class="menu-link mb-2 d-block" href="#"> <i
+				class="ti ti-file-invoice"></i> 결재 상신함 <i
+				class="ti ti-chevron-right menu-toggle"></i>
+		</a>
+			<ul class="submenu" style="border-radius: 8px;">
+				<li class="list-group-item"><a class="menu-link"
+					href="${pageContext.request.contextPath}/eApproval/pending">결재대기</a></li>
+				<li class="list-group-item"><a class="menu-link"
+					href="${pageContext.request.contextPath}/eApproval/inProcess">결재진행</a></li>
+				<li class="list-group-item"><a class="menu-link"
+					href="${pageContext.request.contextPath}/eApproval/completed">결재완료</a></li>
+				<li class="list-group-item"><a class="menu-link"
+					href="${pageContext.request.contextPath}/eApproval/draft">임시저장</a></li>
+				<li class="list-group-item"><a class="menu-link"
+					href="${pageContext.request.contextPath}/eApproval/rejectDocument">반려함</a></li>
+			</ul></li>
+		<li class="list-group-item has-submenu"><a
+			class="menu-link mb-2 d-block" href="#"> <i
+				class="ti ti-mail-opened"></i> 결재 수신함 <i
+				class="ti ti-chevron-right menu-toggle"></i>
+		</a>
+			<ul class="submenu" style="border-radius: 8px;">
+				<li class="list-group-item"><a class="menu-link"
+					href="${pageContext.request.contextPath}/eApproval/inbox">수신결재</a></li>
+				<li class="list-group-item"><a class="menu-link"
+					href="${pageContext.request.contextPath}/eApproval/history">결재내역</a></li>
+				<li class="list-group-item"><a class="menu-link"
+					href="${pageContext.request.contextPath}/eApproval/CCDocument">수신참조</a></li>
+			</ul></li>
+		<li class="list-group-item"><a class="menu-link"
+			href="${pageContext.request.contextPath}/eApproval/trash"> <i
+				class="ti ti-trash"></i> 휴지통
+		</a></li>
+		<li class="list-group-item"><a class="menu-link"
+			href="${pageContext.request.contextPath}/eApproval/approvalForm">
+				<i class="ti ti-file-settings"></i> 전자결재 양식
+		</a></li>
+	</ul>
+</div>
+
+<!-- 모달 설정 -->
+<div class="modal fade" id="newApprovalModal" tabindex="-1" aria-labelledby="newApprovalModalLabel" aria-hidden="true" 
+	style="height:">
+	<div class="modal-dialog modal-xl modal-dialog-centered">
+		<div class="modal-content" style="height:700px;">
+			<div class="modal-header bg-light-info">
+				<h5 class="modal-title" id="newApprovalModalLabel">결재정보</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body p-4">
+				<ul class="nav nav-tabs nav-justified" id="myTab" role="tablist">
+					<li class="nav-item" role="presentation">
+						<button class="nav-link active" id="document-info-tab"
+							data-bs-toggle="tab" data-bs-target="#document-info"
+							type="button" role="tab" aria-controls="document-info"
+							aria-selected="true">
+							<i class="ti ti-file-text fs-5"></i> 문서정보
+						</button>
+					</li>
+					<li class="nav-item" role="presentation">
+						<button class="nav-link" id="approval-line-tab"
+							data-bs-toggle="tab" data-bs-target="#approval-line"
+							type="button" role="tab" aria-controls="approval-line"
+							aria-selected="false">
+							<i class="ti ti-users fs-5"></i> 결재선
+						</button>
+					</li>
+				</ul>
+
+				<div class="tab-content" id="myTabContent">
+					<div class="tab-pane fade show active" id="document-info"
+						role="tabpanel" aria-labelledby="document-info-tab">
+						<div class="row pt-3 m-3" style="height:450px; max-height: 450px; overflow: hidden;">
+							<div class="col-md-4 border-end">
+								<div class="d-flex align-items-center mb-3">
+									<h6 class="fw-semibold mb-0">양식함</h6>
+									<div class="btn-group ps-2 d-flex flex-grow-1">
+										<input type="text" class="form-control form-control-sm me-2"
+											id="docSchName" placeholder="문서명을 입력하세요." />
+									</div>
+									<button id="docSch" class="btn btn-outline-secondary btn-sm">검색</button>
+								</div>
+								<div id="jstree" style="height: 380px; overflow-y: scroll;"></div>
+							</div>
+							<div class="col-md-8">
+								<div class="mb-3 row">
+									<label for="documentForm" class="col-sm-3 col-form-label">양식문서
+										<span class="text-danger">*</span>
+									</label>
+									<div class="col-sm-9">
+										<input type="text" readonly class="form-control"
+											id="documentForm" value="">
+									</div>
+								</div>
+								<div class="mb-3 row">
+									<label for="documentTitle" class="col-sm-3 col-form-label">문서제목
+										<span class="text-danger">*</span>
+									</label>
+									<div class="col-sm-9">
+										<input type="text" required class="form-control"
+											id="documentTitle" placeholder="문서제목을 입력해주세요.">
+									</div>
+								</div>
+								<div class="mb-3 row">
+									<label for="approvalType" class="col-sm-3 col-form-label">결재타입</label>
+									<div class="col-sm-9">
+										<select class="form-select" id="approvalType">
+											<option selected>일반결재</option>
+											<option>후결</option>
+										</select>
+									</div>
+								</div>
+								<div class="mb-3 row">
+									<label for="urgentSetting" class="col-sm-3 col-form-label">긴급설정</label>
+									<div class="col-sm-9">
+										<div class="form-check form-switch mt-2">
+											<input class="form-check-input" type="checkbox" role="switch"
+												id="flexSwitchCheckDefault"> <label
+												class="form-check-label" for="flexSwitchCheckDefault">긴급</label>
+										</div>
+									</div>
+								</div>
+								<div class="mb-3 row">
+									<label for="documentDetails" class="col-sm-3 col-form-label">양식
+										상세정보</label>
+									<div class="col-sm-9">
+										<textarea class="form-control" readonly id="documentDetails" rows="4"></textarea>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="tab-pane fade" id="approval-line" role="tabpanel" aria-labelledby="approval-line-tab">
+						<div class="row">
+							<div class="d-flex align-items-center mb-4 pt-4">
+								<h6 class="fw-semibold mb-0">결재선 저장</h6>
+								<div class="ms-3 flex-grow-1">
+									<input type="text" class="form-control form-control-sm"
+										id="saveLineName" placeholder="저장할 결재선 이름을 입력하세요." />
+								</div>
+								<button class="btn btn-primary btn-sm ms-2" id="saveLineBtn">저장</button>
+								<div class="ms-2">
+									<select class="form-select form-select-sm" id="savedLines">
+										<option value="">--저장 결재선--</option>
+									</select>
+								</div>
+							</div>
+						</div>
+						<div class="row" style="height:400px; max-height: 400px; overflow: hidden;">
+							<div class="col-md-5 flex-column">
+								<div class="d-flex align-items-center mb-3">
+									<h6 class="fw-semibold mb-0">부서선택</h6>
+									<div class="btn-group ps-2 d-flex flex-grow-1">
+										<input type="text" class="form-control form-control-sm me-2"
+											id="lineSchName" placeholder="사원/부서 검색하세요." />
+									</div>
+									<button id="lineSch" class="btn btn-outline-secondary btn-sm">검색</button>
+								</div>
+								<div id="jstree2" class="flex-grow-1" style="height: 360px; overflow-y: scroll;"></div>
+							</div>
+							
+							<div class="col-md-1 text-center" style="align-content: center;">
+								<button class="btn btn-sm btn-primary" id="approvalLineBtn">
+									결재 <i class="bi bi-arrow-right fs-4"></i>
+								</button>	
+								<button class="btn btn-sm btn-info" id="referenceLineBtn">
+									참조 <i class="bi bi-arrow-right fs-4"></i>
+								</button>	
+							</div>
+
+							<div class="col-md-6 flex-column" style="height: 400px; overflow-y: scroll;">
+								<div class="row d-flex">
+									<div class="flex-grow-1">
+										<div class="d-flex align-items-center mb-3">
+											<h6 class="fw-semibold mb-0">결재선 선택</h6>
+											<span class="text-danger ms-2">*</span>
+											<div class="ms-auto">
+												<button class="btn btn-outline-secondary btn-sm" id="resetApprovalLineBtn">
+													<i class="ti ti-rotate-2 fs-5"></i> 초기화
+												</button>
+											</div>
+										</div>
+										<div class="table-responsive">
+											<table class="table table-hover table-striped">
+												<thead>
+													<tr>
+														<th>이름 (직급)</th>
+														<th>부서</th>
+														<th><i class="ti ti-trash fs-4 text-danger delete-line"></i></th>
+													</tr>
+												</thead>
+												<tbody id="approvalLineTableBody">
+												
+												</tbody>
+											</table>
+										</div>
+										
+										<div class="col-md-5 d-flex align-items-center">
+											<div class="d-flex justify-content-end align-items-center me-3 w-100">
+												<h6 class="fw-semibold mb-0"></h6>
+											</div>
+										</div>
+									</div>
+								</div>
+								
+								<!-- 참조자 -->
+								<div class="row">
+									<div class="flex-grow-1">
+										<div class="d-flex align-items-center mb-3">
+											<h6 class="fw-semibold mb-0">참조선 선택</h6>
+											<div class="ms-auto">
+												<button class="btn btn-outline-secondary btn-sm" id="resetReferenceLineBtn">
+													<i class="ti ti-rotate-2 fs-5"></i> 초기화
+												</button>
+											</div>
+										</div>
+										<div class="table-responsive">
+											<table class="table table-hover table-striped">
+												<thead>
+													<tr>
+														<th>이름 (직급)</th>
+														<th>부서</th>
+														<th><i class="ti ti-trash fs-4 text-danger delete-line" style="cursor: pointer;"></i></th>
+													</tr>
+												</thead>
+												<tbody id="referenceLineTableBody">
+												
+												</tbody>
+											</table>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer" style="border-top:solid 0.6px rgb(0,0,0,0.1);">
+				<button type="button" id="submit" class="btn btn-primary">확인</button>
+				<button type="button" id="cancel" data-bs-dismiss="modal"
+					class="btn btn-light">취소</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script type="text/javascript">
+/////////////////////////////////////////////////////
+// 양식 문서 tree
+let jsEl = $("#jstree").jstree({
+	// 검색 기능 활성화
+     "plugins": ["search"],
+     // tree에 보여줄 데이터
+     "core": {
+    	 // core.data에 함수 넣으면 자동으로 (obj, cb) 두개를 호출
+    	 // obj: 현재 요청 중인 노드 정보, cb: 데이터를 반환하는 콜백
+			"data": function (obj, cb) {
+             $.ajax({
+                 url: "/eApprovalTree/documentList",
+                 method: "get",
+                 success: function(res) {
+                     console.log("결과 리스트", res);
+
+                     res.forEach((node) => {
+                         if(node.parent == "#"){
+                             node.icon = "ti ti-folder";
+                         } else {
+                             node.icon = "ti ti-file-text";
+                         }
+                     });
+
+                     // cb에 데이터 전달
+                     cb.call(obj, res);
+                 }
+             });
+         },
+         "check_callback": true // 이거 없으면 create_node 안먹음
+     }
+ });
+ 
+//node가 select 되었을 때
+$("#jstree").on("select_node.jstree", function(e, data) {
+	let node = data.node;
+    console.log("select 했을 때", node);
+
+    // 자식 node가 있으면 폴더라고 판단
+    if (node.children.length > 0) {
+        console.log("폴더:", node.text);
+        return;
+    }
+
+    // 선택한 node 명 input에 표시
+    $("#documentForm").val(node.text);
+
+    // 선택한 nodeID 서버로 전송
+    // 서버에서 제공한 문서 ID가 있으면 그걸, 없으면 jsTree 노드 ID 사용
+    let docId = node.original.originalDoc || node.id;
+
+    $.ajax({
+    	url:"/eApprovalTree/documentDC",
+    	method:"get",
+    	data:{formNo: docId},
+    	success:function(res){
+    		$("#documentDetails").val(res);
+    	}
+    });
+});
+ 
+// 검색 결과가 없을 때
+$("#jstree").on("search.jstree", function(e, data){
+	console.log("검색");
+	if(data.nodes.length === 0){
+		$("#docSchName").val("").focus();
+		$("#docSchName").attr("placeholder", "검색 결과가 없습니다.");
+	}
+})
+
+console.log("최초의 로딩된 js tree : "+ jsEl);
+
+/////////////////////////////////////////////////////////////
+// 결재선 tree
+let jsEl2 = $("#jstree2").jstree({
+	// 검색 기능 활성화
+     "plugins": ["search"],
+     // tree에 보여줄 데이터
+     "core": {
+    	 // core.data에 함수 넣으면 자동으로 (obj, cb) 두개를 호출
+    	 // obj: 현재 요청 중인 노드 정보, cb: 데이터를 반환하는 콜백
+			"data": function (obj, cb) {
+             $.ajax({
+                 url: "/eApprovalTree/approvalLine",
+                 method: "get",
+                 success: function(res) {
+                     console.log("결과 리스트", res);
+
+                     res.forEach((node) => {
+                         if(node.parent == "#"){
+                             node.icon = "ti ti-users";
+                         } else {
+                             node.icon = "ti ti-user";
+                         }
+                     });
+
+                     // cb에 데이터 전달
+                     cb.call(obj, res);
+                 }
+             });
+         },
+         "check_callback": true // 이거 없으면 create_node 안먹음
+     }
+ });
+
+console.log("최초의 로딩된 js tree2 : "+ jsEl2);
+
+
+let empName="", parentNode="", empDept="";
+
+//node가 select 되었을 때
+$("#jstree2").on("select_node.jstree", function(e, data) {
+	let node = data.node;
+    console.log("select 했을 때", node);
+
+    // 자식 node가 있으면 팀이라고 판단
+    if (node.children.length > 0) {
+        console.log("팀이름:", node.text);
+        return;
+    }
+	
+    console.log("select 했을 때", node.text);
+    
+    // 이름 정보를 가져옴
+    empName = node.text;
+    
+    // 부서 정보를 가져옴
+    parentNode = jsEl2.jstree(true).get_node(node.parent);
+    empDept = parentNode ? parentNode.text : "";
+    
+    // 결재자 정보를 하나의 배열로 담기
+    
+});
+    
+//검색 결과가 없을 때
+$("#jstree2").on("search.jstree", function(e, data){
+	console.log("검색");
+	if(data.nodes.length === 0){
+		$("#lineSchName").val("").focus();
+		$("#lineSchName").attr("placeholder", "검색 결과가 없습니다.");
+	}
+})
+
+
+$(function(){
+	/////////////////////////////////////////////////////////////////////////////
+	// 공통
+	
+	let treeModalBtn = $("#treeModalBtn");				// 새 결재 작성 버튼
+	let newApprovalModal = $("#newApprovalModal");		// 모달 Element
+	
+	// 새 결재 작성 버튼 클릭 이벤트
+	$("#treeModalBtn").on("click", function(){
+		$("#newApprovalModal").modal("show");
+	});
+	
+    // 모달 내, 취소 버튼 클릭 이벤트
+    $("#cancel").on("click", function(){
+        $("#newApprovalModal").modal("hide");
+    });
+   
+    // 모달이 완전히 닫힌 후 실행될 이벤트
+    $("#newApprovalModal").on("hidden.bs.modal", function(){
+        let jsTreeStatus = jsEl.jstree(true);
+        let jsTreeStatus2 = jsEl2.jstree(true);
+        
+        if(jsTreeStatus){
+            jsEl.jstree("close_all");
+        }
+        if(jsTreeStatus2){
+            jsEl2.jstree("close_all");
+        }
+        
+        // css 지우기
+        $(".jstree-anchor").removeClass("jstree-search");
+        $(".jstree-anchor").removeClass("jstree-clicked");
+        
+        // 폼 입력 필드 초기화
+        $("#docSchName").val("");
+        $("#lineSchName").val("");
+        $("#docSchName").attr("placeholder", "문서명을 입력하세요.");
+        $("#lineSchName").attr("placeholder", "사원명을 입력하세요.");
+        $("#documentForm").val("");
+        $("#documentTitle").val("");
+        $("#documentDetails").val("");
+        
+        // 문서정보 탭 활성화
+        $("#document-info-tab").tab("show");
+
+    });
+	
+	// 확인 버튼
+	$("#submit").on("click", function(){
+		console.log("확인 버튼");
+		
+		// 유효성 검사
+		let docType = $("#documentForm").val();
+		if(docType == null || docType == ""){
+			typeErrorAlert();
+			$("#documentTitle").focus();
+			return;
+		}
+		
+		let title = $("#documentTitle").val();
+		if(title == null || title == ""){
+			titleErrorAlert();
+			$("#documentTitle").focus();
+			return;
+		}
+		
+		let approvalLineTableBody = $("#approvalLineTableBody td").text();
+		console.log(approvalLineTableBody);
+		if(approvalLineTableBody == null || approvalLineTableBody == ""){
+			approvalLineTableBodyAlert();
+			return;
+		}
+		
+		
+// 		location.href = "/eApprovalController/"; 
+	});
+	
+	
+	////////////////////////////////////////////////////
+	// 문서정보
+	
+	// 검색
+	function docSearch(){
+		console.log("검색 실행");
+	    let docSchName = $("#docSchName").val();
+	    
+	    jsEl.jstree("search", docSchName);
+	    
+	    console.log(docSchName);
+	}
+	
+	// 검색 버튼
+	$("#docSch").on("click",function(){
+		docSearch();
+	});
+	
+	// enter 키
+	$("#docSchName").on("keypress", function(e){
+		if(e.which === 13){
+			docSearch();
+		}
+	});
+	
+	////////////////////////////////////////////////////
+	// 결재선
+	// 검색
+	function lineSearch(){
+		console.log("검색 실행");
+	    let lineSchName = $("#lineSchName").val();
+	    
+	    jsEl2.jstree("search", lineSchName);
+	    
+	    console.log(lineSchName);
+	}
+	
+	// 검색 버튼
+	$("#lineSch").on("click",function(){
+		lineSearch();
+	});
+	
+	// enter 키
+	$("#lineSchName").on("keypress", function(e){
+		if(e.which === 13){
+			lineSearch();
+		}
+	});
+	
+	// 결재선 휴지통 아이콘 클릭 시
+	$("#approvalLineTableBody").on("click", ".delete-line", function(){
+		// 클릭된 아이콘의 가장 가까운 부모 <tr>를 찾아서 삭제
+		$(this).closest("tr").remove();
+	});
+	
+	// 결재선 초기화 선택시
+	$("#resetApprovalLineBtn").on("click", function(){
+		$("#approvalLineTableBody tr").text("");
+	});
+	
+	// 참조선 휴지통 아이콘 클릭 시
+	$("#referenceLineTableBody").on("click", ".delete-line", function(){
+		// 클릭된 아이콘의 가장 가까운 부모 <tr>를 찾아서 삭제
+		$(this).closest("tr").remove();
+	});
+	
+	// 참조선 초기화 선택시
+	$("#resetReferenceLineBtn").on("click", function(){
+		$("#referenceLineTableBody tr").text("");
+	});
+    
+    function alreadyEmp(table, empName, empDept){
+    	let returnVal = false;  
+    	
+    	let name="", dept="";
+    	$(table).find("tr").each(function(){
+    		 name = $(this).find("td:eq(0)").text().trim();
+    		 dept = $(this).find("td:eq(1)").text().trim();
+    	});
+    	
+    	if(empName === name && empDept === dept){
+    		returnVal = true;
+    		return returnVal;
+    	}
+    	
+    	return returnVal;
+    }
+	
+    // 결재선 추가
+    $("#approvalLineBtn").on("click", function(){
+    	// 사원 선택했는지 확인
+    	if(!empName){
+    		approvalLineErrorAlert();
+    		return;
+    	}
+    	
+    	// 이미 선택되어있는 사원인지 확인
+    	let returnVal = alreadyEmp("#approvalLineTableBody", empName, empDept);
+        
+    	if(returnVal == true){
+	    	alreadyEmpErrorAlert();
+	    	return;
+    	}
+    	
+	    // 불러온 정보 행 추가
+	    let newRow = `
+	        <tr>
+	            <td>\${empName}</td>
+	            <td>\${empDept}</td>
+	            <td>
+	           		 <i class="ti ti-trash fs-4 text-danger delete-line"></i>
+	        	</td>
+	        </tr>
+	    `;
+	    
+	    // 생성된 행을 결재선 본문(tbody)에 추가
+	    $("#approvalLineTableBody").append(newRow);
+		newRow = "";
+    });
+    
+    // 참조자 추가
+    $("#referenceLineBtn").on("click", function(){
+    	// 사원 선택했는지 확인
+    	if(!empName){
+    		referenceLineErrorAlert();
+    		return;
+    	}
+    	
+    	// 이미 선택되어있는 사원인지 확인
+    	let returnVal = alreadyEmp("#referenceLineTableBody", empName, empDept);
+    
+    	if(returnVal == true){
+	    	alreadyEmpErrorAlert();
+	    	return;
+    	}
+    	
+	    // 불러온 정보 행 추가
+	    let newRow = `
+	        <tr>
+	            <td class="empInfo">\${empName}</td>
+	            <td class="empInfo">\${empDept}</td>
+	            <td>
+	           		 <i class="ti ti-trash fs-4 text-danger delete-line"></i>
+	        	</td>
+	        </tr>
+	    `;
+	    
+	    // 생성된 행을 참조자 본문(tbody)에 추가
+    	$("#referenceLineTableBody").append(newRow);
+    	newRow = "";
+    });
+	
+	/////////////////////////////////////////////////////////////// 
+	// sweetalert 
+	
+	// 양식 문서 erroralert
+	function typeErrorAlert() {
+	     Swal.fire({
+	         title: `양식문서를 선택해주세요.`,
+	         icon: 'error',
+	         confirmButtonText: '확인',
+	     });
+  	}
+	
+	// 문서 제목 erroralert
+	function titleErrorAlert() {
+	     Swal.fire({
+	         title: `문서 제목을 입력해주세요.`,
+	         icon: 'error',
+	         confirmButtonText: '확인',
+	     });
+  	}
+	
+	// 결재선 erroralert
+	function approvalLineTableBodyAlert() {
+	     Swal.fire({
+	         title: `결재선을 선택해주세요.`,
+	         icon: 'error',
+	         confirmButtonText: '확인',
+	     });
+  	}
+	
+	// 결재선 아무도 선택하지 않았는데 결재 버튼 클릭시 erroralert
+	function approvalLineErrorAlert() {
+	     Swal.fire({
+	         title: `결재자를 선택해주세요.`,
+	         icon: 'error',
+	         confirmButtonText: '확인',
+	     });
+  	}
+	
+	// 결재선 아무도 선택하지 않았는데 참조 버튼 클릭시 erroralert
+	function referenceLineErrorAlert() {
+	     Swal.fire({
+	         title: `참조자를 선택해주세요.`,
+	         icon: 'error',
+	         confirmButtonText: '확인',
+	     });
+  	}
+	
+	// 이미 선택되어 있는 사원 클릭 erroralert
+	function alreadyEmpErrorAlert() {
+	     Swal.fire({
+	         title: `이미 선택되어 있는 사원입니다.`,
+	         icon: 'error',
+	         confirmButtonText: '확인',
+	     });
+  	}
+	
+});
+
+</script>

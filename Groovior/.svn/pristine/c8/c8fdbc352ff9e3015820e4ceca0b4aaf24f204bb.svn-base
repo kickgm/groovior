@@ -1,0 +1,60 @@
+package kr.or.ddit.employee.mail;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/mail")
+public class MailController {
+
+	@GetMapping("/inbox")
+	public String inbox() {
+		log.info("메일메인페이지 실행....!!");
+	return "mail/inbox";
+	}
+	
+	@GetMapping("/sentbox")
+	public String sentbox() {
+		log.info("보낸메일함 실행....!!");
+		return "mail/sent";   //main폴더 안에 sent jsp가 있는지 
+	}
+	
+	@GetMapping("/refmail")
+	public String refmail() {
+		log.info("참조메일함 실행....!!");
+		return "mail/refmail";   
+	}
+	
+	@GetMapping("/insert")
+	public String insert() {
+		log.info("메일등록 페이지 실행....!!");
+		return "mail/insert";    
+	}
+	
+	@GetMapping("/reservation")
+	public String reservation() {
+		log.info("예약메일 페이지 실행....!!");
+		return "mail/reservation";    
+	}
+	
+	@GetMapping("/temporary")
+	public String temporary() {
+		log.info("임시저장 페이지 실행....!!");
+		return "mail/temporary";    
+	}
+	
+	@GetMapping("/trash")
+	public String trash() {
+		log.info("휴지통 페이지 실행....!!");
+		return "mail/trash";    
+	}
+	
+	
+	
+	
+	
+}

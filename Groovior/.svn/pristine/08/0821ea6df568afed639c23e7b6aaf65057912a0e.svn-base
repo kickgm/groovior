@@ -1,0 +1,12 @@
+package kr.or.ddit.vo;
+
+import lombok.Data;
+
+@Data
+public class DeptVO {
+	 private int deptNo;
+	 private int upperDept_No;
+	 private int workTy_No;
+	 private String deptNm;
+	 private String deptCrt_Ymd;
+}

@@ -1,0 +1,28 @@
+package kr.or.ddit.employee.address.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/address")
+public class addressController {
+
+	
+	@GetMapping("/board")
+	public String board() {
+		log.info("장비 관리 페이지실행....!");
+		return "address/board";
+	}
+	
+	@GetMapping("/partner")
+	public String partner() {
+		log.info("장비 관리 페이지실행....!");
+		return "address/partner";
+	}
+	
+	
+}

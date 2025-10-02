@@ -1,0 +1,534 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+</head>
+  <%@ include file="/module/header.jsp" %>
+<style>
+  .list-group-item .menu-link { display:flex; align-items:center; }
+  .list-group-item .menu-link i { font-size:1.2rem; margin-right:7px; }
+  .w-30 { width:30%; } @media (max-width: 992px){ .w-30{ width:100%; } }
+
+  /* Modernize 표 보정 */
+  .table td, .table th { vertical-align:middle !important; }
+
+  /* 모달 내부 업로드 박스 */
+  .upload-box{
+    border:1px dashed var(--bs-border-color,#e5e7eb);
+    border-radius:.75rem; background:var(--bs-body-bg);
+    width:140px; height:140px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .upload-box:hover{ background:rgba(93,135,255,.06); }
+</style>
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+
+<div class="body-wrapper">
+  <div class="container">
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+      <div class="card-body px-4 py-3">
+        <div class="row align-items-center">
+          <div class="col-9">
+            <h4 class="fw-semibold mb-8">업체 주소록</h4>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                  <a class="text-muted text-decoration-none" href="${pageContext.request.contextPath}/main/index">Home</a>
+                </li>
+                <li class="breadcrumb-item" aria-current="page">Address</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card overflow-hidden chat-application">
+      <div class="d-flex align-items-center justify-content-between gap-6 m-3 d-lg-none">
+        <button class="btn btn-primary d-flex" type="button" data-bs-toggle="offcanvas" data-bs-target="#chat-sidebar" aria-controls="chat-sidebar">
+          <i class="ti ti-menu-2 fs-5"></i>
+        </button>
+        <form class="position-relative w-100">
+          <input type="text" class="form-control search-chat py-2 ps-5" id="text-srh" placeholder="Search Contact" />
+          <i class="ti ti-search position-absolute top-50 start-0 translate-middle-y fs-6 text-dark ms-3"></i>
+        </form>
+      </div>
+
+      <div class="d-flex w-100">
+        <!-- Left rail -->
+        <div class="left-part border-end w-20 flex-shrink-0 d-none d-lg-block">
+          <div class="px-6 pt-4">
+            <div class="card">
+              <div class="card-header">
+                <div class="d-flex align-items-center">
+                  <h6 class="card-title 1h-base mb-0">주소록</h6>
+                </div>
+                <div class="row px-6 pt-2">
+                  김지후 (디자인팀 사원)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ul class="list-group list-group-menu mh-n100">
+            <li class="border-bottom my-3"></li>
+            <li class="list-group-item has-submenu">
+              <a class="menu-link" href="#">
+                <i class="ti ti-address-book fs-5"></i>
+                주소록
+                <i class="ti ti-chevron-right menu-toggle"></i>
+              </a>
+              <ul class="submenu">
+                <li class="list-group-item">
+                  <a class="menu-link" href="${pageContext.request.contextPath}/address/board">
+                    <i class="ti ti-users fs-5 me-2"></i>사내주소록
+                  </a>
+                </li>
+                <li class="list-group-item">
+                  <a class="menu-link" href="${pageContext.request.contextPath}/address/partner">
+                    <i class="ti ti-building fs-5 me-2"></i>업체주소록
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Main content -->
+       <div class="d-flex w-100">
+ 	   <div class="w-100 p-3">
+		
+		    <!-- 액션/필터/검색 -->
+		    <div class="d-flex align-items-center gap-2 mb-2 toolbar-compact">
+		      <!-- 등록하기 버튼 -->
+		      <button type="button" class="btn btn-primary btn-sm"
+		              data-bs-toggle="modal" data-bs-target="#partnerCreateModal">
+		        <i class="ti ti-plus me-1"></i>등록하기
+		      </button>
+
+		      <div class="ms-auto d-flex align-items-center gap-2">
+		        <!-- 필터: 타일/금속/시공/디자인 -->
+		        <div class="btn-group">
+		          <button type="button"
+		                  class="btn btn-sm bg-secondary-subtle text-secondary dropdown-toggle"
+		                  data-bs-toggle="dropdown" aria-expanded="false">
+		            필터
+		          </button>
+		          <ul class="dropdown-menu dropdown-menu-end">
+		            <li><button class="dropdown-item" type="button">타일</button></li>
+		            <li><button class="dropdown-item" type="button">금속</button></li>
+		            <li><button class="dropdown-item" type="button">시공</button></li>
+		            <li><button class="dropdown-item" type="button">디자인</button></li>
+		          </ul>
+		        </div>
+		        <div class="input-group input-group-sm w-70">
+		          <input type="text" class="form-control" placeholder="검색어를 입력하세요">
+		          <button class="btn btn-outline-secondary" type="button">검색</button>
+		        </div>
+		      </div>
+		    </div>
+
+            <!-- ▼▼▼ 협력업체 주소록 (체크박스 열 제거) ▼▼▼ -->
+            <div class="table-responsive">
+              <table class="table align-middle text-nowrap mb-0">
+                <thead class="bg-body-tertiary">
+                  <tr>
+                    <th style="width:280px;">협력업체명</th>
+                    <th style="width:180px;">담당자명</th>
+                    <th style="width:280px;">이메일</th>
+                    <th class="text-center" style="width:120px;">업체분류</th>
+                    <th style="width:220px;">전화번호</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cell-company">
+                      <div class="d-flex align-items-center gap-2">
+                        <img src="${pageContext.request.contextPath}/resources/assets/images/profile/user-1.jpg"
+                             alt="Tile Mate" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+                        <span class="fw-semibold cell-company-name">Tile Mate</span>
+                      </div>
+                    </td>
+                    <td class="cell-manager-name">박영화</td>
+                    <td class="cell-email">dudgk11@tileMate.com</td>
+                    <td class="text-center cell-category">타일</td>
+                    <td class="cell-phone">
+                      <div class="d-flex align-items-center justify-content-between">
+                        <span>010-5754-3924</span>
+                        <div class="dropdown ms-2">
+                          <!-- kebab: 배경 제거 -->
+                          <button class="btn p-0 bg-transparent border-0" type="button"
+                                  data-bs-toggle="dropdown" aria-expanded="false" title="메뉴">
+                            <i class="ti ti-dots-vertical"></i>
+                          </button>
+                          <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                              <button type="button" class="dropdown-item btn-edit"
+                                      data-bs-toggle="modal" data-bs-target="#partnerEditModal">
+                                수정
+                              </button>
+                            </li>
+                            <li><button type="button" class="dropdown-item text-danger">삭제</button></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="cell-company">
+                      <div class="d-flex align-items-center gap-2">
+                        <img src="${pageContext.request.contextPath}/resources/assets/images/profile/user-2.jpg"
+                             alt="금광자재" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+                        <span class="fw-semibold cell-company-name">금광자재</span>
+                      </div>
+                    </td>
+                    <td class="cell-manager-name">주승환</td>
+                    <td class="cell-email">chu@gmail.com</td>
+                    <td class="text-center cell-category">금속</td>
+                    <td class="cell-phone">
+                      <div class="d-flex align-items-center justify-content-between">
+                        <span>010-4381-5966</span>
+                        <div class="dropdown ms-2">
+                          <button class="btn p-0 bg-transparent border-0" type="button"
+                                  data-bs-toggle="dropdown" aria-expanded="false" title="메뉴">
+                            <i class="ti ti-dots-vertical"></i>
+                          </button>
+                          <ul class="dropdown-menu dropdown-menu-end">
+                            <li><button type="button" class="dropdown-item btn-edit" data-bs-toggle="modal" data-bs-target="#partnerEditModal">수정</button></li>
+                            <li><button type="button" class="dropdown-item text-danger">삭제</button></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="cell-company">
+                      <div class="d-flex align-items-center gap-2">
+                        <img src="${pageContext.request.contextPath}/resources/assets/images/profile/user-3.jpg"
+                             alt="성진철물" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+                        <span class="fw-semibold cell-company-name">성진철물</span>
+                      </div>
+                    </td>
+                    <td class="cell-manager-name">이성진</td>
+                    <td class="cell-email">admin@sungjin.co.kr</td>
+                    <td class="text-center cell-category">시공</td>
+                    <td class="cell-phone">
+                      <div class="d-flex align-items-center justify-content-between">
+                        <span>010-1032-6536</span>
+                        <div class="dropdown ms-2">
+                          <button class="btn p-0 bg-transparent border-0" type="button"
+                                  data-bs-toggle="dropdown" aria-expanded="false" title="메뉴">
+                            <i class="ti ti-dots-vertical"></i>
+                          </button>
+                          <ul class="dropdown-menu dropdown-menu-end">
+                            <li><button type="button" class="dropdown-item btn-edit" data-bs-toggle="modal" data-bs-target="#partnerEditModal">수정</button></li>
+                            <li><button type="button" class="dropdown-item text-danger">삭제</button></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="cell-company">
+                      <div class="d-flex align-items-center gap-2">
+                        <img src="${pageContext.request.contextPath}/resources/assets/images/profile/user-4.jpg"
+                             alt="이노베이션라이트" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+                        <span class="fw-semibold cell-company-name">이노베이션라이트</span>
+                      </div>
+                    </td>
+                    <td class="cell-manager-name">김재근</td>
+                    <td class="cell-email">innovation@light.new</td>
+                    <td class="text-center cell-category">조명</td>
+                    <td class="cell-phone">
+                      <div class="d-flex align-items-center justify-content-between">
+                        <span>010-7043-2917</span>
+                        <div class="dropdown ms-2">
+                          <button class="btn p-0 bg-transparent border-0" type="button"
+                                  data-bs-toggle="dropdown" aria-expanded="false" title="메뉴">
+                            <i class="ti ti-dots-vertical"></i>
+                          </button>
+                          <ul class="dropdown-menu dropdown-menu-end">
+                            <li><button type="button" class="dropdown-item btn-edit" data-bs-toggle="modal" data-bs-target="#partnerEditModal">수정</button></li>
+                            <li><button type="button" class="dropdown-item text-danger">삭제</button></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="cell-company">
+                      <div class="d-flex align-items-center gap-2">
+                        <img src="${pageContext.request.contextPath}/resources/assets/images/profile/user-5.jpg"
+                             alt="퓨처디자인" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+                        <span class="fw-semibold cell-company-name">퓨처디자인</span>
+                      </div>
+                    </td>
+                    <td class="cell-manager-name">이세별</td>
+                    <td class="cell-email">future@design.tomorrow</td>
+                    <td class="text-center cell-category">디자인</td>
+                    <td class="cell-phone">
+                      <div class="d-flex align-items-center justify-content-between">
+                        <span>010-2239-5831</span>
+                        <div class="dropdown ms-2">
+                          <button class="btn p-0 bg-transparent border-0" type="button"
+                                  data-bs-toggle="dropdown" aria-expanded="false" title="메뉴">
+                            <i class="ti ti-dots-vertical"></i>
+                          </button>
+                          <ul class="dropdown-menu dropdown-menu-end">
+                            <li><button type="button" class="dropdown-item btn-edit" data-bs-toggle="modal" data-bs-target="#partnerEditModal">수정</button></li>
+                            <li><button type="button" class="dropdown-item text-danger">삭제</button></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="cell-company">
+                      <div class="d-flex align-items-center gap-2">
+                        <img src="${pageContext.request.contextPath}/resources/assets/images/profile/user-6.jpg"
+                             alt="프리미엄디자인" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+                        <span class="fw-semibold cell-company-name">프리미엄디자인</span>
+                      </div>
+                    </td>
+                    <td class="cell-manager-name">최민재</td>
+                    <td class="cell-email">premium@design.com</td>
+                    <td class="text-center cell-category">디자인</td>
+                    <td class="cell-phone">
+                      <div class="d-flex align-items-center justify-content-between">
+                        <span>010-9791-3823</span>
+                        <div class="dropdown ms-2">
+                          <button class="btn p-0 bg-transparent border-0" type="button"
+                                  data-bs-toggle="dropdown" aria-expanded="false" title="메뉴">
+                            <i class="ti ti-dots-vertical"></i>
+                          </button>
+                          <ul class="dropdown-menu dropdown-menu-end">
+                            <li><button type="button" class="dropdown-item btn-edit" data-bs-toggle="modal" data-bs-target="#partnerEditModal">수정</button></li>
+                            <li><button type="button" class="dropdown-item text-danger">삭제</button></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+            </div>
+            <!-- ▲▲▲ 표 끝 ▲▲▲ -->
+
+			<div class="d-flex w-100 justify-content-center py-3">
+              <nav aria-label="페이지 이동">
+                <ul class="pagination mb-0">
+                  <li class="page-item disabled">
+                    <a class="page-link" href="javascript:void(0)" tabindex="-1" aria-disabled="true">Previous</a>
+                  </li>
+                  <li class="page-item"><a class="page-link" href="javascript:void(0)">1</a></li>
+                  <li class="page-item active" aria-current="page"><a class="page-link" href="javascript:void(0)">2</a></li>
+                  <li class="page-item"><a class="page-link" href="javascript:void(0)">3</a></li>
+                  <li class="page-item"><a class="page-link" href="javascript:void(0)">Next</a></li>
+                </ul>
+              </nav>
+            </div>
+
+          </div>
+        </div>
+
+        
+      </div>
+    </div>
+  </div>
+</div>
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+<!-- 등록 모달 -->
+<div class="modal fade" id="partnerCreateModal" tabindex="-1" aria-labelledby="partnerCreateLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-2" style="box-shadow:0 0 0 3px rgba(93,135,255,.35);">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="partnerCreateLabel">협력업체 등록</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="partnerCreateForm" autocomplete="off">
+        <div class="modal-body">
+          <div class="row g-4">
+            <div class="col-md-3 d-flex justify-content-center">
+              <label class="upload-box" for="partnerLogo">
+                <div class="text-center">
+                  <i class="ti ti-camera fs-3 d-block mb-2"></i>
+                  <span class="small text-muted">회사 로고</span>
+                </div>
+              </label>
+              <input type="file" id="partnerLogo" class="d-none" accept="image/*">
+            </div>
+            <div class="col-md-9">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">협력업체명 <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="createCompany" placeholder="협력업체명을 입력하세요" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">담당자명 <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="createManager" placeholder="담당자명을 입력하세요" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">이메일</label>
+                  <input type="email" class="form-control" id="createEmail" placeholder="example@company.com">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">연락처</label>
+                  <input type="text" class="form-control" id="createPhone" placeholder="010-0000-0000">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">업체분류</label>
+                  <select class="form-select" id="createCategory">
+                    <option value="" selected disabled>업체분류를 선택하세요</option>
+                    <option>타일</option>
+                    <option>금속</option>
+                    <option>시공</option>
+                    <option>디자인</option>
+                    <option>조명</option>
+                    <option>기타</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div><!-- /row -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn bg-secondary-subtle text-secondary" data-bs-dismiss="modal">취소</button>
+          <button type="submit" class="btn btn-primary">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 수정 모달 -->
+<div class="modal fade" id="partnerEditModal" tabindex="-1" aria-labelledby="partnerEditLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-2" style="box-shadow:0 0 0 3px rgba(93,135,255,.35);">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="partnerEditLabel">협력업체 수정</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="partnerEditForm" autocomplete="off">
+        <div class="modal-body">
+          <div class="row g-4">
+            <div class="col-md-3 d-flex justify-content-center">
+              <label class="upload-box" for="partnerLogoEdit">
+                <div class="text-center">
+                  <i class="ti ti-camera fs-3 d-block mb-2"></i>
+                  <span class="small text-muted">회사 로고</span>
+                </div>
+              </label>
+              <input type="file" id="partnerLogoEdit" class="d-none" accept="image/*">
+            </div>
+            <div class="col-md-9">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">협력업체명 <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="editCompany" placeholder="협력업체명을 입력하세요" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">담당자명 <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="editManager" placeholder="담당자명을 입력하세요" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">이메일</label>
+                  <input type="email" class="form-control" id="editEmail" placeholder="example@company.com">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">연락처</label>
+                  <input type="text" class="form-control" id="editPhone" placeholder="010-0000-0000">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">업체분류</label>
+                  <select class="form-select" id="editCategory">
+                    <option value="">업체분류를 선택하세요</option>
+                    <option>타일</option>
+                    <option>금속</option>
+                    <option>시공</option>
+                    <option>디자인</option>
+                    <option>조명</option>
+                    <option>기타</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div><!-- /row -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn bg-secondary-subtle text-secondary" data-bs-dismiss="modal">취소</button>
+          <button type="submit" class="btn btn-primary">수정</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%@ include file="/module/footerPart.jsp" %>
+
+<script>
+  // 수정 버튼 클릭 시 해당 행의 데이터를 수정 모달에 채워 넣기
+  document.querySelectorAll('.btn-edit').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const tr = this.closest('tr');
+      if(!tr) return;
+
+      const company   = tr.querySelector('.cell-company-name')?.textContent.trim() || '';
+      const manager   = tr.querySelector('.cell-manager-name')?.textContent.trim() || '';
+      const email     = tr.querySelector('.cell-email')?.textContent.trim() || '';
+      const phone     = tr.querySelector('.cell-phone > div > span')?.textContent.trim() || '';
+      const category  = tr.querySelector('.cell-category')?.textContent.trim() || '';
+
+      // 값 주입
+      document.getElementById('editCompany').value = company;
+      document.getElementById('editManager').value = manager;
+      document.getElementById('editEmail').value   = email;
+      document.getElementById('editPhone').value   = phone;
+      const sel = document.getElementById('editCategory');
+      if (sel) {
+        Array.from(sel.options).forEach(opt => {
+          opt.selected = (opt.text === category);
+        });
+      }
+
+      // 선택된 행을 data로 저장(필요시 제출 시 활용)
+      document.getElementById('partnerEditForm').dataset.targetRowIndex = tr.rowIndex;
+    });
+  });
+
+  // (선택) 수정 폼 제출 시 테이블 갱신까지 원하면 아래 로직 사용
+  // document.getElementById('partnerEditForm').addEventListener('submit', function(e){
+  //   e.preventDefault();
+  //   const idx = this.dataset.targetRowIndex;
+  //   if(!idx) return;
+  //   const table = document.querySelector('table.table tbody');
+  //   const tr = table.rows[idx-1]; // 헤더 제외
+  //   tr.querySelector('.cell-company-name').textContent = document.getElementById('editCompany').value;
+  //   tr.querySelector('.cell-manager-name').textContent = document.getElementById('editManager').value;
+  //   tr.querySelector('.cell-email').textContent = document.getElementById('editEmail').value;
+  //   tr.querySelector('.cell-phone > div > span').textContent = document.getElementById('editPhone').value;
+  //   tr.querySelector('.cell-category').textContent = document.getElementById('editCategory').value;
+  //   const modalEl = document.getElementById('partnerEditModal');
+  //   const modal = bootstrap.Modal.getInstance(modalEl);
+  //   modal.hide();
+  // });
+</script>
+</body>
+</html>

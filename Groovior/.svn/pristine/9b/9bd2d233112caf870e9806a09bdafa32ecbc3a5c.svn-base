@@ -1,0 +1,140 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+</head>
+  <%@ include file="/module/header.jsp" %>
+
+<style>
+  /* ===== 색 토큰 (라이트/다크 자동 대응) ===== */
+  :root{ --surface:#fff; --surface-2:#fafafa; --border:#e5e7eb; --text:#111827; --muted:#6b7280; --hint:#94a3b8; }
+  [data-bs-theme="dark"]{ --surface:#0f172a; --surface-2:#111827; --border:#334155; --text:#e5e7eb; --muted:#94a3b8; --hint:#9aa8be; }
+
+  /* 기존 스타일 유지 */
+  .compose-wrap .nav-actions .btn{border-radius:.5rem;padding:.42rem .9rem}
+  .compose-row{display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-top:1px solid var(--border)}
+  .compose-row:first-of-type{border-top:0}
+  .compose-label{width:110px;flex:0 0 110px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:.5rem}
+  .compose-field{flex:1 1 auto;min-width:0}
+  .compose-tools{flex:0 0 auto;display:flex;align-items:center;gap:.5rem;color:var(--muted)}
+  .form-control.compose-input{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:.6rem;padding:.58rem .8rem;box-shadow:none}
+  .form-control.compose-input:focus{border-color:var(--bs-primary);box-shadow:0 0 0 .18rem rgba(var(--bs-primary-rgb),.16);background:var(--surface)}
+  .form-control.compose-input::placeholder{color:var(--hint)}
+  .btn-soft{background:var(--surface);border:1px solid var(--border)}
+  .btn-soft:hover{border-color:var(--bs-primary);color:var(--bs-primary)}
+  .attach-drop{background:var(--surface);border:1px dashed var(--border);border-radius:.6rem;min-height:54px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .editor-toolbar{display:flex;align-items:center;gap:.25rem;border:1px solid var(--border);border-radius:.5rem;padding:.35rem .35rem;background:var(--surface)}
+  .editor-toolbar .btn{padding:.35rem .5rem;border-radius:.35rem;border:1px solid transparent}
+  .editor-toolbar .btn:hover{background:var(--surface-2);border-color:var(--border)}
+  .editor-area{background:var(--surface);border:1px solid var(--border);border-radius:.6rem;min-height:360px;padding:1rem;color:var(--text)}
+  .editor-area::placeholder{color:var(--hint)}
+
+  /* ✅ textarea 선 아래, 우측 정렬 버튼 */
+  .editor-actions{
+    display:flex; justify-content:flex-end; gap:.5rem;
+    margin-top:.6rem;   /* 선과 버튼 간격 */
+  }
+</style>
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+
+<div class="body-wrapper">
+  <div class="container compose-wrap">
+    <!-- 상단 액션바(그대로) -->
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-3">
+      <div class="card-body px-4 py-3">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>  
+            <h5 class="fw-semibold mb-0">메일쓰기</h5></div>
+          
+        </div>
+      </div>
+    </div>
+
+    <!-- 본문 카드 -->
+    <div class="card">
+      <div class="card-body pt-3">
+      
+      <!--  버튼 수정 -->
+      <div class="nav-actions d-flex gap-2 mb-3">
+            <button class="btn btn-soft">예약</button>
+            <button class="btn btn-soft">임시저장</button>
+      </div>
+
+        <!-- 받는사람 -->
+        <div class="compose-row">
+          <div class="compose-label">받는사람</div>
+          <div class="compose-field">
+            <input type="text" class="form-control compose-input" placeholder="이메일 입력 후 Enter">
+          </div>
+          <div class="compose-tools"><button class="btn btn-soft btn-sm">주소록</button></div>
+        </div>
+
+        <!-- 참조 -->
+        <div class="compose-row">
+          <div class="compose-label">참조</div>
+          <div class="compose-field"><input type="text" class="form-control compose-input" placeholder="이메일 입력 후 Enter"></div>
+        </div>
+
+        <!-- 제목 -->
+        <div class="compose-row">
+          <div class="compose-label">제목</div>
+          <div class="compose-field"><input type="text" class="form-control compose-input" placeholder="제목을 입력하세요"></div>
+        </div>
+
+        <!-- 파일첨부 -->
+        <div class="compose-row">
+          <div class="compose-label">파일첨부</div>
+          <div class="compose-field">
+            <div class="attach-drop"><i class="ti ti-upload me-1"></i> 파일을 마우스로 끌어 오세요</div>
+            <div class="mt-2 d-flex align-items-center gap-2">
+              <label class="btn btn-soft btn-sm"><input type="file" class="d-none" multiple> 내 PC</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 에디터 툴바 + 본문 -->
+        <div class="mt-3">
+          <div class="editor-toolbar mb-2">
+            <button class="btn btn-sm"><i class="ti ti-bold"></i></button>
+            <button class="btn btn-sm"><i class="ti ti-italic"></i></button>
+            <button class="btn btn-sm"><i class="ti ti-underline"></i></button>
+            <span class="vr mx-1"></span>
+            <button class="btn btn-sm"><i class="ti ti-list"></i></button>
+            <button class="btn btn-sm"><i class="ti ti-list-numbers"></i></button>
+            <span class="vr mx-1"></span>
+            <button class="btn btn-sm"><i class="ti ti-link"></i></button>
+            <button class="btn btn-sm"><i class="ti ti-photo"></i></button>
+            <button class="btn btn-sm"><i class="ti ti-table"></i></button>
+          </div>
+
+          <!-- textarea -->
+          <textarea class="editor-area form-control" rows="12" placeholder="메일 내용을 입력하세요..."></textarea>
+
+          <!-- ✅ 선 아래, 우측 버튼 -->
+          <div class="editor-actions">
+            <a href="${pageContext.request.contextPath}/mail/inbox" class="btn btn-danger btn-sm">취소</a>
+            <button type="button" class="btn btn-success btn-sm text-white">보내기</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+<%@ include file="/module/footerPart.jsp" %>
+</body>
+

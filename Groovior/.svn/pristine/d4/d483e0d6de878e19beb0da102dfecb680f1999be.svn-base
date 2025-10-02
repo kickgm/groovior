@@ -1,0 +1,15 @@
+package kr.or.ddit.employee.eApproval.service;
+
+import java.util.List;
+
+import kr.or.ddit.vo.ProxySanctnerVO;
+import kr.or.ddit.vo.SanctnDocVO;
+import kr.or.ddit.vo.SanctnLineBkmkVO;
+
+public interface IeApprovalService {
+	public void insertSaveLine(SanctnLineBkmkVO saveLine);
+	public List<SanctnLineBkmkVO> getSaveLineList(String empNo);
+	public List<SanctnLineBkmkVO> getSaveLineEmp(int saveLineSelect);
+	public void insertSanctnDoc(SanctnDocVO sanctnDoc);
+	public void insertPorxySanctner(ProxySanctnerVO proxySanctner);
+}

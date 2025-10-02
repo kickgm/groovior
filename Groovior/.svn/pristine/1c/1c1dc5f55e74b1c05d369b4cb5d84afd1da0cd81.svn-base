@@ -1,0 +1,511 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+
+<%@ include file="/module/headPart.jsp" %>
+<%@ include file="/module/aside.jsp" %>
+
+
+<style>
+  /* 그리드 간격을 살짝 줄여 가로폭 여유 확보 */
+  .task-list-section { --bs-gutter-x: .75rem; --bs-gutter-y: .75rem; }
+
+  /* Modernize 기본 min-width로 인해 가로 스크롤 나는 문제 해제 */
+  .task-list-container,
+  .task-list-container .card,
+  .task-list-container .connect-sorting { min-width: 0 !important; width: 100%; }
+
+  /* 칸반 카드/헤더를 약간 컴팩트하게 */
+  .task-list-container .card-body { padding: .9rem 1rem; }
+  .task-container-header { margin-bottom: .5rem !important; }
+
+  /* 컬럼 높이 균등화 */
+  .connect-sorting { display:flex; flex-direction:column; height:100%; }
+  .connect-sorting-content { flex: 1 1 auto; min-height: 200px; }
+
+  /* 이미지가 부모를 넘지 않도록 */
+  .img-task img { display:block; max-width:100%; height:auto; }
+
+  /* 혹시 남는 가로 스크롤 완전 차단 */
+  .scrumboard, .layout-spacing { overflow-x: hidden; }
+</style>
+
+
+
+<div class="body-wrapper">
+  <div class="container-fluid">
+    <%@ include file="/WEB-INF/views/project/carousels.jsp"%>
+</div>
+</div>
+   
+    
+    <!-- Kanban Board -->
+<div class="scrumboard" id="cancel-row">
+  <div class="layout-spacing pb-3">
+    <!-- simplebar는 제거 (넘침 원인) -->
+    <div class="task-list-section row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3 align-items-stretch">
+
+      <!-- Todo -->
+      <div class="col d-flex">
+        <div class="task-list-container card h-100 flex-fill" data-item="item-todo" data-action="sorting">
+          <div class="connect-sorting connect-sorting-todo">
+            <div class="task-container-header d-flex align-items-center justify-content-between">
+              <h6 class="item-head mb-0 fs-4 fw-semibold" data-item-title="Todo">Todo</h6>
+              <div class="hstack gap-2">
+                <div class="add-kanban-title">
+                  <a class="addTask d-flex align-items-center justify-content-center gap-1 lh-sm" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Add Task">
+                    <i class="ti ti-plus text-dark"></i>
+                  </a>
+                </div>
+                <div class="dropdown">
+                  <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                    <i class="ti ti-dots-vertical text-dark"></i>
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item list-edit" href="javascript:void(0);">Edit</a>
+                    <a class="dropdown-item list-delete" href="javascript:void(0);">Delete</a>
+                    <a class="dropdown-item list-clear-all" href="javascript:void(0);">Clear All</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="connect-sorting-content d-flex flex-column gap-2" data-sortable="true">
+              <div data-draggable="true" class="card img-task">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="This is first task">This is first task</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-content p-0">
+                    <img src="../assets/images/backgrounds/kanban-img-1.jpg" class="img-fluid" alt="scrumboard">
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-success fs-1">Design</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div data-draggable="true" class="card img-task">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="Lets do some task on pd">Lets do some task on pd</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-content">
+                    <p class="mb-0" data-item-text="Lorem ipsum dolor sit amet, consectetur adipisicing elit, o eiusmod tempor incid.">
+                      Lorem ipsum dolor sit amet, consectetur adipisicing elit, o eiusmod tempor incid.
+                    </p>
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-warning fs-1">Development</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div data-draggable="true" class="card img-task">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="Do some projects on React Native with Flutter">Do some projects on React Native with Flutter</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-primary fs-1">Mobile</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div><!-- /.connect-sorting-content -->
+          </div>
+        </div>
+      </div>
+
+      <!-- In Progress -->
+      <div class="col d-flex">
+        <div class="task-list-container card h-100 flex-fill" data-item="item-inprogress" data-action="sorting">
+          <div class="connect-sorting connect-sorting-inprogress">
+            <div class="task-container-header d-flex align-items-center justify-content-between">
+              <h6 class="item-head mb-0 fs-4 fw-semibold" data-item-title="In Progress">In Progress</h6>
+              <div class="hstack gap-2">
+                <div class="dropdown">
+                  <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                    <i class="ti ti-dots-vertical text-dark"></i>
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item list-edit" href="javascript:void(0);">Edit</a>
+                    <a class="dropdown-item list-delete" href="javascript:void(0);">Delete</a>
+                    <a class="dropdown-item list-clear-all" href="javascript:void(0);">Clear All</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="connect-sorting-content d-flex flex-column gap-2" data-sortable="true">
+              <div data-draggable="true" class="card">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="Design navigation changes">Design navigation changes</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-primary fs-1">Mobile</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div data-draggable="true" class="card img-task">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="Battle with fire">Battle with fire</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-content p-0">
+                    <img src="../assets/images/backgrounds/kanban-img-2.jpg" class="img-fluid" alt="scrumboard">
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-success fs-1">Design</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div data-draggable="true" class="card">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="First design concept">First design concept</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-primary fs-1">Mobile</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div><!-- /.connect-sorting-content -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending -->
+      <div class="col d-flex">
+        <div class="task-list-container card h-100 flex-fill" data-item="item-pending" data-action="sorting">
+          <div class="connect-sorting connect-sorting-pending">
+            <div class="task-container-header d-flex align-items-center justify-content-between">
+              <h6 class="item-head mb-0 fs-4 fw-semibold" data-item-title="Pending">Pending</h6>
+              <div class="hstack gap-2">
+                <div class="dropdown">
+                  <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                    <i class="ti ti-dots-vertical text-dark"></i>
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item list-edit" href="javascript:void(0);">Edit</a>
+                    <a class="dropdown-item list-delete" href="javascript:void(0);">Delete</a>
+                    <a class="dropdown-item list-clear-all" href="javascript:void(0);">Clear All</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="connect-sorting-content d-flex flex-column gap-2" data-sortable="true">
+              <div data-draggable="true" class="card img-task">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="Persona development">Persona development</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-content">
+                    <p class="mb-0" data-item-text="Create user personas based on the research data to represent different user groups and their characteristics, gols, and behaviors..">
+                      Create user personas based on the research data to represent different user groups and their characteristics, gols, and behaviors..
+                    </p>
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-warning fs-1">UX stage</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div data-draggable="true" class="card img-task">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="Redesign overview">Redesign overview</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-content p-0">
+                    <img src="../assets/images/backgrounds/my-card.jpg" class="img-fluid" alt="scrumboard">
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-success fs-1">Design</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div><!-- /.connect-sorting-content -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Done -->
+      <div class="col d-flex">
+        <div class="task-list-container card h-100 flex-fill" data-item="item-done" data-action="sorting">
+          <div class="connect-sorting connect-sorting-done">
+            <div class="task-container-header d-flex align-items-center justify-content-between">
+              <h6 class="item-head mb-0 fs-4 fw-semibold" data-item-title="Done">Done</h6>
+              <div class="hstack gap-2">
+                <div class="dropdown">
+                  <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                    <i class="ti ti-dots-vertical text-dark"></i>
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item list-edit" href="javascript:void(0);">Edit</a>
+                    <a class="dropdown-item list-delete" href="javascript:void(0);">Delete</a>
+                    <a class="dropdown-item list-clear-all" href="javascript:void(0);">Clear All</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="connect-sorting-content d-flex flex-column gap-2" data-sortable="true">
+              <div data-draggable="true" class="card img-task">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="Usability testing">Usability testing</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-content p-0">
+                    <img src="../assets/images/backgrounds/profilebg.jpg" class="img-fluid" alt="scrumboard">
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-info fs-1">Research</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div data-draggable="true" class="card">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="Introduce new navigation">Introduce new navigation</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-danger fs-1">Data science</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div data-draggable="true" class="card">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="Branding visual identity">Branding visual identity</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-primary fs-1">Branding</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div data-draggable="true" class="card">
+                <div class="card-body">
+                  <div class="task-header d-flex align-items-start justify-content-between">
+                    <div><h4 class="mb-2" data-item-title="Competitor research">Competitor research</h4></div>
+                    <div class="dropdown">
+                      <a class="dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="true">
+                        <i class="ti ti-dots-vertical text-dark"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item kanban-item-edit d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-pencil fs-5"></i>Edit
+                        </a>
+                        <a class="dropdown-item kanban-item-delete d-flex align-items-center gap-1" href="javascript:void(0);">
+                          <i class="ti ti-trash fs-5"></i>Delete
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-content">
+                    <p class="mb-0" data-item-text="research competitors and identify weakness and strengths each of them. comparing their product features, quelity...">
+                      research competitors and identify weakness and strengths each of them. comparing their product features, quelity...
+                    </p>
+                  </div>
+                  <div class="task-body">
+                    <div class="task-bottom d-flex align-items-center justify-content-between">
+                      <span class="hstack gap-2 fs-2" data-item-date="24 July"><i class="ti ti-calendar fs-5"></i>24 July</span>
+                      <span class="badge text-bg-warning fs-1">UX stages</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div><!-- /.connect-sorting-content -->
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.task-list-section -->
+  </div>
+</div>
+    
+    
+      <script src="${pageContext.request.contextPath}/resources/assets/libs/jquery-ui/dist/jquery-ui.min.js"></script>
+ <script src="${pageContext.request.contextPath}/resources/assets/js/apps/kanban.js"></script>
+<%@ include file="/module/footerPart.jsp" %>
+

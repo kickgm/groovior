@@ -1,0 +1,234 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c"%>
+<%@ taglib uri="jakarta.tags.functions" prefix="fn"%>
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare - Task Register</title>
+  <%@ include file="/module/headPart.jsp" %>
+
+  <style>
+    .file-thumb{width:100%;height:140px;object-fit:cover;border-radius:.5rem;}
+    .file-tile{height:140px;border-radius:.5rem;}
+    .form-section-title{font-weight:600;font-size:.95rem;text-transform:uppercase;color:var(--bs-secondary-color);margin-bottom:.75rem;}
+    .progress-lg{height:26px;}
+  </style>
+</head>
+
+<%@ include file="/module/header.jsp" %>
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+
+<div class="body-wrapper">
+  <div class="container mt-4">
+
+    <%-- [고정] 캐러셀 --%>
+    <%@ include file="/WEB-INF/views/project/carousels.jsp" %>
+
+    <%-- 상단: 버튼 그룹만 유지 --%>
+    <div class="d-flex justify-content-end align-items-start mt-4 mb-3">
+      <div class="btn-group">
+        <a href="/issues" class="btn btn-outline-secondary">목록</a>
+        <button type="submit" class="btn btn-outline-success" form="issueForm">저장</button>
+        <button type="button" class="btn btn-outline-danger" id="btnCancel">취소</button>
+      </div>
+    </div>
+
+    <form id="issueForm" class="row g-3" method="post" action="/issues/insert" enctype="multipart/form-data" novalidate>
+      <input type="hidden" id="progressValue" name="progress" value="0"><!-- 초기 0% -->
+
+      <!-- ===== 좌측: 제목 + 상세설명 + 첨부파일 ===== -->
+      <div class="col-12 col-lg-8">
+        <div class="card mb-3">
+          <div class="card-body">
+            <!-- 제목 + 긴급 -->
+            <div class="mb-3">
+              <label for="title" class="form-label">제목</label>
+              <input type="text" id="title" name="title" class="form-control" required placeholder="예) 옥실 타일 색상 불일치">
+              <div class="invalid-feedback">제목을 입력하세요.</div>
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" value="Y" id="urgent" name="urgent">
+                <label class="form-check-label" for="urgent">긴급</label>
+              </div>
+            </div>
+
+            <!-- 상세설명 -->
+            <div class="mb-3">
+              <label for="description" class="form-label">상세 설명</label>
+              <textarea id="description" name="description" class="form-control fs-5" rows="6" required
+                        placeholder="이슈 상세 내용을 입력하세요."></textarea>
+              <div class="invalid-feedback">상세 설명을 입력하세요.</div>
+            </div>
+
+            <!-- 새 첨부 업로드 -->
+            <div class="mb-2 d-flex align-items-center justify-content-between">
+              <div class="form-section-title mb-0">첨부 파일</div>
+              <small class="text-muted">이미지/문서 파일 업로드 가능</small>
+            </div>
+            <div class="mb-3">
+              <input class="form-control" type="file" id="files" name="files" multiple>
+              <div class="form-text">여러 개 선택 가능. (최대 20MB 권장)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 우측: 진행률(±10%) + 기본정보(드롭다운) ===== -->
+      <div class="col-12 col-lg-4">
+        <!-- 진행률 -->
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="form-section-title">진행률</div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDec">-10%</button>
+              <div class="progress flex-grow-1 progress-lg">
+                <div class="progress-bar bg-success" id="progressBar"
+                     role="progressbar" style="width: 0%;" aria-valuenow="0"
+                     aria-valuemin="0" aria-valuemax="100">0%</div>
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="btnInc">+10%</button>
+            </div>
+            <small class="text-muted">상태를 바꾸면 진행률이 자동으로 맞춰집니다.</small>
+          </div>
+        </div>
+
+        <!-- 기본 정보 -->
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="form-section-title">기본 정보</div>
+
+            <div class="row g-3">
+              <!-- 1) 담당자: 프로젝트 참여 인원 드롭다운 -->
+              <div class="col-12">
+                <label for="assignee" class="form-label">담당자</label>
+                <select id="assignee" name="assigneeId" class="form-select" required>
+                  <c:choose>
+                    <c:when test="${not empty participants}">
+                      <c:forEach var="p" items="${participants}">
+                        <option value="${p.id}" <c:if test="${p.id eq defaultAssigneeId}">selected</c:if>>
+                          ${p.name}<c:if test="${not empty p.role}"> (${p.role})</c:if>
+                        </option>
+                      </c:forEach>
+                    </c:when>
+                    <c:otherwise>
+                      <!-- 데모 옵션 -->
+                      <option value="" selected disabled>담당자를 선택하세요</option>
+                      <option value="u1">김현장 (현장소장)</option>
+                      <option value="u2">이대리 (설비)</option>
+                      <option value="u3">박기사 (전기)</option>
+                    </c:otherwise>
+                  </c:choose>
+                </select>
+                <div class="invalid-feedback">담당자를 선택하세요.</div>
+              </div>
+
+              <!-- 2) 공정 유형 -->
+              <div class="col-12">
+                <label for="processType" class="form-label">공정 유형</label>
+                <select id="processType" name="type" class="form-select" required>
+                  <option value="" selected disabled>공정을 선택하세요</option>
+                  <c:forEach var="t" items="${fn:split('철거,설비,전기,목공,타일,도배,필름,가구,마감', ',')}">
+                    <option value="${t}">${t}</option>
+                  </c:forEach>
+                </select>
+                <div class="invalid-feedback">공정 유형을 선택하세요.</div>
+              </div>
+
+              <!-- 3) 상태 -->
+              <div class="col-12">
+                <label for="status" class="form-label">상태</label>
+                <select id="status" name="status" class="form-select" required>
+                  <c:forEach var="s" items="${fn:split('대기,진행중,검토중,완료', ',')}">
+                    <option value="${s}" <c:if test="${s eq '대기'}">selected</c:if>>${s}</option>
+                  </c:forEach>
+                </select>
+                <div class="invalid-feedback">상태를 선택하세요.</div>
+              </div>
+
+              <!-- 4) 시작일 -->
+              <div class="col-12">
+                <label for="startDate" class="form-label">시작일</label>
+                <input type="date" id="startDate" name="startDate" class="form-control" required>
+                <div class="invalid-feedback">시작일을 선택하세요.</div>
+              </div>
+
+              <!-- 5) 마감일 -->
+              <div class="col-12">
+                <label for="dueDate" class="form-label">마감일</label>
+                <input type="date" id="dueDate" name="dueDate" class="form-control" required>
+                <div class="invalid-feedback">마감일을 선택하세요.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- /우측 -->
+    </form> <!-- /form -->
+
+  </div>
+</div>
+
+<%@ include file="/module/footerPart.jsp" %>
+
+<script>
+$(function(){
+  /* ===== 진행률/상태 동기화 ===== */
+  const statusToProgress = { "대기":0, "진행중":50, "검토중":90, "완료":100 };
+  function progressToStatus(v){
+    v = parseInt(v||0,10);
+    if (v === 0) return "대기";
+    if (v === 100) return "완료";
+    if (v >= 85 && v <= 95) return "검토중";
+    return "진행중";
+  }
+  let syncing = false;
+  function clamp(v){ return Math.max(0, Math.min(100, v)); }
+  function setProgress(v, updateStatus=true){
+    const val = clamp(v);
+    $("#progressValue").val(val);
+    $("#progressBar").css("width", val + "%").attr("aria-valuenow", val).text(val + "%");
+    if (updateStatus) {
+      syncing = true;
+      $("#status").val(progressToStatus(val));
+      syncing = false;
+    }
+  }
+  $("#status").on("change", function(){
+    if (syncing) return;
+    const sel = $(this).val();
+    setProgress(statusToProgress[sel] ?? 0, false);
+  });
+  $("#btnDec").on("click", function(){ setProgress(parseInt($("#progressValue").val()||0,10) - 10); });
+  $("#btnInc").on("click", function(){ setProgress(parseInt($("#progressValue").val()||0,10) + 10); });
+  setProgress(0); // 초기 0%
+
+  /* ===== 폼 검증 ===== */
+  $("#issueForm").on("submit", function(e){
+    const form = this;
+    const s = $("#startDate").val();
+    const d = $("#dueDate").val();
+    if (s && d && s > d){
+      e.preventDefault(); e.stopPropagation();
+      $("#dueDate")[0].setCustomValidity("마감일은 시작일 이후여야 합니다.");
+    } else {
+      $("#dueDate")[0].setCustomValidity("");
+    }
+    if (!form.checkValidity()){
+      e.preventDefault(); e.stopPropagation();
+    }
+    $(form).addClass("was-validated");
+  });
+
+  /* 취소 */
+  $("#btnCancel").on("click", function(){
+    window.location.href = "/issues"; // 필요 시 이전 페이지로 변경 가능
+  });
+});
+</script>
+
+</body>
+</html>

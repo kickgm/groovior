@@ -1,0 +1,39 @@
+// GooroomeeController.java
+package kr.or.ddit.common.chatting.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import kr.or.ddit.common.chatting.service.IGooroomeeService;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+// 요청 DTO
+record StartReq(String chatRoomNo, String username) {}
+
+@RestController
+@RequestMapping("/api/gooroomee")
+@RequiredArgsConstructor
+public class GooroomeeController {
+
+  private final IGooroomeeService service;                               // API 호출자
+  // 데모용 인메모리 매핑(운영에서는 DB 컬럼 하나 두고 영구 저장 권장)
+  private final Map<String, String> binding = new ConcurrentHashMap<>(); // chatRoomNo -> roomId
+
+  @PostMapping("/start")
+  public Map<String, String> start(@RequestBody StartReq req) throws Exception {
+    // 1) 이미 매핑된 roomId가 있으면 재사용, 없으면 생성
+    String roomId = binding.computeIfAbsent(req.chatRoomNo(),
+        key -> {
+          try { return service.createRoom("Chat " + key); }             // "Chat {방번호}" 제목으로 생성
+          catch (Exception e) { throw new RuntimeException(e); }
+        });
+
+    // 2) 요청자 이름으로 OTP 참가 URL 발급
+    String joinUrl = service.getJoinUrl(roomId, req.username());
+
+    // 3) 프론트로 roomId와 joinUrl 반환
+    return Map.of("roomId", roomId, "joinUrl", joinUrl);
+  }
+}

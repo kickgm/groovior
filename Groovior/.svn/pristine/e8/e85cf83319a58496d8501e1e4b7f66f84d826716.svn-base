@@ -1,0 +1,332 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+</head>
+  <%@ include file="/module/header.jsp" %>
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+
+			<div class="body-wrapper">
+				<div class="container">
+					<div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+						<div class="card-body px-4 py-3">
+							<div class="row align-items-center">
+								<div class="col-9">
+									<h4 class="fw-semibold mb-8">근태 이력</h4>
+									<nav aria-label="breadcrumb">
+										<ol class="breadcrumb">
+											<li class="breadcrumb-item">
+												<a class="text-muted text-decoration-none"
+													href="${pageContext.request.contextPath}/main/index">Home</a>
+											</li>
+											<li class="breadcrumb-item" aria-current="page">
+												<a class="text-muted text-decoration-none"
+													href="${pageContext.request.contextPath}/attendance">Attendance</a>
+											</li>
+											<li class="breadcrumb-item" aria-current="page">AttendanceHistory</li>
+										</ol>
+									</nav>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="card overflow-hidden chat-application">
+						<div class="d-flex align-items-center justify-content-between gap-6 m-3 d-lg-none">
+							<button class="btn btn-primary d-flex" type="button" data-bs-toggle="offcanvas"
+								data-bs-target="#chat-sidebar" aria-controls="chat-sidebar">
+								<i class="ti ti-menu-2 fs-5"></i>
+							</button>
+							<form class="position-relative w-100">
+								<input type="text" class="form-control search-chat py-2 ps-5" id="text-srh"
+									placeholder="Search Contact" /> <i
+									class="ti ti-search position-absolute top-50 start-0 translate-middle-y fs-6 text-dark ms-3"></i>
+							</form>
+						</div>
+
+						<div class="d-flex w-100">
+							<!-- Left rail -->
+							<div class="left-part border-end w-20 flex-shrink-0 d-none d-lg-block">
+								<div class="px-6 pt-4">
+									<div class="card">
+										<div class="card-header">
+											<div class="d-flex align-items-center">
+												<h6 class="card-title 1h-base mb-0">근태</h6>
+											</div>
+											<div class="row px-6 pt-2">김지후 (디자인팀 사원)</div>
+										</div>
+									</div>
+								</div>
+
+								<!-- 메뉴 파일 -->
+								<%@ include file="/WEB-INF/views/attendance/attdMenu.jsp" %>
+									<!-- 메뉴 파일 끝 -->
+							</div>
+
+							<!-- Main content -->
+							<div class="d-flex w-100">
+								<div class="w-100 p-3">
+									
+									<!-- 필터 및 날짜 영역 -->
+									<form class="row g-2 mb-2 align-items-center">
+
+										<!-- 오른쪽 정렬 영역 -->
+										<div class="col d-flex justify-content-end gap-2 ms-auto">
+										
+											<!-- 검색 조건 select -->
+											<select class="form-select w-auto" id="type">
+												<option selected>전체</option>
+												<option value="1">정상출근</option>
+												<option value="2">지각</option>
+												<option value="3">연차</option>
+												<option value="4">반차</option>
+												<option value="5">병가</option>
+												<option value="6">결근</option>
+												<option value="7">외근</option>
+											</select>
+											
+											<!-- 시작일 -->
+											<div class="col-md-2">
+												<input type="date" class="form-control" value="2025-08-20" />
+											</div>
+	
+											<!-- ~ 표시 -->
+											<div class="col-auto d-flex align-items-center justify-content-center">
+												<span>~</span>
+											</div>
+	
+											<!-- 종료일 -->
+											<div class="col-md-2">
+												<input type="date" class="form-control" value="2025-08-27" />
+											</div>
+
+											<!-- 버튼 -->
+											<button type="button" class="btn bg-secondary-subtle text-secondary">
+												<i class="ti ti-search"></i> 검색
+											</button>
+										</div>
+									</form>
+									<!-- 날짜 영역 끝 -->
+									
+									<!-- 결과 수 영역-->
+									<div style="text-align: right;">
+										<span>총 127건 기록</span>
+									</div>
+									<!-- 결과 수 영역 끝-->
+
+									<!-- 근태 현황 데이터 -->
+									<div class="table-responsive">
+										<table class="table table-hover align-middle mb-0" style="table-layout: fixed;">
+											<thead class="bg-body-tertiary text-center">
+												<tr>
+													<th>날짜</th>
+													<th>요일</th>
+													<th>출근시간</th>
+													<th>퇴근시간</th>
+													<th>근무시간</th>
+													<th>연장근무</th>
+													<th>상태</th>
+													<th style="width:140px;">비고</th>
+												</tr>
+											</thead>
+											<tbody class="text-center">
+
+												<!-- 가데이터 -->
+												<tr>
+													<td>2025-08-26</td>
+													<td>금</td>
+													<td>09:00</td>
+													<td>18:30</td>
+													<td>8시간 30분</td>
+													<td>0분</td>
+													<td>
+														<span
+															class="mb-1 badge rounded-pill  bg-success-subtle text-success">정상</span>
+													</td>
+													<td class="text-truncate">교통체증1234</td>
+												</tr>
+												<tr>
+													<td>2025-08-25</td>
+													<td>금</td>
+													<td>09:00</td>
+													<td>18:30</td>
+													<td>8시간 30분</td>
+													<td>0분</td>
+													<td>
+														<span
+															class="mb-1 badge rounded-pill  bg-success-subtle text-success">정상</span>
+													</td>
+													<td class="text-truncate">교통체증123456</td>
+												</tr>
+												<tr>
+													<td>2025-08-26</td>
+													<td>금</td>
+													<td>09:00</td>
+													<td>18:30</td>
+													<td>8시간 30분</td>
+													<td>0분</td>
+													<td>
+														<span
+															class="mb-1 badge rounded-pill  bg-success-subtle text-success">정상</span>
+													</td>
+													<td class="text-truncate">교통체증1234567</td>
+												</tr>
+												<tr>
+													<td>2025-08-26</td>
+													<td>금</td>
+													<td>09:00</td>
+													<td>18:30</td>
+													<td>8시간 30분</td>
+													<td>0분</td>
+													<td>
+														<span
+															class="mb-1 badge rounded-pill  bg-danger-subtle text-danger">지각</span>
+													</td>
+													<td class="text-truncate">교통체증12345678</td>
+												</tr>
+												<tr>
+													<td>2025-08-26</td>
+													<td>금</td>
+													<td>09:00</td>
+													<td>18:30</td>
+													<td>8시간 30분</td>
+													<td>0분</td>
+													<td>
+														<span
+															class="mb-1 badge rounded-pill  bg-success-subtle text-success">정상</span>
+													</td>
+													<td class="text-truncate">교통체증12345676890-0987654</td>
+												</tr>
+												<tr>
+													<td>2025-08-26</td>
+													<td>금</td>
+													<td>09:00</td>
+													<td>18:30</td>
+													<td>8시간 30분</td>
+													<td>0분</td>
+													<td>
+														<span
+															class="mb-1 badge rounded-pill  bg-success-subtle text-success">정상</span>
+													</td>
+													<td class="text-truncate">교통체증1234</td>
+												</tr>
+												<tr>
+													<td>2025-08-26</td>
+													<td>금</td>
+													<td>09:00</td>
+													<td>18:30</td>
+													<td>8시간 30분</td>
+													<td>0분</td>
+													<td>
+														<span
+															class="mb-1 badge rounded-pill  bg-success-subtle text-success">정상</span>
+													</td>
+													<td class="text-truncate">교통체증1234</td>
+												</tr>
+												<tr>
+													<td>2025-08-26</td>
+													<td>금</td>
+													<td>09:00</td>
+													<td>18:30</td>
+													<td>8시간 30분</td>
+													<td>0분</td>
+													<td>
+														<span
+															class="mb-1 badge rounded-pill  bg-success-subtle text-success">정상</span>
+													</td>
+													<td class="text-truncate">교통체증1234</td>
+												</tr>
+												<tr>
+													<td>2025-08-26</td>
+													<td>금</td>
+													<td>09:00</td>
+													<td>18:30</td>
+													<td>8시간 30분</td>
+													<td>0분</td>
+													<td>
+														<span
+															class="mb-1 badge rounded-pill  bg-success-subtle text-success">정상</span>
+													</td>
+													<td class="text-truncate">교통체증1234</td>
+												</tr>
+												<tr>
+													<td>2025-08-26</td>
+													<td>금</td>
+													<td>09:00</td>
+													<td>18:30</td>
+													<td>8시간 30분</td>
+													<td>0분</td>
+													<td>
+														<span
+															class="mb-1 badge rounded-pill  bg-success-subtle text-success">정상</span>
+													</td>
+													<td class="text-truncate">교통체증1234</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+									<!-- 근태 현황 데이터 끝  -->
+
+									<!-- 페이징 처리 및 내보내기 버튼-->
+									<div class="row align-items-center mb-3 mt-3">
+										<!-- 1번째 칸: 빈 공간 -->
+										<div class="col"></div>
+
+										<!-- 2번째 칸: 페이징 중앙 -->
+										<div class="col d-flex justify-content-center">
+											<nav aria-label="...">
+												<ul class="pagination mb-0">
+													<li class="page-item disabled">
+														<a class="page-link" href="javascript:void(0)" tabindex="-1"
+															aria-disabled="true">Previous</a>
+													</li>
+													<li class="page-item">
+														<a class="page-link" href="javascript:void(0)">1</a>
+													</li>
+													<li class="page-item active" aria-current="page">
+														<a class="page-link" href="javascript:void(0)">2</a>
+													</li>
+													<li class="page-item">
+														<a class="page-link" href="javascript:void(0)">3</a>
+													</li>
+													<li class="page-item">
+														<a class="page-link" href="javascript:void(0)">Next</a>
+													</li>
+												</ul>
+											</nav>
+										</div>
+
+										<!-- 3번째 칸: 내보내기 버튼 오른쪽 -->
+										<div class="col d-flex justify-content-end">
+											<button type="button"
+												class="btn btn-info btn-rounded d-flex align-items-center">
+												<i class="ti ti-download fs-4 me-2"></i>
+												다운로드
+											</button>
+										</div>
+									</div>
+
+									<!-- 페이징 처리 및 내보내기 버튼 끝-->
+								</div>
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</div>
+       </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+<%@ include file="/module/footerPart.jsp" %>
+</body>

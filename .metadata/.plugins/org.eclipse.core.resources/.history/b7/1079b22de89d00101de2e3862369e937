@@ -1,0 +1,215 @@
+package kr.or.ddit.common.chatting.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import kr.or.ddit.common.chatting.mapper.ChatMsgMapper;
+import kr.or.ddit.common.chatting.model.MeetingMsgRow;
+import kr.or.ddit.common.chatting.model.BindingRow;
+import kr.or.ddit.common.chatting.service.IGooroomeeService;
+import kr.or.ddit.common.chatting.service.GooroomeeServiceImpl;
+import kr.or.ddit.common.chatting.service.IChatService;
+import kr.or.ddit.vo.ChatMessageVO;
+import kr.or.ddit.vo.CustomUser;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
+
+@RestController
+@RequestMapping("/api/gooroomee")
+@RequiredArgsConstructor
+public class GooroomeeController {
+
+  // 네가 지정한 서비스명 그대로 사용 (회의 시작 메시지 INSERT 용)
+  private final IChatService meetingService;
+
+  // 구루미 API 호출자
+  private final IGooroomeeService gooroomee;
+
+  // chat_msg 접근용 MyBatis 매퍼
+  private final ChatMsgMapper chatMsgMapper;
+
+  private final ObjectMapper om = new ObjectMapper();
+
+  @PostMapping("/start")
+  public ResponseEntity<?> start(@RequestBody Map<String, Object> req,
+                                 @AuthenticationPrincipal CustomUser user) {
+    try {
+      String chatRoomNo = String.valueOf(req.get("chatRoomNo"));
+      if (chatRoomNo == null || chatRoomNo.isBlank()) {
+        return ResponseEntity.badRequest().body(Map.of("error", "chatRoomNo is required"));
+      }
+
+      String username = (user != null && user.getMember() != null && user.getMember().getEmpNm() != null)
+          ? user.getMember().getEmpNm() : "Guest";
+      Integer empNo = (user != null && user.getMember() != null && user.getMember().getEmpNo() != null)
+          ? user.getMember().getEmpNo() : 0;
+
+      // 1) 최신 "회의 시작"(04001) 메시지(앵커) 조회
+      MeetingMsgRow last = chatMsgMapper.selectLastMeetingMsg(chatRoomNo);
+
+      // 2) 최신 바인딩(04010, 숨김 JSON) 조회 → roomId 캐시
+      BindingRow bind = chatMsgMapper.selectLastBinding(chatRoomNo);
+      BindingMeta meta = parseMeta(bind != null ? bind.getMsgCn() : null);
+
+      final int ttl = durationMinutesOrDefault();
+      final boolean noAnchor = (last == null);
+      final boolean expired = (!noAnchor) &&
+          (meta == null || !last.getMsgNo().equals(meta.anchorMsgNo) || isExpired(meta.createdAt, ttl));
+
+      // 3) 앵커 없거나 만료면 → 04001 메시지 먼저 INSERT해 msg_no 확보 → 그 번호로 방 생성 → 04010 업서트
+      if (noAnchor || expired) {
+        long anchorMsgNo = insertMeetingAnnounce(chatRoomNo, empNo, username); // 04001 INSERT
+
+        String baseUrlId = "gw-" + chatRoomNo + "-" + anchorMsgNo;
+        CreateRes created = createRoomWithFallback("Chat " + chatRoomNo, baseUrlId);
+
+        upsertBinding(chatRoomNo, bind,
+            new BindingMeta(anchorMsgNo, created.roomId, created.roomUrlId, Instant.now()));
+
+        // 최신 상태 재로딩
+        last = chatMsgMapper.selectLastMeetingMsg(chatRoomNo);
+        bind = chatMsgMapper.selectLastBinding(chatRoomNo);
+        meta = parseMeta(bind.getMsgCn());
+      }
+
+      // 4) OTP 발급 (만료/삭제시 GRM_700 → 같은 앵커로 재생성 후 04010 UPDATE)
+      String joinUrl;
+      try {
+        joinUrl = gooroomee.getJoinUrl(meta.roomId, username);
+      } catch (Exception ex) {
+        String m = String.valueOf(ex.getMessage());
+        if (m.contains("GRM_700") || m.contains("invalid roomId")) {
+          String base = (meta.roomUrlId != null && !meta.roomUrlId.isBlank())
+              ? meta.roomUrlId : ("gw-" + chatRoomNo + "-" + meta.anchorMsgNo);
+          CreateRes created = createRoomWithFallback("Chat " + chatRoomNo, base + "-" + rand(5));
+          upsertBinding(chatRoomNo, bind,
+              new BindingMeta(meta.anchorMsgNo, created.roomId, created.roomUrlId, Instant.now()));
+          joinUrl = gooroomee.getJoinUrl(created.roomId, username);
+          meta = new BindingMeta(meta.anchorMsgNo, created.roomId, created.roomUrlId, Instant.now());
+        } else {
+          return ResponseEntity.status(502).body(Map.of("error", "OTP failed", "detail", ex.getMessage()));
+        }
+      }
+
+      String shareUrl = (meta.roomUrlId == null ? null : "https://biz.gooroomee.com/" + meta.roomUrlId);
+      return ResponseEntity.ok(Map.of("joinUrl", joinUrl, "roomId", meta.roomId, "shareUrl", shareUrl));
+
+    } catch (Exception e) {
+      e.printStackTrace();
+      return ResponseEntity.status(500).body(Map.of("error", "server error", "detail", e.getMessage()));
+    }
+  }
+
+  /* ================= helpers ================= */
+
+  // 04001 메시지 INSERT (meetingService.saveMessage) → 바로 최신 04001 재조회해서 msg_no 확보
+  private long insertMeetingAnnounce(String chatRoomNo, Integer empNo, String empNm) {
+    ChatMessageVO m = new ChatMessageVO();
+    try { m.setChatRoomNo(Integer.parseInt(chatRoomNo)); } catch (Exception ignore) {}
+    try { m.setEmpNo(empNo); } catch (Exception ignore) {}
+    m.setEmpNm(empNm);
+    m.setMsgTy("04001");                         // 보이는 시스템 메시지
+    m.setMsgCn("구루미 회의를 시작했어요");       // 화면에 보이는 텍스트
+    m.setMsgWrtDt(LocalDateTime.now());
+    meetingService.saveMessage(m);
+
+    MeetingMsgRow last = chatMsgMapper.selectLastMeetingMsg(chatRoomNo);
+    if (last == null || last.getMsgNo() == null) {
+      throw new IllegalStateException("회의 시작 메시지 msg_no를 찾을 수 없습니다.");
+    }
+    return last.getMsgNo();
+  }
+
+  private void upsertBinding(String chatRoomNo, BindingRow existing, BindingMeta meta) {
+    ObjectNode n = om.createObjectNode();
+    n.put("anchorMsgNo", meta.anchorMsgNo);
+    n.put("roomId", meta.roomId);
+    if (meta.roomUrlId != null) n.put("roomUrlId", meta.roomUrlId);
+    n.put("createdAt", meta.createdAt.toString());
+
+    if (existing == null) {
+      BindingRow row = new BindingRow();
+      row.setChatRoomNo(chatRoomNo);
+      row.setMsgCn(n.toString());
+      chatMsgMapper.insertBinding(row);            // 숨김 타입 04010로 INSERT (XML에서 지정)
+    } else {
+      existing.setMsgCn(n.toString());
+      chatMsgMapper.updateBinding(existing);       // 같은 04010 로우만 갱신 → 말풍선 증가 X
+    }
+  }
+
+  private BindingMeta parseMeta(String json) {
+    if (json == null || json.isBlank()) return null;
+    try {
+      var n = om.readTree(json);
+      Long anchor = n.path("anchorMsgNo").isNumber() ? n.path("anchorMsgNo").asLong() : null;
+      String roomId = n.path("roomId").asText(null);
+      String urlId  = n.path("roomUrlId").asText(null);
+      String created = n.path("createdAt").asText(null);
+      Instant at = (created == null ? null : Instant.parse(created));
+      if (anchor == null || roomId == null || at == null) return null;
+      return new BindingMeta(anchor, roomId, urlId, at);
+    } catch (Exception e) {
+      return null;
+    }
+  }
+
+  private boolean isExpired(Instant createdAt, int ttlMinutes) {
+    if (ttlMinutes <= 0) return false;
+    return Duration.between(createdAt, Instant.now()).toMinutes() >= ttlMinutes;
+  }
+
+  private int durationMinutesOrDefault() {
+    try { return ((GooroomeeServiceImpl) gooroomee).getDurationMinutes(); }
+    catch (Throwable ignore) { return 120; }
+  }
+
+  private CreateRes createRoomWithFallback(String title, String baseUrlId) throws Exception {
+    try { // 1차: baseUrlId로 생성
+      String roomId = createRoom(title, baseUrlId);
+      return new CreateRes(roomId, baseUrlId);
+    } catch (IllegalStateException e) {
+      if (!String.valueOf(e.getMessage()).contains("GRM_701")) throw e;
+    }
+    for (int i = 0; i < 5; i++) { // 2차: suffix 재시도
+      String cand = baseUrlId + "-" + rand(5);
+      try {
+        String roomId = createRoom(title, cand);
+        return new CreateRes(roomId, cand);
+      } catch (IllegalStateException e) {
+        if (!String.valueOf(e.getMessage()).contains("GRM_701")) throw e;
+      }
+    }
+    // 3차: urlId 없이 생성
+    String roomId = createRoom(title, null);
+    return new CreateRes(roomId, null);
+  }
+
+  private String createRoom(String title, String roomUrlId) throws Exception {
+    try { return ((GooroomeeServiceImpl) gooroomee).createRoom(title, roomUrlId); }
+    catch (ClassCastException e) { return gooroomee.createRoom(title); }
+  }
+
+  private static String rand(int n) {
+    final char[] A = "abcdefghijklmnopqrstuvwxyz0123456789".toCharArray();
+    var r = ThreadLocalRandom.current(); var b = new char[n];
+    for (int i = 0; i < n; i++) b[i] = A[r.nextInt(A.length)];
+    return new String(b);
+  }
+
+  /* ===== 내부 타입 ===== */
+  private static class BindingMeta {
+    final Long anchorMsgNo; final String roomId; final String roomUrlId; final Instant createdAt;
+    BindingMeta(Long a, String id, String urlId, Instant at){ this.anchorMsgNo=a; this.roomId=id; this.roomUrlId=urlId; this.createdAt=at; }
+  }
+  private static class CreateRes { final String roomId, roomUrlId; CreateRes(String a, String b){ roomId=a; roomUrlId=b; } }
+}

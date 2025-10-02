@@ -1,0 +1,168 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare - Issue Detail</title>
+  <%@ include file="/module/headPart.jsp" %>
+
+  <style>
+    /* 썸네일 */
+    .file-thumb{width:100%;height:140px;object-fit:cover;border-radius:.5rem;}
+    .file-tile{height:140px;border-radius:.5rem;}
+    .form-static {
+      background-color: var(--bs-body-bg);
+      border: 1px solid var(--bs-border-color);
+      border-radius: .375rem;
+      padding: .75rem .9rem;
+      min-height: 48px;
+    }
+    .form-section-title{
+      font-weight: 600; font-size: .95rem; text-transform: uppercase; color: var(--bs-secondary-color);
+      margin-bottom: .75rem;
+    }
+  </style>
+</head>
+
+<%@ include file="/module/header.jsp" %>
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+
+<div class="body-wrapper">
+  <div class="container mt-4">
+
+    <%-- [고정] 캐러셀 --%>
+    <%@ include file="/WEB-INF/views/project/carousels.jsp" %>
+
+    <%-- 상단 타이틀 & 액션 --%>
+    <div class="d-flex justify-content-between align-items-start mt-4 mb-3">
+      <div>
+        <h3 class="mb-1 d-flex align-items-center gap-2">
+          <%-- 예시 데이터 / 실제는 ${issue.title} --%>
+          옥실 타일 색상 불일치
+          <%-- 긴급 배지: 실제는 (issue.priority == '긴급') 등으로 제어 --%>
+          <span class="badge bg-danger">긴급</span>
+        </h3>
+        <div class="text-muted small">
+          이슈번호: <strong>101</strong> · 작성일: 2025-03-04 · 수정일: 2025-03-10
+        </div>
+      </div>
+      <div class="btn-group">
+        <a href="/issues" class="btn btn-outline-secondary">목록</a>
+        <a href="/issues/edit?issueId=101" class="btn btn-outline-success">수정</a>
+        <button type="button" class="btn btn-outline-danger" id="btnDelete" data-issue-id="101">삭제</button>
+      </div>
+    </div>
+
+    <div class="row g-3">
+    <!-- 좌측: 상세설명 + 첨부파일 -->
+<div class="col-12 col-lg-8">
+  <div class="card mb-3">
+    <div class="card-body">
+      <!-- 상세설명 -->
+      <div class="mb-3">
+        <label class="form-label">상세 설명</label>
+        <div class="form-static fs-5" style="min-height: 110px;">
+          욕실 벽면 타일 색상이 발주된 색상과 다릅니다.<br/>
+          발주: 라이트그레이 / 시공: 화이트<br/>
+          현장 확인 후 교체 여부 협의 필요합니다.
+        </div>
+      </div>
+
+      <!-- 첨부파일 -->
+      <div class="mb-2 d-flex align-items-center justify-content-between">
+        <div class="form-section-title mb-0">첨부 파일</div>
+      </div>
+      <div class="row g-3">
+        <!-- 이미지 -->
+        <div class="col-6 col-md-4 col-lg-3">
+          <a href="/uploads/bathroom1.jpg" class="text-decoration-none" download>
+            <img src="/uploads/bathroom1.jpg" alt="bathroom1.jpg" class="file-thumb shadow-sm">
+            <div class="mt-2 small text-truncate text-dark">
+              <i class="ti ti-photo me-1"></i>bathroom1.jpg
+            </div>
+          </a>
+          <div class="mt-1 text-muted small">1.2MB</div>
+        </div>
+        <!-- 일반 파일 -->
+        <div class="col-6 col-md-4 col-lg-3">
+          <a href="/uploads/spec.pdf" class="text-decoration-none" download>
+            <div class="d-flex flex-column justify-content-center align-items-center bg-light-subtle border file-tile">
+              <i class="ti ti-file-text fs-1 text-muted"></i>
+              <div class="mt-2 small text-muted text-center px-2 text-truncate">spec.pdf</div>
+            </div>
+          </a>
+          <div class="mt-1 text-muted small">240KB</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+     <!-- 우측: 진행률 + 기본정보 -->
+<div class="col-12 col-lg-4">
+  <!-- 진행률 -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="form-section-title">진행률</div>
+      <div class="progress" style="height: 26px;">
+        <div class="progress-bar bg-success" role="progressbar"
+             style="width: 30%;" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100">30%</div>
+      </div>
+      <div class="small text-muted mt-2">진행률 변경은 <strong>수정</strong> 화면에서 가능합니다.</div>
+    </div>
+  </div>
+
+  <!-- 기본정보 (드롭다운 제거, 텍스트 출력) -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="form-section-title">기본 정보</div>
+      <form class="row g-3">
+        <div class="col-12">
+          <label class="form-label">담당자</label>
+          <input type="text" class="form-control" value="김현장" disabled>
+        </div>
+        <div class="col-12">
+          <label class="form-label">유형</label>
+          <input type="text" class="form-control" value="타일" disabled>
+        </div>
+        <div class="col-12">
+          <label class="form-label">상태</label>
+          <input type="text" class="form-control" value="진행중" disabled>
+        </div>
+        <div class="col-12">
+          <label class="form-label">시작일</label>
+          <input type="text" class="form-control" value="2025-03-04" disabled>
+        </div>
+        <div class="col-12">
+          <label class="form-label">마감일</label>
+          <input type="text" class="form-control" value="2025-04-15" disabled>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>
+
+<%@ include file="/module/footerPart.jsp" %>
+
+<script>
+$(function(){
+  $("#btnDelete").on("click", function(){
+    const id = $(this).data("issue-id");
+    if(!id) return;
+    if(!confirm("이 일감을 삭제할까요?")) return;
+    // TODO: 실제 삭제 연동
+    window.location.href = "/issues";
+  });
+});
+</script>
+
+</body>
+</html>

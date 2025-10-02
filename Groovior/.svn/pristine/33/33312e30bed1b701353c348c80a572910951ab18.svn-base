@@ -1,0 +1,14 @@
+package kr.or.ddit.vo;
+
+import lombok.Data;
+
+@Data
+public class EqpmnVO {
+	
+	private String eqpmnNo;         // 장비번호 (PK)
+    private String eqpmnNm;         // 장비명
+    private int fileGroupNo;  		// 파일그룹번호 
+    private String eqpmnSttus;      // 장비상태
+    private String eqpmnDc;         // 장비설명 (nullable)
+    private String eqpmnRegYmd;     // 장비등록일자
+}

@@ -1,0 +1,73 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+
+<form id="issueForm" enctype="multipart/form-data">
+  
+  <!-- 제목 -->
+  <div class="mb-3">
+    <label for="issueTitle" class="form-label">제목</label>
+    <div class="d-flex align-items-center">
+    <div class="col-md-9">
+      <input type="text" class="form-control" id="issueTitle" name="title" placeholder="제목을 입력해주세요." required>
+      </div>
+      
+     <!-- 긴급 체크박스 (왼쪽 여백 추가) -->
+    <div class="form-check d-flex align-items-center ms-2">
+      <input class="form-check-input" type="checkbox" id="emergencyCheck" name="emergency">
+      <label class="form-check-label ms-1 mb-0" for="emergencyCheck">긴급여부</label>
+    </div>
+  </div>
+</div>
+
+  <div class="row g-3">
+    <!-- 이슈 유형 -->
+    <div class="col-md-6">
+      <label for="issueType" class="form-label">이슈 유형</label>
+      <select class="form-select" id="issueType" name="issueType" required>
+        <option value="" selected>유형을 선택해주세요.</option>
+        <option value="현장">현장</option>
+        <option value="설계">설계</option>
+        <option value="민원">민원</option>
+        <option value="기타">기타</option>
+      </select>
+    </div>
+    <!-- 진행 상태 -->
+    <div class="col-md-6">
+      <label for="issueStatus" class="form-label">진행 상태</label>
+      <select class="form-select" id="issueStatus" name="status" required>
+        <option value="" selected>상태를 선택해주세요.</option>
+        <option value="대기중">대기중</option>
+        <option value="진행중">진행중</option>
+        <option value="완료">완료</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 담당자 -->
+  <div class="mb-3 mt-3">
+    <label for="assignee" class="form-label">담당자 지정</label>
+    <select class="form-select" id="assignee" name="assignee" required>
+      <option value="" selected>담당자를 선택해주세요.</option>
+      <option value="김현장">김현장</option>
+      <option value="이설계">이설계</option>
+      <option value="박감독">박감독</option>
+    </select>
+  </div>
+
+  <!-- 첨부파일 -->
+  <div class="mb-3">
+    <label for="attachFile" class="form-label">첨부파일 업로드</label>
+    <input class="form-control" type="file" id="attachFile" name="attachFile">
+  </div>
+
+  <!-- 내용 -->
+  <div class="mb-3">
+    <label for="issueDescription" class="form-label">이슈 내용</label>
+    <textarea class="form-control" id="issueDescription" name="content" rows="5" placeholder="이슈 내용을 입력해주세요." required></textarea>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+    <button type="submit" class="btn btn-primary">등록</button>
+  </div>
+</form>

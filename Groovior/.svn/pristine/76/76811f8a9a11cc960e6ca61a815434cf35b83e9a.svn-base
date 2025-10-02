@@ -1,0 +1,22 @@
+package kr.or.ddit.employee.hrResource.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Controller
+@Slf4j
+@RequestMapping("/hr")
+public class HrResourceController {
+
+	@GetMapping("/myhr")
+	public String myHr() {
+		
+		
+		
+		return "hr/myhr";
+	}
+	
+}

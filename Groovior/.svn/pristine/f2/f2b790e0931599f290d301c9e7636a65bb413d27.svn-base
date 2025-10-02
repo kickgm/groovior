@@ -1,0 +1,475 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+
+<!-- Floating Chat Launcher -->
+<button class="btn btn-primary p-0 d-flex align-items-center justify-content-center chat-launcher"
+        type="button" data-bs-toggle="offcanvas" data-bs-target="#chatDrawer" aria-controls="chatDrawer">
+  <i class="ti ti-message fs-4"></i>
+</button>
+
+<style>
+.chat-list-item.active {
+  background: var(--bs-primary-bg-subtle);
+  border-radius: 8px;
+}
+
+  .chat-launcher{position:fixed;right:24px;bottom:24px;z-index:1080;width:56px;height:56px;border-radius:50%;
+    box-shadow:0 6px 18px rgba(0,0,0,.15)}
+  .chat-list-item:hover{background:var(--bs-light);cursor:pointer}
+  .chat-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover}
+  .msg{max-width:70%;padding:.5rem .75rem;border-radius:.5rem}
+  .msg.me{background:var(--bs-primary);color:#fff;border-top-right-radius:.25rem}
+  .msg.you{background:var(--bs-light);border-top-left-radius:.25rem}
+
+  /* 모바일: 목록 가리기 + 토글 시 오버레이로 전환 */
+  @media (max-width:991.98px){
+    .chat-sidebar{display:none}
+    .chat-sidebar.is-open{
+      display:block;position:absolute;inset:0 auto 60px 0;width:100%;
+      background:var(--bs-body-bg);z-index:2;border-right:0;border-bottom:1px solid var(--bs-border-color)
+    }
+    .msg{max-width:85%;}
+  }
+</style>
+
+<!-- Chat Drawer -->
+<div class="offcanvas" tabindex="-1" id="chatDrawer" aria-labelledby="chatDrawerLabel">
+  <div class="offcanvas-header border-bottom">
+    <!-- 모바일에서 목록 토글 버튼 -->
+    <button class="btn btn-link d-lg-none me-2 p-0" id="toggleSidebar" type="button" title="Chats">
+      <i class="ti ti-menu-2 fs-4"></i>
+    </button>
+
+    <div class="d-flex align-items-center gap-2">
+      <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-1.jpg" class="chat-avatar" alt="">
+      <div>
+        <h6 class="mb-0" id="chatDrawerLabel">Mathew Anderson</h6>
+        <small class="text-muted" id="chatStatus">Away</small>
+      </div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+
+  <div class="offcanvas-body p-0 d-flex flex-column">
+    <div class="d-flex flex-grow-1 position-relative" style="min-height:0">
+      <!-- Left: Conversations -->
+<aside class="chat-sidebar border-end overflow-auto" style="width:320px;min-width:280px" data-simplebar id="chatSidebar">
+
+<div class="d-grid gap-2 px-3 mb-2">
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newChatModal">
+    + 새 채팅
+  </button>
+</div>
+
+  <div class="p-3">
+    <!-- 👇 자기 자신(프로필 카드) 부분은 삭제 -->
+    <!-- 검색창만 남김 -->
+    <div class="input-group mb-3">
+      <span class="input-group-text bg-transparent border-end-0"><i class="ti ti-search"></i></span>
+      <input type="text" class="form-control border-start-0" placeholder="Search Contact" id="chatSearch">
+    </div>
+    <div class="text-uppercase text-muted fs-2 mb-2">Recent Chats</div>
+  </div>
+
+  <ul class="list-unstyled mb-0" id="chatList">
+    <li class="px-3 py-2 chat-list-item d-flex align-items-center gap-3 active" data-name="Michell Flintoff">
+      <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-2.jpg" class="chat-avatar" alt="">
+      <div class="flex-grow-1">
+        <div class="d-flex justify-content-between">
+          <span class="fw-semibold">Michell Flintoff</span><small class="text-muted">15 mins</small>
+        </div>
+        <small class="text-muted d-block">You: Yesterday was great...</small>
+      </div>
+    </li>
+    <li class="px-3 py-2 chat-list-item d-flex align-items-center gap-3" data-name="Bianca Anderson">
+      <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-3.jpg" class="chat-avatar" alt="">
+      <div class="flex-grow-1">
+        <div class="d-flex justify-content-between">
+          <span class="fw-semibold">Bianca Anderson</span><small class="text-muted">30 mins</small>
+        </div>
+        <small class="text-muted d-block">Nice looking dress you...</small>
+      </div>
+    </li>
+    <li class="px-3 py-2 chat-list-item d-flex align-items-center gap-3" data-name="Andrew Johnson">
+      <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-4.jpg" class="chat-avatar" alt="">
+      <div class="flex-grow-1">
+        <div class="d-flex justify-content-between">
+          <span class="fw-semibold">Andrew Johnson</span><small class="text-muted">2 hours</small>
+        </div>
+        <small class="text-muted d-block">Sent a photo</small>
+      </div>
+    </li>
+  </ul>
+</aside>
+
+      <!-- Right: Messages -->
+      <section class="flex-grow-1 d-flex flex-column" style="min-width:0">
+        <div class="d-lg-none border-bottom p-2 d-flex align-items-center gap-2">
+          <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-2.jpg" class="chat-avatar" alt="">
+          <div class="flex-grow-1">
+            <div class="fw-semibold" id="convNameSm">Michell Flintoff</div>
+            <small class="text-muted" id="convStatusSm">Online</small>
+          </div>
+        </div>
+
+        <div id="chatMessages" class="flex-grow-1 overflow-auto p-3" data-simplebar>
+          <div class="d-flex align-items-start gap-2 mb-2">
+            <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-2.jpg" class="chat-avatar mt-1" alt="">
+            <div>
+              <small class="text-muted d-block mb-1">Andrew, 2 hours ago</small>
+              <div class="msg you">If I don't like something, I'll stay away from it.</div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end mb-2">
+            <div class="text-end">
+              <small class="text-muted d-block mb-1">2 hours ago</small>
+              <div class="msg me">If I don't like something, I'll stay away from it.</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-start gap-2 mb-2">
+            <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-2.jpg" class="chat-avatar mt-1" alt="">
+            <div>
+              <small class="text-muted d-block mb-1">Andrew, 2 hours ago</small>
+              <div class="msg you">I want more detailed information.</div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end mb-2">
+            <div class="text-end">
+              <small class="text-muted d-block mb-1">2 hours ago</small>
+              <div class="msg me mb-2">They got there early, and they got really good seats.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-top bg-body p-2">
+          <form id="chatForm" class="d-flex align-items-center gap-2">
+            <button class="btn btn-link text-muted px-2" type="button" title="Emoji"><i class="ti ti-mood-smile"></i></button>
+            <button class="btn btn-link text-muted px-2" type="button" title="Attach"><i class="ti ti-paperclip"></i></button>
+            <input id="chatInput" type="text" class="form-control" placeholder="Type a Message" autocomplete="off">
+            <button class="btn btn-primary" type="submit"><i class="ti ti-send"></i></button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 방향 + 사이즈 자동 전환
+  function setChatDrawerDirection(){
+    const drawer=document.getElementById('chatDrawer');
+    if(window.innerWidth>=992){
+      drawer.classList.remove('offcanvas-bottom'); drawer.classList.add('offcanvas-end');
+      const targetW = Math.min(960, Math.floor(window.innerWidth*0.9));
+      drawer.style.width= targetW+'px';
+      drawer.style.height='100%';
+      drawer.style.borderTopLeftRadius=''; drawer.style.borderTopRightRadius='';
+      document.getElementById('chatSidebar').classList.remove('is-open');
+    }else{
+      drawer.classList.remove('offcanvas-end'); drawer.classList.add('offcanvas-bottom');
+      drawer.style.width='100%'; drawer.style.height='100vh';
+      drawer.style.borderTopLeftRadius='16px'; drawer.style.borderTopRightRadius='16px';
+      document.getElementById('chatSidebar').classList.remove('is-open');
+    }
+  }
+  setChatDrawerDirection(); 
+  window.addEventListener('resize', setChatDrawerDirection);
+
+  // 목록 토글 (모바일)
+  document.getElementById('toggleSidebar').addEventListener('click', function(){
+    const sb = document.getElementById('chatSidebar');
+    sb.classList.toggle('is-open');
+  });
+
+  // 열릴 때 입력 포커스
+  document.getElementById('chatDrawer').addEventListener('shown.bs.offcanvas',()=>document.getElementById('chatInput').focus());
+
+  // 대화목록 클릭 시 active 효과만
+  document.querySelectorAll('#chatList .chat-list-item').forEach(li=>{
+    li.addEventListener('click',()=>{
+      document.querySelectorAll('#chatList .chat-list-item').forEach(x=>x.classList.remove('active'));
+      li.classList.add('active');
+      // 모바일에서는 목록 닫기만
+      if(window.innerWidth<992){ 
+        document.getElementById('chatSidebar').classList.remove('is-open'); 
+      }
+    });
+  });
+
+  // 메시지 전송(데모)
+  document.getElementById('chatForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    const input=document.getElementById('chatInput'); 
+    const text=input.value.trim();
+    if(!text) return;
+    const box=document.createElement('div'); 
+    box.className='d-flex justify-content-end mb-2';
+    box.innerHTML=`<div class="text-end"><small class="text-muted d-block mb-1">now</small><div class="msg me">${text}</div></div>`;
+    const container=document.getElementById('chatMessages'); 
+    container.appendChild(box);
+    container.scrollTop=container.scrollHeight; 
+    input.value='';
+  });
+</script>
+<!-- 새 채팅 만들기 모달 -->
+<div class="modal fade" id="newChatModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content rounded-2">
+      <div class="modal-header">
+        <h5 class="modal-title">채팅방 만들기</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 탭: 개인 / 단체 -->
+        <ul class="nav nav-pills mb-3" id="newChatTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-one2" data-bs-toggle="pill" data-bs-target="#pane-one2" type="button" role="tab">
+              개인 채팅
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-group2" data-bs-toggle="pill" data-bs-target="#pane-group2" type="button" role="tab">
+              단체 채팅
+            </button>
+          </li>
+        </ul>
+
+        <!-- 검색 -->
+        <div class="input-group mb-3">
+          <span class="input-group-text bg-transparent border-end-0"><i class="ti ti-search"></i></span>
+          <input type="text" id="memberSearchNew" class="form-control border-start-0" placeholder="이름/부서로 검색…" autocomplete="off">
+        </div>
+
+        <!-- 리스트 -->
+        <div class="tab-content">
+          <!-- 개인: 단일 선택(라디오) -->
+          <div class="tab-pane fade show active" id="pane-one2" role="tabpanel">
+            <div id="listOneToOne2" class="row g-3">
+              <!-- 샘플 카드들 -->
+              <div class="col-md-6">
+                <div class="card nc-user selectable" data-id="101" data-name="김지후" data-role="개발팀 · 팀장">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-2.jpg" class="rounded-circle" style="width:48px;height:48px" alt="">
+                    <div class="flex-grow-1">
+                      <div class="fw-semibold">김지후</div>
+                      <small class="text-muted">개발팀 · 팀장</small>
+                    </div>
+                    <input type="radio" name="oneToOne2" class="form-check-input">
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="card nc-user selectable" data-id="102" data-name="이유진" data-role="디자인팀 · 디자이너">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-3.jpg" class="rounded-circle" style="width:48px;height:48px" alt="">
+                    <div class="flex-grow-1">
+                      <div class="fw-semibold">이유진</div>
+                      <small class="text-muted">디자인팀 · 디자이너</small>
+                    </div>
+                    <input type="radio" name="oneToOne2" class="form-check-input">
+                  </div>
+                </div>
+              </div>
+              <!-- 필요 수만큼 추가 -->
+            </div>
+          </div>
+
+          <!-- 단체: 다중 선택(체크박스) -->
+          <div class="tab-pane fade" id="pane-group2" role="tabpanel">
+            <div id="listGroup2" class="row g-3">
+              <div class="col-md-6">
+                <div class="card nc-user selectable" data-id="201" data-name="김형준" data-role="대표">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-4.jpg" class="rounded-circle" style="width:48px;height:48px" alt="">
+                    <div class="flex-grow-1">
+                      <div class="fw-semibold">김형준</div>
+                      <small class="text-muted">대표</small>
+                    </div>
+                    <input type="checkbox" class="form-check-input">
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="card nc-user selectable" data-id="202" data-name="안철호" data-role="인사팀 · 팀장">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <img src="${pageContext.request.contextPath }/resources/assets/images/profile/user-5.jpg" class="rounded-circle" style="width:48px;height:48px" alt="">
+                    <div class="flex-grow-1">
+                      <div class="fw-semibold">안철호</div>
+                      <small class="text-muted">인사팀 · 팀장</small>
+                    </div>
+                    <input type="checkbox" class="form-check-input">
+                  </div>
+                </div>
+              </div>
+              <!-- 필요 수만큼 추가 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 선택 요약 -->
+        <div class="border-top pt-3 mt-3">
+          <div class="d-flex flex-wrap align-items-center gap-2" id="ncChips"></div>
+          <div class="d-flex align-items-center gap-2 mt-3">
+            <input type="text" id="ncRoomName" class="form-control" placeholder="채팅방 이름 (그룹 권장)">
+            <button id="ncBtnCreate" class="btn btn-primary ms-auto" disabled>
+              만들기 <span class="badge text-bg-light ms-1" id="ncCount">0</span>
+            </button>
+          </div>
+          <small class="text-muted d-block mt-1">개인: 1명 선택 시 활성화 · 단체: 2명 이상 선택 시 활성화</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 모달 전용 스타일(살짝 강조) -->
+<style>
+  .nc-user{ border:1px solid var(--bs-border-color); transition:.15s ease }
+  .nc-user.active{ border-color:var(--bs-primary); box-shadow:0 0 0 .15rem rgba(13,110,253,.15) }
+  .nc-chip{ display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .5rem;border-radius:999px;
+            background:var(--bs-light); border:1px solid var(--bs-border-color) }
+  .nc-chip .rm{ cursor:pointer; }
+</style>
+
+  <script>
+(function(){
+  const tabs     = document.getElementById('newChatTabs');
+  const listOne  = document.querySelectorAll('#listOneToOne2 .nc-user');
+  const listGrp  = document.querySelectorAll('#listGroup2 .nc-user');
+  const chipsBox = document.getElementById('ncChips');
+  const btn      = document.getElementById('ncBtnCreate');
+  const countEl  = document.getElementById('ncCount');
+  const roomName = document.getElementById('ncRoomName');
+  let mode = 'one'; // 'one' | 'group'
+  let selected = []; // [{id, name}...]
+
+  // 탭 모드 변경
+  document.getElementById('tab-one2').addEventListener('shown.bs.tab', ()=>{ mode='one'; render(); });
+  document.getElementById('tab-group2').addEventListener('shown.bs.tab', ()=>{ mode='group'; render(); });
+
+  // 개인(단일)
+  listOne.forEach(card=>{
+    card.addEventListener('click', ()=>{
+      listOne.forEach(c=>{ c.classList.remove('active'); c.querySelector('input[type="radio"]').checked=false; });
+      card.classList.add('active');
+      card.querySelector('input[type="radio"]').checked=true;
+      selected = [{ id:card.dataset.id, name:card.dataset.name }];
+      render();
+    });
+  });
+
+  // 그룹(다중)
+  listGrp.forEach(card=>{
+    card.addEventListener('click',(e)=>{
+      const cb = card.querySelector('input[type="checkbox"]');
+      cb.checked = !cb.checked;
+      card.classList.toggle('active', cb.checked);
+      collectGroup();
+      e.preventDefault();
+    });
+  });
+
+  function collectGroup(){
+    selected = [];
+    document.querySelectorAll('#listGroup2 .nc-user input[type="checkbox"]:checked').forEach(cb=>{
+      const c = cb.closest('.nc-user');
+      selected.push({ id:c.dataset.id, name:c.dataset.name });
+    });
+    render();
+  }
+
+  // 칩 렌더링 + 버튼 활성화
+  function render(){
+    chipsBox.innerHTML = '';
+    selected.forEach(o=>{
+      const chip = document.createElement('span');
+      chip.className='nc-chip';
+      chip.dataset.id=o.id;
+      chip.innerHTML = `${o.name} <span class="rm">&times;</span>`;
+      chip.querySelector('.rm').addEventListener('click', ()=>{
+        // 칩 제거 → 선택 해제
+        const r = document.querySelector(`#listOneToOne2 .nc-user[data-id="${o.id}"] input[type="radio"]`);
+        if(r){ r.checked=false; document.querySelector(`#listOneToOne2 .nc-user[data-id="${o.id}"]`).classList.remove('active'); selected=[]; }
+        const c = document.querySelector(`#listGroup2 .nc-user[data-id="${o.id}"] input[type="checkbox"]`);
+        if(c){ c.checked=false; document.querySelector(`#listGroup2 .nc-user[data-id="${o.id}"]`).classList.remove('active'); selected = selected.filter(x=>x.id!==o.id); }
+        render();
+      });
+      chipsBox.appendChild(chip);
+    });
+
+    countEl.textContent = selected.length;
+    if(mode==='one'){ btn.disabled = (selected.length!==1); }
+    else{ btn.disabled = (selected.length<2); }
+  }
+
+  // 만들기 (UI 데모용)
+  btn.addEventListener('click', ()=>{
+    const payload = { type: mode, members: selected.map(s=>s.id), name: roomName.value.trim() };
+    console.log('CREATE (UI only):', payload);
+    // TODO: 실제 생성은 백엔드 연결 후 fetch(...)로
+    const modal = bootstrap.Modal.getInstance(document.getElementById('newChatModal'));
+    modal.hide();
+  });
+
+  // 검색 필터
+  document.getElementById('memberSearchNew').addEventListener('input', (e)=>{
+    const q = e.target.value.toLowerCase();
+    [...document.querySelectorAll('#newChatModal .nc-user')].forEach(card=>{
+      const txt = (card.dataset.name + ' ' + (card.dataset.role||'')).toLowerCase();
+      card.parentElement.style.display = txt.includes(q) ? '' : 'none';
+    });
+  });
+
+  // 모달 열릴 때 초기화
+  document.getElementById('newChatModal').addEventListener('show.bs.modal', ()=>{
+    mode='one'; selected=[]; render();
+    document.getElementById('tab-one2').click();
+    roomName.value='';
+    // 리스트 보이기 초기화
+    document.querySelectorAll('#newChatModal .nc-user').forEach(c=>{ c.parentElement.style.display=''; });
+    document.querySelectorAll('#newChatModal input[type="radio"]').forEach(r=>r.checked=false);
+    document.querySelectorAll('#newChatModal input[type="checkbox"]').forEach(c=>c.checked=false);
+    document.querySelectorAll('#newChatModal .nc-user').forEach(c=>c.classList.remove('active'));
+  });
+})();
+</script>
+
+
+  <div class="dark-transparent sidebartoggler"></div>  
+
+  <script src="${pageContext.request.contextPath }/resources/assets/js/vendor.min.js"></script>
+  <!-- Import Js Files -->
+  <script src="${pageContext.request.contextPath }/resources/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/libs/simplebar/dist/simplebar.min.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/js/theme/app.minisidebar.init.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/js/theme/theme.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/js/theme/app.min.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/js/theme/sidebarmenu.js"></script>
+
+  <!-- solar icons -->
+  <script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js"></script>
+
+  <!-- tabler icon css -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+
+  <!-- highlight.js (code view) -->
+  <script src="${pageContext.request.contextPath }/resources/assets/js/highlights/highlight.min.js"></script>
+  <script>
+  hljs.initHighlightingOnLoad();
+
+
+  document.querySelectorAll("pre.code-view > code").forEach((codeBlock) => {
+    codeBlock.textContent = codeBlock.innerHTML;
+  });
+</script>
+  <script src="${pageContext.request.contextPath }/resources/assets/libs/owl.carousel/dist/owl.carousel.min.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/libs/apexcharts/dist/apexcharts.min.js"></script>
+  <script src="${pageContext.request.contextPath }/resources/assets/js/dashboards/dashboard.js"></script>
+
+  

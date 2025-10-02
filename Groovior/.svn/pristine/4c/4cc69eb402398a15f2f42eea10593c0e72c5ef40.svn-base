@@ -1,0 +1,315 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<%@ include file="/module/headPart.jsp" %>
+<%@ include file="/module/aside.jsp" %>
+
+<div class="body-wrapper">
+  <div class="container">
+
+    <!-- 상단 헤더 -->
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+      <div class="card-body px-4 py-3">
+        <div class="row align-items-center">
+          <div class="col-9">
+            <h4 class="fw-semibold mb-8">Form Detail</h4>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                  <a class="text-muted text-decoration-none" href="../minisidebar/index.html">Home</a>
+                </li>
+                <li class="breadcrumb-item" aria-current="page">Form Detail</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${empMem}
+    <!-- start Form with view only -->
+    <div class="card">
+      <div class="card-header text-bg-primary">
+        <h5 class="mb-0 text-white">직원 프로필</h5>
+      </div>
+      <form class="form-horizontal">
+        <div class="form-body">
+          <div class="card-body text-center">
+
+            <!-- 프로필 사진/아바타 -->
+            <div style="width:120px;height:120px;border-radius:50%;
+                        display:flex;align-items:center;justify-content:center;
+                        font-size:24px;font-weight:700;color:#2a6bff;
+                        background:#e9f1ff;box-shadow:0 2px 6px rgba(0,0,0,0.06);
+                        margin:0 auto;">
+              김지후
+            </div>
+
+            <!-- 이름, 직책/부서 -->
+            <h5 class="mt-3 mb-0">${empMem.empNm }</h5>
+            <p class="text-muted mb-2">${empMem.deptNm }</p>
+            <span class="badge bg-success rounded-pill">재직중</span>
+
+            <hr class="my-3">
+
+            <!-- 사번/입사일 -->
+            <p><strong>사번 :</strong> ${empMem.empNo }</p>
+            <fmt:parseDate value="${empMem.jncmpYmd}" pattern="yyyyMMdd" var="jncmpDate"/>
+            <p><strong>입사일 :</strong> <fmt:formatDate value="${jncmpDate}" pattern="yyyy-MM-dd"/></p>
+
+            <hr class="my-3">
+
+            <!-- 연락처 정보 -->
+            <h6 class="mb-3">연락처 정보</h6>
+            <p><i class="fa fa-envelope me-2"></i> ${empMem.wnmpyEmail }</p>
+            <p><i class="fa fa-mobile-alt me-2"></i> 
+			  <c:choose>
+			    <c:when test="${not empty empMem.telno and fn:length(empMem.telno) == 11}">
+			      ${fn:substring(empMem.telno,0,3)}-${fn:substring(empMem.telno,3,7)}-${fn:substring(empMem.telno,7,11)}
+			    </c:when>
+			    <c:otherwise>${empMem.telno}</c:otherwise>
+			  </c:choose>
+			</p>
+            <p><i class="fa fa-phone me-2"></i> 내선번호 : 
+			  <c:choose>
+			    <c:when test="${not empty empMem.extNo and fn:length(empMem.extNo) == 10}">
+			      ${fn:substring(empMem.extNo,0,3)}-${fn:substring(empMem.extNo,3,6)}-${fn:substring(empMem.extNo,6,11)}
+			    </c:when>
+			    <c:otherwise>${empMem.extNo}</c:otherwise>
+			  </c:choose>
+			</p>
+            <p><i class="fa fa-building me-2"></i> 부서 : ${empMem.deptNm }</p>
+
+          </div>
+
+          <!-- 버튼 영역 -->
+          <div class="form-actions border-top">
+            <div class="card-body text-center">
+				<!-- 변경 -->
+				<button type="button"
+				        id="openEditModal"
+				        class="btn btn-primary"
+				        data-email="${empMem.wnmpyEmail }"
+				        data-mobile="${empMem.telno }"
+				        data-ext="${empMem.extNo }">
+				  <i class="ti ti-edit fs-5"></i> Edit
+				</button>
+              <button type="button" class="btn bg-danger-subtle text-danger ms-2">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <!-- end Form with view only -->
+
+  </div>
+</div>
+
+<!-- Profile Edit Modal -->
+<div class="modal fade" id="profileEditModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title">프로필 수정</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+
+      <div class="modal-body pt-2">
+        <!-- 탭 -->
+        <ul class="nav nav-tabs" id="editTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="contact-tab" data-bs-toggle="tab"
+                    data-bs-target="#contact-pane" type="button" role="tab" aria-selected="true">
+              연락처
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="password-tab" data-bs-toggle="tab"
+                    data-bs-target="#password-pane" type="button" role="tab" aria-selected="false">
+              비밀번호
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content border-start border-end border-bottom p-3 rounded-bottom" id="editTabsContent">
+          <!-- 연락처 -->
+          <div class="tab-pane fade show active" id="contact-pane" role="tabpanel" aria-labelledby="contact-tab">
+            <form id="contactForm">
+              <div class="mb-3">
+                <label for="editEmail" class="form-label">이메일</label>
+                <input type="email" class="form-control" id="editEmail" name="email" required>
+              </div>
+              <div class="mb-3">
+                <label for="editMobile" class="form-label">휴대전화</label>
+                <input type="text" class="form-control" id="editMobile" name="telno" placeholder="010-1234-5678" required>
+              </div>
+              <div class="mb-1">
+                <label for="editExt" class="form-label">내선번호</label>
+                <input type="text" class="form-control" id="editExt" name="extNo" placeholder="342">
+              </div>
+            </form>
+          </div>
+
+          <!-- 비밀번호 -->
+          <div class="tab-pane fade" id="password-pane" role="tabpanel" aria-labelledby="password-tab">
+            <form id="passwordForm" autocomplete="off">
+              <div class="mb-3">
+                <label for="currentPwd" class="form-label">현재 비밀번호</label>
+                <input type="password" class="form-control" id="currentPwd" required>
+              </div>
+              <div class="mb-3">
+                <label for="newPwd" class="form-label">새 비밀번호</label>
+                <input type="password" class="form-control" id="newPwd" minlength="8" required>
+                <div class="form-text">영문 대/소문자, 숫자, 특수문자 조합 권장 (8자 이상)</div>
+              </div>
+              <div class="mb-1">
+                <label for="confirmPwd" class="form-label">새 비밀번호 확인</label>
+                <input type="password" class="form-control" id="confirmPwd" minlength="8" required>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn bg-danger-subtle text-danger" data-bs-dismiss="modal">취소</button>
+        <button type="button" id="saveContactBtn" class="btn btn-primary">연락처 저장</button>
+        <button type="button" id="savePwdBtn" class="btn btn-primary d-none">비밀번호 변경</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const openBtn       = document.getElementById('openEditModal');
+  const modalEl       = document.getElementById('profileEditModal');
+  const modal         = new bootstrap.Modal(modalEl);
+
+  const contactForm   = document.getElementById('contactForm');
+  const editEmail     = document.getElementById('editEmail');
+  const editMobile    = document.getElementById('editMobile');
+  const editExt       = document.getElementById('editExt');
+
+  const pwdForm       = document.getElementById('passwordForm');
+  const currentPwd    = document.getElementById('currentPwd');
+  const newPwd        = document.getElementById('newPwd');
+  const confirmPwd    = document.getElementById('confirmPwd');
+
+  const saveContactBtn= document.getElementById('saveContactBtn');
+  const savePwdBtn    = document.getElementById('savePwdBtn');
+
+  // 보기 영역(있으면 업데이트)
+  const displayEmail  = document.getElementById('displayEmail');
+  const displayMobile = document.getElementById('displayMobile');
+  const displayExt    = document.getElementById('displayExt');
+
+  // CSRF(사용중이라면 head에 메타 추가後 사용)
+  const csrfToken  = document.querySelector('meta[name="_csrf"]')?.content;
+  const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+  // Edit 버튼 → 모달 오픈 + 초기값 주입
+  openBtn?.addEventListener('click', () => {
+    editEmail.value  = openBtn.dataset.email || '';
+    editMobile.value = openBtn.dataset.mobile || '';
+    editExt.value    = openBtn.dataset.ext || '';
+    // 연락처 탭 버튼 노출, 비번 버튼 숨김
+    saveContactBtn.classList.remove('d-none');
+    savePwdBtn.classList.add('d-none');
+    // 첫 탭 활성화
+    document.querySelector('#contact-tab').click();
+    modal.show();
+  });
+
+  // 탭이 바뀔 때 버튼 교체
+  modalEl.addEventListener('shown.bs.tab', (e) => {
+    const targetId = e.target.getAttribute('data-bs-target'); // #contact-pane or #password-pane
+    if (targetId === '#contact-pane') {
+      saveContactBtn.classList.remove('d-none');
+      savePwdBtn.classList.add('d-none');
+    } else {
+      saveContactBtn.classList.add('d-none');
+      savePwdBtn.classList.remove('d-none');
+    }
+  });
+
+  // 연락처 저장
+  saveContactBtn.addEventListener('click', async () => {
+    if (!contactForm.reportValidity()) return;
+
+    const payload = {
+      email: editEmail.value.trim(),
+      telno: editMobile.value.trim(),
+      extNo: editExt.value.trim()
+    };
+
+    try {
+      const res = await fetch('/hr/profile/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(csrfToken && csrfHeader ? { [csrfHeader]: csrfToken } : {})
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || '연락처 저장 실패');
+
+      // 보기 영역 업데이트(있으면)
+      if (displayEmail)  displayEmail.textContent  = payload.email;
+      if (displayMobile) displayMobile.textContent = payload.telno;
+      if (displayExt)    displayExt.textContent    = payload.extNo;
+
+      modal.hide();
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  // 비밀번호 변경
+  savePwdBtn.addEventListener('click', async () => {
+    if (!pwdForm.reportValidity()) return;
+
+    if (newPwd.value !== confirmPwd.value) {
+      alert('새 비밀번호와 확인이 일치하지 않습니다.');
+      confirmPwd.focus();
+      return;
+    }
+    if (newPwd.value.length < 8) {
+      alert('비밀번호는 8자 이상이어야 합니다.');
+      newPwd.focus();
+      return;
+    }
+
+    const payload = {
+      currentPassword: currentPwd.value,
+      newPassword: newPwd.value
+    };
+
+    try {
+      const res = await fetch('/hr/profile/password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(csrfToken && csrfHeader ? { [csrfHeader]: csrfToken } : {})
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || '비밀번호 변경 실패');
+
+      alert('비밀번호가 변경되었습니다. 보안을 위해 다시 로그인해 주세요.');
+      modal.hide();
+      // location.href = '/logout'; // 필요시 활성화
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      pwdForm.reset();
+    }
+  });
+});
+</script>
+
+<%@ include file="/module/footerPart.jsp" %>

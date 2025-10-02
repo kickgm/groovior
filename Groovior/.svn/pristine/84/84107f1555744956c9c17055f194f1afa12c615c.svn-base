@@ -1,0 +1,142 @@
+package kr.or.ddit.employee.eApproval.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import kr.or.ddit.employee.eApproval.mapper.IeApprovalMapper;
+import kr.or.ddit.vo.ProxySanctnerVO;
+import kr.or.ddit.vo.SanctnCCVO;
+import kr.or.ddit.vo.SanctnDocVO;
+import kr.or.ddit.vo.SanctnFormVO;
+import kr.or.ddit.vo.SanctnLineBkmkVO;
+import kr.or.ddit.vo.SanctnerVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+public class EApprovalServiceImpl implements IeApprovalService {
+
+	@Autowired
+	private IeApprovalMapper mapper; 
+	
+	// 결재선 저장
+	@Override
+	public void insertSaveLine(SanctnLineBkmkVO saveLine) {
+		mapper.insertSaveLineEmp(saveLine);
+		
+		// 즐겨찾기 상세 지정
+		int order = 1;
+		for(String empNo : saveLine.getEmpNoList()) {
+			mapper.insertSaveLineEmpList(saveLine.getBkmkNo(), empNo, order++);
+		}
+		
+	}
+
+	// 결재선 저장 목록 불러오기
+	@Override
+	public List<SanctnLineBkmkVO> getSaveLineList(String empNo) {
+		List<SanctnLineBkmkVO> getSaveLineList = mapper.getSaveLineList(empNo);
+		return getSaveLineList;
+	}
+
+	// 결재선 저장 목록 선택시 결재선 불러오기
+	@Override
+	public List<SanctnLineBkmkVO> getSaveLineEmp(int saveLineSelect) {
+		List<SanctnLineBkmkVO> getSaveLineEmp= mapper.getSaveLineEmp(saveLineSelect);
+		return getSaveLineEmp;
+	}
+
+	// 문서정보 insert
+	@Override
+	public String insertSanctnDoc(SanctnDocVO sanctnDoc) {
+		mapper.insertSanctnDoc(sanctnDoc);
+		String sanctnDocNo = sanctnDoc.getSanctnDocNo();
+		log.info(sanctnDocNo);
+		return sanctnDocNo;
+	}
+
+	// 대결자 insert
+	@Override
+	public void insertProxySanctner(ProxySanctnerVO proxySanctner) {
+		mapper.insertProxySanctner(proxySanctner);
+	}
+
+	// 대결자 insert 전 이미 대결자 선택했나 확인 로직
+	@Override
+	public String getEmpNo(String loginEmpNo) {
+		String empNo = mapper.getEmpNo(loginEmpNo);
+		return empNo;
+	}
+
+	// 대결자 설정 해놨으면 정보 불러오기
+	@Override
+	public ProxySanctnerVO getProxyInfo(String empNo) {
+		ProxySanctnerVO proxyInfo = mapper.getProxyInfo(empNo);
+		return proxyInfo;
+	}
+
+	// 대결자 삭제
+	@Override
+	public void deleteProxySanctner(int proxySanctnerNo) {
+		mapper.deleteProxySanctner(proxySanctnerNo);
+	}
+
+	// 대결자 선택했을 경우 결재자 선택시 대결자 이름도 뜨도록
+	@Override
+	public ProxySanctnerVO getProxySanctner(String empNo) {
+		ProxySanctnerVO proxyInfo = mapper.getProxySanctner(empNo);
+		return proxyInfo;
+	}
+
+	// 결재자 insert
+	@Override
+	public void insertSanctner(SanctnerVO sanctner) {
+		mapper.insertSanctner(sanctner);
+	}
+
+	// 참조자 insert
+	@Override
+	public void insertSanctnCC(SanctnCCVO sancterCC) {
+		mapper.insertSanctnCC(sancterCC);
+	}
+
+	
+	//////////////////////////////////////////////////////////////////////
+	// 전자결재 양식 insert
+	@Override
+	public void approvalFormRegister(SanctnFormVO sanctnForm) {
+		mapper.approvalFormRegister(sanctnForm);
+	}
+
+	// 전자결재 상위 폴더 list 가져오기
+	@Override
+	public List<SanctnFormVO> getApprovalFolderList() {
+		List<SanctnFormVO> sanctnFormFolderList = mapper.getApprovalFolderList();
+		return sanctnFormFolderList;
+	}
+
+	// 전자결재 상위 폴더 갯수 가져오기
+	@Override
+	public int getApprovalFolderListCnt() {
+		int cnt = mapper.getApprovalFolderListCnt();
+		return cnt;
+	}
+
+	// 전자결재 하위 폴더 list 가져오기
+	@Override
+	public List<SanctnFormVO> getApprovalFormList(int formNo) {
+		List<SanctnFormVO> sanctnFormList = mapper.getApprovalFormList(formNo);
+		return sanctnFormList;
+	}
+
+	// 전자결재 하위 양식 갯수 가져오기
+	@Override
+	public int getApprovalFormListCnt(int formNo) {
+		int cnt = mapper.getApprovalFormListCnt(formNo);
+		return cnt;
+	}
+	
+	
+}

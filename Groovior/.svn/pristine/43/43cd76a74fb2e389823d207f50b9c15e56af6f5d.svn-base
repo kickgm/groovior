@@ -1,0 +1,45 @@
+package kr.or.ddit.employee.survey;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/main")
+public class SurveyController {
+
+	@GetMapping("survey")
+	public String survey() {
+		log.info("survey 실행...!");
+		return "survey/survey";
+	}	
+	
+	@GetMapping("endsurvey")
+	public String endsurvey() {
+		log.info("endsurvey 실행...!");
+		return "survey/endsurvey";
+	}
+	
+	@GetMapping("joinedsurvey")
+	public String joinedsurvey() {
+		log.info("joinedsurvey 실행...!");
+		return "survey/joinedsurvey";
+	}
+	
+	@GetMapping("joinsurvey")
+	public String joinsurvey() {
+		log.info("joinsurvey 실행...!");
+		return "survey/joinsurvey";
+	}
+	
+	@GetMapping("insertsurvey")
+	public String insertsurvey() {
+		log.info("insertsurvey 실행...!");
+		return "survey/insertsurvey";
+	}
+	
+	
+}

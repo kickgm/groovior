@@ -1,0 +1,78 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<style>
+.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl{ max-width: 1450px !important;}
+.body-wrapper{ padding-top:50px !important;}
+html[data-boxed-layout=boxed] .container-fluid, html[data-boxed-layout=boxed] .container-lg, html[data-boxed-layout=boxed] 
+.container-md, html[data-boxed-layout=boxed] .container-sm, html[data-boxed-layout=boxed] .container-xl, html[data-boxed-layout=boxed] .container-xxl
+{max-width: 1450px !important;}
+
+
+.noti-item.is-unread { background: var(--bs-primary-bg-subtle); }
+/* 숫자 배지: 위치/겹침 고정 */
+#chatTotalBadge{
+  position: absolute !important;
+  top: -6px !important;
+  right: -6px !important;
+  z-index: 20 !important;
+
+  font-size: .70rem;
+  line-height: 1;
+  padding: .25rem .40rem;
+  min-width: 1.25rem;
+  text-align: center;
+}
+
+/* 부트스트랩이 .badge:empty를 숨기는 걸 막는다 (혹시 비어도 보이게) */
+.badge:empty { display: inline-block !important; }
+
+
+/* ── 유형코드 → 색상 매핑 (원하는 색으로 바꿔도 됨) ───────────────────────── */
+.app-calendar .fc-ty-11001 { --cal-accent:#5d87ff; --cal-bg:#eef3ff; --cal-fg:#1e293b; } /* 개인 */
+.app-calendar .fc-ty-11002 { --cal-accent:#13deb9; --cal-bg:#e6fffa; --cal-fg:#064e3b; } /* 부서 */
+.app-calendar .fc-ty-11003 { --cal-accent:#ffb51f; --cal-bg:#fff7e5; --cal-fg:#7c2d12; } /* 전사 */
+
+/* ── dayGrid '알약 + 왼쪽 띠' ───────────────────────────────────────────── */
+.app-calendar .fc-daygrid-block-event{
+  background: var(--cal-bg) !important;
+  color: var(--cal-fg) !important;
+  border: 0 !important;
+  position: relative;
+  border-radius: 9999px;           /* 알약 */
+  padding: 4px 12px 4px 18px;      /* 왼쪽에 띠 공간 확보 */
+  box-shadow: none !important;
+}
+.app-calendar .fc-daygrid-block-event::before{
+  content:"";
+  position:absolute;
+  left:6px; top:6px; bottom:6px;
+  width:4px; border-radius:4px;
+  background: var(--cal-accent);   /* 왼쪽 컬러 띠 */
+}
+
+/* 여러 칸에 걸친(다일) 이벤트: 시작/끝만 둥글게, 중간은 직사각형 */
+.app-calendar .fc-daygrid-block-event.fc-event-start{
+  border-top-left-radius:9999px; border-bottom-left-radius:9999px;
+}
+.app-calendar .fc-daygrid-block-event.fc-event-end{
+  border-top-right-radius:9999px; border-bottom-right-radius:9999px;
+}
+.app-calendar .fc-daygrid-block-event:not(.fc-event-start):not(.fc-event-end){
+  border-radius:0;
+}
+
+/* 타이틀 앞에 점(•) 포인트도 추가하고 싶으면 */
+.app-calendar .fc-daygrid-block-event .fc-event-title::before{
+  content:"•";
+  margin-right:6px;
+  color: var(--cal-accent);
+  font-weight: 700;
+}
+
+/* 겹칠 때 간격 살짝 */
+.app-calendar .fc-daygrid-event-harness{ margin-bottom: 4px; }
+
+/* 혹시 남아있던 막대 스타일/테두리 제거(방어용) */
+.app-calendar .fc-daygrid-event,
+.app-calendar .fc-timegrid-event{ border:0 !important; }
+</style>

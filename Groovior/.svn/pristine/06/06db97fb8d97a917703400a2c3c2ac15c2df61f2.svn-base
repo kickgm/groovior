@@ -1,0 +1,95 @@
+package kr.or.ddit.employee.project.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/project")
+public class projectController {
+
+	
+	
+	// 상단 페이지 (전체 레이아웃 포함 JSP) 
+	@GetMapping("/dashboard")
+	public String project() {
+		log.info("프로젝트 대시보드 호출");
+		return "project/dashboard";
+	}
+	
+	
+	// 아래구역
+	@GetMapping("/design")
+	public String designPanel(Model model) {
+		return "project/panels/design";
+	}
+	
+
+	@GetMapping("/site")
+	public String sitePanel(Model model) {
+		return "project/panels/site";
+	}
+	
+	
+	@GetMapping("/estimate")
+	public String estimatePanel(Model model) {
+		return "project/panels/estimate";
+	}
+	
+	@GetMapping("/photos")
+	public String photosPanel(Model model) {
+		return "project/panels/photos";
+	}
+	
+	@GetMapping("/photos/detail")
+	public String photosDetail(Model model) {
+		return "project/panels/photosDetail";
+	}
+	
+	
+	
+	@GetMapping("/tasks")
+	public String tasksPanel(Model model) {
+		return "project/panels/tasks";
+	}
+	
+	@GetMapping("/issues")
+	public String issuePanel(Model model) {
+		return "project/panels/issueboard";
+	}
+	
+	@PostMapping("/issues/register")
+	public String issueRegister(Model model) {
+		return "project/panels/issueRegister";
+	}
+	
+	
+	
+	@GetMapping("/issues/detail")
+	public String issueDetail(Model model) {
+		return "project/panels/issueDetail";
+	}
+	
+	@GetMapping("/issues/modify")
+	public String issueModify(Model model) {
+		return "project/panels/issueModify";
+	}
+	
+	
+	@GetMapping("/kanban")
+	public String kanbanBoard(Model model) {
+		return "project/panels/kanban";
+	}
+	@GetMapping("/kanbanNew")
+	public String kanbanNew(Model model) {
+		return "project/panels/kanbanNew";
+	}
+	
+	
+	
+}

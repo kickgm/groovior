@@ -1,0 +1,271 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<%@ include file="/module/headPart.jsp" %>
+<%@ include file="/module/aside.jsp" %>
+<style>
+.list-group-item .menu-link {
+  display: flex;
+  align-items: center; /* 아이콘과 텍스트 세로 가운데 정렬 */
+}
+.list-group-item .menu-link i {
+  font-size: 1.2rem;
+  margin-right: 7px;
+}
+
+</style>
+<div class="body-wrapper">
+  <div class="container">
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+      <div class="card-body px-4 py-3">
+        <div class="row align-items-center">
+          <div class="col-9">
+            <h4 class="fw-semibold mb-8">받은 메일함</h4>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                  <a class="text-muted text-decoration-none" href="${pageContext.request.contextPath}/main/index">Home</a>
+                </li>
+                <li class="breadcrumb-item" aria-current="page">Mail</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card overflow-hidden chat-application">
+      <div class="d-flex align-items-center justify-content-between gap-6 m-3 d-lg-none">
+        <button class="btn btn-primary d-flex" type="button" data-bs-toggle="offcanvas" data-bs-target="#chat-sidebar" aria-controls="chat-sidebar">
+          <i class="ti ti-menu-2 fs-5"></i>
+        </button>
+        <form class="position-relative w-100">
+          <input type="text" class="form-control search-chat py-2 ps-5" id="text-srh" placeholder="Search Contact" />
+          <i class="ti ti-search position-absolute top-50 start-0 translate-middle-y fs-6 text-dark ms-3"></i>
+        </form>
+      </div>
+
+      <div class="d-flex w-100">
+        <!-- Left rail -->
+        <div class="left-part border-end w-20 flex-shrink-0 d-none d-lg-block">
+          <div class="px-6 pt-4">
+            <div class="card">
+              <div class="card-header">
+                <div class="d-flex align-items-center">
+                  <h6 class="card-title 1h-base mb-0">메일</h6>
+                  <div class="ms-auto">
+                    <div class="link d-flex btn-minimize px-2 text-white align-items-center">
+                      <button class="btn btn-sm btn-outline-primary">새 메일 작성</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="row px-6 pt-2">
+                  김지후 (디자인팀 사원)
+                </div>
+              </div>
+            </div>
+          </div>
+
+         <ul class="list-group list-group-menu mh-n100">
+		  <li class="border-bottom my-3"></li>
+		
+		  <!-- 메일함 -->
+		  <li class="list-group-item has-submenu">
+		    <a class="menu-link" href="#">
+		      <i class="ti ti-folder fs-5"></i>
+		      메일함
+		      <i class="ti ti-chevron-right menu-toggle"></i>
+		    </a>
+		    <ul class="submenu">
+		      <li class="list-group-item">
+		        <a class="menu-link" href="${pageContext.request.contextPath}/mail/inbox">  <i class="ti ti-file-text fs-5 me-2"></i>받은메일함</a>
+		      </li>
+		     <li class="list-group-item">
+				  <a class="menu-link d-flex justify-content-between align-items-center"   href="${pageContext.request.contextPath}/mail/sentbox">
+				    <span class="d-flex align-items-center">
+				      <i class="ti ti-file-text fs-5 me-2"></i>보낸메일함
+				    </span>
+				    <span class="badge rounded-pill bg-body-tertiary text-body border small px-3 py-1">수신확인</span>
+				  </a>
+				</li>
+				 <li class="list-group-item">
+			  <a class="menu-link" href="${pageContext.request.contextPath}/mail/refmail"><i class="ti ti-file-text fs-5 me-2"></i>참조메일함 </a>
+		   	</li>
+		      <li class="list-group-item">
+		        <a class="menu-link" href="#"><i class="ti ti-file-text fs-5 me-2"></i>예약메일함</a>
+		      </li>
+		    </ul>
+		  </li>
+		
+		  <!-- 기타 메일함 -->
+		  <li class="list-group-item has-submenu mt-2">
+		    <a class="menu-link" href="#">
+		      <i class="ti ti-folder fs-5"></i>
+		      기타 메일함
+		      <i class="ti ti-chevron-right menu-toggle"></i>
+		    </a>
+		    <ul class="submenu">
+		      <li class="list-group-item">
+		        <a class="menu-link" href="#"><i class="ti ti-folder fs-5 text-primary me-2"></i>임시보관함</a>
+		      </li>
+		      <li class="list-group-item">
+		        <a class="menu-link" href="#"><i class="ti ti-folder fs-5 text-warning me-2"></i>휴지통</a>
+		      </li>
+		    </ul>
+		  </li>
+		</ul>
+        </div>
+
+        <!-- Main content -->
+        <div class="d-flex w-100">
+          <div class="w-100 p-3">
+
+            <!-- Action toolbar (읽음 / 삭제 / 답장만) -->
+            <div class="d-flex gap-2 mb-3">
+              <button type="button" class="btn btn-sm btn-outline-primary">읽음</button>
+              <button type="button" class="btn btn-sm btn-outline-danger">삭제</button>
+              <button type="button" class="btn btn-sm btn-outline-success">답장</button>
+              <button type="button" class="btn btn-sm btn-outline-info">임시보관</button>
+            </div>
+
+            <!-- Mail list -->
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="bg-body-tertiary">
+                  <tr>
+                    <th style="width:36px;"><input type="checkbox" /></th>
+                    <th style="width:220px;">보낸사람</th>
+                    <th>제목</th>
+                    <th style="width:160px;">날짜</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- 가데이터 -->
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="text-truncate" style="max-width:220px;">빅데이터 러닝센터</td>
+                    <td class="text-truncate">논문 전문가와 함께하는 생성형 AI 시대 글쓰기 안내</td>
+                    <td>2024.07.04 09:01</td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="text-truncate">네이버</td>
+                    <td class="text-truncate">새로운 환경에서 로그인되었습니다</td>
+                    <td>2024.07.04 07:53</td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="text-truncate">YBM인강 학습메일</td>
+                    <td class="text-truncate">[영어] 어서 서둘러</td>
+                    <td>2024.07.03 01:17</td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="text-truncate">인터파크</td>
+                    <td class="text-truncate">[인터파크] 새로운 기기(브라우저)에서 로그인 되었습니다</td>
+                    <td>2024.06.30 12:36</td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="text-truncate">스타벅스</td>
+                    <td class="text-truncate">리워드 회원 에코컵 혜택 조정 안내</td>
+                    <td>2024.06.28 13:35</td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="text-truncate">DS TIMES</td>
+                    <td class="text-truncate">DataSolution Day: AI Discovery 2024 성황리 개최</td>
+                    <td>2024.06.28 09:30</td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="text-truncate">Namepr</td>
+                    <td class="text-truncate">(광고) 여름 건강을 위한 목표 달성 팁</td>
+                    <td>2024.06.28 11:30</td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="text-truncate">데이터솔루션</td>
+                    <td class="text-truncate">(광고) KNIME 생성형 AI 데모 세션 신청 안내</td>
+                    <td>2024.06.27 14:11</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Offcanvas (mobile) -->
+        <div class="offcanvas offcanvas-start user-chat-box" tabindex="-1" id="chat-sidebar" aria-labelledby="offcanvasExampleLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasExampleLabel">Email</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+          </div>
+          <div class="px-9 pt-4 pb-3">
+            <button class="btn btn-primary fw-semibold py-8 w-100" data-bs-toggle="modal" data-bs-target="#compose">
+              Compose
+            </button>
+          </div>
+          <ul class="list-group h-n150" data-simplebar>
+            <li class="list-group-item border-0 p-0 mx-9">
+              <a class="d-flex align-items-center gap-6 list-group-item-action text-dark px-3 py-8 mb-1 rounded-1" href="javascript:void(0)">
+                <i class="ti ti-inbox fs-5"></i>Inbox
+              </a>
+            </li>
+            <li class="list-group-item border-0 p-0 mx-9">
+              <a class="d-flex align-items-center gap-6 list-group-item-action text-dark px-3 py-8 mb-1 rounded-1" href="javascript:void(0)">
+                <i class="ti ti-brand-telegram fs-5"></i>Sent
+              </a>
+            </li>
+            <li class="list-group-item border-0 p-0 mx-9">
+              <a class="d-flex align-items-center gap-6 list-group-item-action text-dark px-3 py-8 mb-1 rounded-1" href="javascript:void(0)">
+                <i class="ti ti-file-text fs-5"></i>Draft
+              </a>
+            </li>
+            <li class="list-group-item border-0 p-0 mx-9">
+              <a class="d-flex align-items-center gap-6 list-group-item-action text-dark px-3 py-8 mb-1 rounded-1" href="javascript:void(0)">
+                <i class="ti ti-inbox fs-5"></i>Spam
+              </a>
+            </li>
+            <li class="list-group-item border-0 p-0 mx-9">
+              <a class="d-flex align-items-center gap-6 list-group-item-action text-dark px-3 py-8 mb-1 rounded-1" href="javascript:void(0)">
+                <i class="ti ti-trash fs-5"></i>Trash
+              </a>
+            </li>
+            <li class="border-bottom my-3"></li>
+            <li class="fw-semibold text-dark text-uppercase mx-9 my-2 px-3 fs-2">IMPORTANT</li>
+            <li class="list-group-item border-0 p-0 mx-9">
+              <a class="d-flex align-items-center gap-6 list-group-item-action text-dark px-3 py-8 mb-1 rounded-1" href="javascript:void(0)">
+                <i class="ti ti-star fs-5"></i>Starred
+              </a>
+            </li>
+            <li class="list-group-item border-0 p-0 mx-9">
+              <a class="d-flex align-items-center gap-6 list-group-item-action text-dark px-3 py-8 mb-1 rounded-1" href="javascript:void(0)" class="d-block">
+                <i class="ti ti-badge fs-5"></i>Important
+              </a>
+            </li>
+            <li class="border-bottom my-3"></li>
+            <li class="fw-semibold text-dark text-uppercase mx-9 my-2 px-3 fs-2">LABELS</li>
+            <li class="list-group-item border-0 p-0 mx-9">
+              <a class="d-flex align-items-center gap-6 list-group-item-action text-dark px-3 py-8 mb-1 rounded-1" href="javascript:void(0)">
+                <i class="ti ti-bookmark fs-5 text-primary"></i>Promotional
+              </a>
+            </li>
+            <li class="list-group-item border-0 p-0 mx-9">
+              <a class="d-flex align-items-center gap-6 list-group-item-action text-dark px-3 py-8 mb-1 rounded-1" href="javascript:void(0)">
+                <i class="ti ti-bookmark fs-5 text-warning"></i>Social
+              </a>
+            </li>
+            <li class="list-group-item border-0 p-0 mx-9">
+              <a class="d-flex align-items-center gap-6 list-group-item-action text-dark px-3 py-8 mb-1 rounded-1" href="javascript:void(0)">
+                <i class="ti ti-bookmark fs-5 text-success"></i>Health
+              </a>
+            </li>
+          </ul>
+        </div>
+        <!-- /Offcanvas -->
+      </div>
+    </div>
+  </div>
+</div>
+<%@ include file="/module/footerPart.jsp" %>

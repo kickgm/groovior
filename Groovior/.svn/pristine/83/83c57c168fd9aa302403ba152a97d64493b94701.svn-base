@@ -1,0 +1,629 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+  <%@ taglib uri="jakarta.tags.core" prefix="c" %>
+    <%@ taglib uri="jakarta.tags.functions" prefix="fn" %>
+    <%@ taglib uri="jakarta.tags.fmt" prefix="fmt"%>
+      <!DOCTYPE html>
+      <html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+      <head>
+        <!-- Required meta tags -->
+        <meta charset="UTF-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>GroupWare</title>
+        <%@ include file="/module/headPart.jsp" %>
+          <!-- GridStack CSS -->
+          <link href="https://cdn.jsdelivr.net/npm/gridstack@12/dist/gridstack.min.css" rel="stylesheet" />
+          <link href="https://cdn.jsdelivr.net/npm/gridstack@12/dist/gridstack-extra.min.css" rel="stylesheet" />
+
+      </head>
+      <%@ include file="/module/header.jsp" %>
+        <style>
+          .grid-stack-item-content {
+            display: flex;
+            justify-content: center;
+            /* 가로 중앙 */
+            align-items: center;
+            /* 세로 중앙 */
+
+            .icon-lg {
+              font-size: 64px;
+              /* 원하는 크기 */
+            }
+
+            .form-check-input:checked+.form-check-label {
+              text-decoration: line-through;
+              /* 취소선 */
+              color: #afb8c0;
+              /* optional: 회색으로 */
+            }
+
+            /* ====== 캘린더 컴팩트 타이포(유지) ====== */
+            .fc-compact .fc-toolbar-title {
+              font-size: 1rem;
+            }
+
+            .fc-compact .fc-header-toolbar {
+              margin-bottom: .5rem;
+            }
+
+            .fc .fc-daygrid-day-number {
+              font-size: .85rem;
+            }
+
+            .fc .fc-daygrid-event {
+              font-size: .75rem;
+              padding: 0 .25rem;
+            }
+
+          }
+        </style>
+
+        <body>
+
+          <%@ include file="/module/aside.jsp" %>
+
+            <div class="body-wrapper">
+              <div class="container mt-3">
+
+                <!-- 여기에 gridStack 컨테이너 -->
+                <div class="grid-stack">
+
+                  <c:forEach var="w" items="${widgets}">
+                    <c:choose>
+
+                      <c:when test="${w.widgetTy eq '26008'}">
+                        <!-- Projects -->
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+                          <div
+                            class="grid-stack-item-content card card-hover bg-info-subtle shadow-none border border-1 border-black">
+                            <div class="card-body">
+                              <div class="text-center">
+                                <img src="/resources/assets/images/svgs/rocket.svg" width="50" height="50" class="mb-3"
+                                  alt="Projects" />
+                                <p class="fw-semibold fs-3 text-info mb-1">Projects</p>
+                                <a href="/project/dashboard" class="stretched-link" aria-label="Projects"></a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26009'}">
+                        <!-- Calender -->
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+                          <div
+                            class="grid-stack-item-content card card-hover bg-danger-subtle shadow-none border border-1 border-black ">
+                            <div class="card-body">
+                              <div class="text-center">
+                                <img src="/resources/assets/images/svgs/calendar.svg" width="50" height="50"
+                                  class="mb-3" alt="Calender" />
+                                <p class="fw-semibold fs-3 text-danger mb-1">Calender</p>
+                                <a href="/schedule/list" class="stretched-link" aria-label="Calender"></a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26010'}">
+                        <!-- Attendance -->
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+                          <div
+                            class="grid-stack-item-content card card-hover bg-info-subtle shadow-none border border-1 border-black">
+                            <div class="card-body">
+                              <div class="text-center">
+                                <img src="/resources/assets/images/svgs/assign.svg" width="50" height="50" class="mb-3"
+                                  alt="Attendance" />
+                                <p class="fw-semibold fs-3 text-info mb-1">Attendance</p>
+                                <a href="/attendance" class="stretched-link" aria-label="Attendance"></a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26011'}">
+                        <!-- Elec. Approval -->
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+                          <div
+                            class="grid-stack-item-content card card-hover bg-warning-subtle shadow-none border border-1 border-black">
+                            <div class="card-body">
+                              <div class="text-center">
+                                <img src="/resources/assets/images/svgs/approved.svg" width="50" height="50"
+                                  class="mb-3" alt="Elec. Approval" />
+                                <p class="fw-semibold fs-3 text-warning mb-1">Elec. Approval</p>
+                                <a href="/eApproval/dashBoard" class="stretched-link" aria-label="Elec. Approval"></a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26012'}">
+                        <!-- Address -->
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+                          <div
+                            class="grid-stack-item-content card card-hover bg-primary-subtle shadow-none border border-1 border-black">
+                            <div class="card-body">
+                              <div class="text-center">
+                                <img src="/resources/assets/images/svgs/book.svg" width="50" height="50" class="mb-3"
+                                  alt="Address" />
+                                <p class="fw-semibold fs-3 text-primary mb-1">Address</p>
+                                <a href="/address/board" class="stretched-link" aria-label="Address"></a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26013'}">
+                        <!-- Library 자료실 -->
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+                          <div
+                            class="card grid-stack-item-content card-hover bg-success-subtle shadow-none border border-1 border-black">
+                            <div class="card-body">
+                              <div class="text-center">
+                                <img src="/resources/assets/images/svgs/open-book.svg" width="50" height="50"
+                                  class="mb-3" alt="Library" />
+                                <p class="fw-semibold fs-3 text-success mb-1">Library</p>
+                                <a href="/main/alllibrary" class="stretched-link" aria-label="Library"></a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26001'}">
+                        <!-- 캘린더 -->
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+                          <div class="grid-stack-item-content card text-center shadow-sm border border-1 border-black">
+
+                            <!-- 캘린더 -->
+                            <!-- Modernize 테마 오버라이드 적용 위해 app-calendar로 감싸기 -->
+                            <div class="card-body py-2 app-calendar w-100">
+                              <div id="calendar" class="fc-compact"></div>
+                            </div>
+
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26002'}">
+                        <!-- 출석 체크 -->
+                        <c:set value="${attendanceWidgetVO}" var="attdData" />
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+
+                          <div class="grid-stack-item-content card shadow-sm border border-1 border-black">
+
+                            <div class="card-header d-flex justify-content-between align-items-center w-100">
+                              <span class="badge text-bg-primary">출석 체크</span>
+                              <button class="btn btn-sm" onclick="location.href='/attendance'">
+                                <i class="ti ti-plus fs-5"></i>
+                              </button>
+                            </div>
+
+                            <!-- 카드 내부 -->
+                            <div class="card-body d-flex align-items-center p-2">
+
+                              <!-- 프로필 -->
+                              <div class="me-3 text-center">
+                                <img
+                                  src="${empty attdData.profileFilePath ? '/resources/assets/images/profile/기본프로필.png' : attdData.profileFilePath}"
+                                  class="rounded-circle border border-2" width="80" height="80">
+                                <div class="mt-1">
+                                  <span class="badge bg-primary rounded-pill">${attdData.jbgdNm}</span>
+                                </div>
+                              </div>
+
+                              <!-- 사원 정보 & 출퇴근 시간 -->
+                              <div class="flex-grow-1">
+                                <h5 class="mb-1 fw-bold">${attdData.empNm}</h5>
+                                <p class="text-muted small mb-2">${attdData.deptNm }</p>
+
+                                <div class="d-flex gap-2">
+                                  <div class="flex-fill p-2 bg-light rounded-3 d-flex align-items-center">
+                                    <i class="ti ti-clock-hour-9 fs-5 text-secondary"></i>
+                                    <div class="ms-2">
+                                      <small class="text-muted">출근시간</small>
+                                      <div class="fw-semibold">
+                                        ${empty attdData.beginTime ? '--:--' :
+                                        fn:substring(attdData.beginTime,0,2).concat(':').concat(fn:substring(attdData.beginTime,2,4))}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div class="flex-fill p-2 bg-light rounded-3 d-flex align-items-center">
+                                    <i class="ti ti-clock-hour-6 fs-5 text-secondary"></i>
+                                    <div class="ms-2">
+                                      <small class="text-muted">퇴근시간</small>
+                                      <div class="fw-semibold">
+                                        ${empty attdData.endTime ? '--:--' :
+                                        fn:substring(attdData.endTime,0,2).concat(':').concat(fn:substring(attdData.endTime,2,4))}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+
+                            </div>
+
+                            <!-- 버튼 -->
+                            <div class="d-flex justify-content-center gap-3 mb-3">
+                              <button class="btn btn-primary px-4">출근하기</button>
+                              <button class="btn btn-danger px-4">퇴근하기</button>
+                            </div>
+
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26003'}">
+                        <!-- To Do List -->
+                        <c:set value="${todoList}" var="todoList" />
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+
+                          <div class="grid-stack-item-content card shadow-sm border border-1 border-black">
+
+                            <div class="card-header d-flex justify-content-between align-items-center w-100">
+                              <span class="badge text-bg-primary">To Do List</span>
+                              <div>
+                                <!-- 투두리스트 추가 -->
+                                <button class="btn btn-sm btn-primary">
+                                  <i class="ti ti-edit fs-5"></i>
+                                </button>
+                                <!-- 투두리스트 삭제 -->
+                                <button class="btn btn-sm btn-danger">
+                                  <i class="ti ti-trash fs-5"></i>
+                                </button>
+                              </div>
+                            </div>
+
+                            <div class="card-body w-100 text-start p-2">
+                              <c:if test="${not empty todoList }">
+                                <ul class="list-group list-group-flush w-100 border border-1 rounded">
+
+                                  <c:forEach items="${todoList}" var="todo">
+                                    <li class="list-group-item">
+                                      <div class="form-check flex-grow-1">
+                                        <input type="hidden" value="${todo.todoCnNo}">
+                                        <input class="form-check-input" type="checkbox" id="${'todo' += todo.todoCnNo }"
+                                          ${todo.todoCheckYn eq 'Y' ? 'checked' : '' }>
+                                        <label class="form-check-label"
+                                          for="${'todo' += todo.todoCnNo }">${todo.todoCn}</label>
+                                      </div>
+                                    </li>
+                                  </c:forEach>
+
+                                </ul>
+                              </c:if>
+                            </div>
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26004'}">
+                      	<c:set value="${noticeList}" var="noticeList" />
+                        <!-- 공지 사항 -->
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+
+                          <div class="grid-stack-item-content card shadow-sm border border-1 border-black">
+
+                            <div class="card-header d-flex justify-content-between align-items-center w-100">
+                              <span class="badge text-bg-primary">공지사항</span>
+                              <button class="btn btn-sm" onclick="location.href='/boards/noticelist'">
+                                <i class="ti ti-plus fs-5"></i>
+                              </button>
+                            </div>
+
+                            <!-- 공지사항 내용 -->
+                            <div class="card-body w-100 text-start p-2">
+                              <table class="table table-sm table-hover align-middle mb-0" style="table-layout: fixed;">
+
+                                <thead class="bg-body-tertiary text-center">
+                                  <tr>
+                                    <th>제목</th>
+                                    <th>날짜</th>
+                                  </tr>
+                                </thead>
+
+                                <tbody>
+                                  <c:forEach items="${noticeList}" var="n">
+                            	      <tr data-id="${n.boardNo}" class="cursor-pointer">
+	                                    <td class="text-truncate">
+	                                      <c:if test="${not empty n.imprtncTagYn}">
+		                                      <span class="badge rounded-pill text-bg-danger">중요</span>	                                      
+	                                      </c:if>
+	                                      &nbsp;${n.boardTitle}
+	                                    </td>
+	                                    <td class="text-center"> ${fn:substring(n.boardRegDt, 0, 10)}</td>
+	                                  </tr>
+                                  </c:forEach>
+                                </tbody>
+
+                              </table>
+                            </div>
+
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26005'}">
+                        <!-- 진행중인 프로젝트 -->
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+
+                          <div class="grid-stack-item-content card shadow-sm border border-1 border-black">
+
+                            <div class="card-header d-flex justify-content-between align-items-center w-100">
+                              <span class="badge text-bg-primary">진행중인 프로젝트</span>
+                              <div>
+                                <button id="prevCard" class="btn btn-sm">
+                                  <i class="ti ti-chevron-left fs-5"></i>
+                                </button>
+                                <button id="nextCard" class="btn btn-sm">
+                                  <i class="ti ti-chevron-right fs-5"></i>
+                                </button>
+                                <button class="btn btn-sm ">
+                                  <i class="ti ti-plus fs-5"></i>
+                                </button>
+                              </div>
+                            </div>
+
+                            <div class="card-body w-100 text-start p-2">
+
+                              <div id="cardContainer">
+
+                                <div class="card text-center mb-0">
+                                  <div class="card-header">
+                                    <span class="fs-5 fw-semibold">프로젝트 명</span>
+                                  </div>
+                                  <div class="card-body p-3">
+                                    <h5 class="card-title">대전광역시 중구 오류동</h5>
+                                    <p class="card-text">
+                                      2025-08-26 ~ 2025-08-30
+                                    </p>
+                                    <a href="#" class="btn btn-primary">페이지로 이동</a>
+                                  </div>
+
+                                </div>
+
+                                <div class="card text-center mb-0 d-none">
+                                  <div class="card-header"><span class="fs-5 fw-semibold">프로젝트 2</span></div>
+                                  <div class="card-body p-3">
+                                    <h5 class="card-title">서울특별시 종로구</h5>
+                                    <p class="card-text">2025-09-01 ~ 2025-09-05</p>
+                                    <a href="#" class="btn btn-primary">페이지로 이동</a>
+                                  </div>
+                                </div>
+
+                                <div class="card text-center mb-0 d-none">
+                                  <div class="card-header"><span class="fs-5 fw-semibold">프로젝트 3</span></div>
+                                  <div class="card-body p-3">
+                                    <h5 class="card-title">부산광역시 해운대구</h5>
+                                    <p class="card-text">2025-09-10 ~ 2025-09-15</p>
+                                    <a href="#" class="btn btn-primary">페이지로 이동</a>
+                                  </div>
+                                </div>
+
+                              </div>
+
+                            </div>
+                          </div>
+                        </div>
+                      </c:when>
+
+                      <c:when test="${w.widgetTy eq '26006'}">
+                        <!-- 나의 일감 -->
+                        <div class="grid-stack-item" gs-x="${w.gridX}" gs-y="${w.gridY}" gs-w="${w.defaultWidth}"
+                          gs-h="${w.defaultHeight}">
+
+                          <div class="grid-stack-item-content card shadow-sm border border-1 border-black">
+
+                            <div class="card-header d-flex justify-content-between align-items-center w-100">
+
+                              <span class="badge text-bg-primary">나의 일감</span>
+                              <div>
+                                <button id="prevTask" class="btn btn-sm">
+                                  <i class="ti ti-chevron-left fs-5"></i>
+                                </button>
+                                <button id="nextTask" class="btn btn-sm">
+                                  <i class="ti ti-chevron-right fs-5"></i>
+                                </button>
+                              </div>
+                            </div>
+                            <div class="card-body w-100 text-start p-2">
+
+                              <div class="card text-center mb-0">
+                                <div class="card-header">
+                                  <span class="fs-5 fw-semibold">일감제목</span>
+                                </div>
+                                <div class="card-body p-3">
+                                  <h5 class="card-title">일감 내용</h5>
+                                  <p class="card-text">
+                                    2025-08-26 ~ 2025-08-30
+                                  </p>
+
+                                  <span>진행률</span>
+                                  <div class="progress" style="height: 15px">
+                                    <div class="progress-bar text-bg-success" style="width: 75%" role="progressbar">
+                                      75%
+                                    </div>
+                                  </div>
+
+                                </div>
+
+
+                              </div>
+
+
+
+                            </div>
+                          </div>
+
+                        </div>
+                      </c:when>
+
+
+
+
+                    </c:choose>
+                  </c:forEach>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                </div> <!-- grid Stack-->
+
+              </div><!-- container -->
+            </div><!-- body-wrapper -->
+
+            <!-- 모달: row 밖 -->
+            <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-scrollable modal-lg">
+
+                <div class="modal-content">
+
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="eventModalLabel">Add / Edit Event</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+
+                  <div class="modal-body">
+
+                    <div class="mb-2">
+                      <label class="form-label">Event Title</label>
+                      <input id="event-title" type="text" class="form-control" />
+                    </div>
+
+                    <div class="mb-2">
+                      <label class="form-label">Event Color</label>
+                      <div class="d-flex flex-wrap gap-3">
+                        <div class="form-check form-check-primary">
+                          <input class="form-check-input" type="radio" name="event-level" value="Danger"
+                            id="modalDanger" />
+                          <label class="form-check-label" for="modalDanger">Danger</label>
+                        </div>
+                        <div class="form-check form-check-warning">
+                          <input class="form-check-input" type="radio" name="event-level" value="Success"
+                            id="modalSuccess" />
+                          <label class="form-check-label" for="modalSuccess">Success</label>
+                        </div>
+                        <div class="form-check form-check-success">
+                          <input class="form-check-input" type="radio" name="event-level" value="Primary"
+                            id="modalPrimary" />
+                          <label class="form-check-label" for="modalPrimary">Primary</label>
+                        </div>
+                        <div class="form-check form-check-danger">
+                          <input class="form-check-input" type="radio" name="event-level" value="Warning"
+                            id="modalWarning" />
+                          <label class="form-check-label" for="modalWarning">Warning</label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="row g-2">
+                      <label class="form-label"> Enter Start Date</label>
+                      <input id="event-start-date" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Enter End Date</label>
+                      <input id="event-end-date" type="date" class="form-control" />
+                    </div>
+                  </div>
+
+                  <div class="modal-footer">
+                    <button type="button" class="btn bg-danger-subtle text-danger"
+                      data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-success btn-update-event" data-fc-event-public-id="">Update
+                      changes</button>
+                    <button type="button" class="btn btn-primary btn-add-event">Add Event</button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+            <!-- 모달 끝 -->
+
+            <%@ include file="/module/footerPart.jsp" %>
+
+              <!-- GridStack JS -->
+              <script src="https://cdn.jsdelivr.net/npm/gridstack@12/dist/gridstack-all.min.js"></script>
+
+              <!-- 스크립트: FullCalendar → calendar-init.js (원본 유지) -->
+              <script src="/resources/assets/libs/fullcalendar/index.global.min.js"></script>
+              <script src="/resources/assets/libs/fullcalendar/calendarScript.js"></script>
+
+              <script>
+                // DOM이 로드 되었을 때 실행할 함수 (gridStack + calendar 초기화)
+                document.addEventListener("DOMContentLoaded", function () {
+                  const grid = GridStack.init({
+                    column: 6,  		 // 6칸 그리드
+                    float: false,  		 // 자유롭게 배치 
+                    cellHeight: 30, 	 // 세로 높이(px)
+                    margin: 10,			 // margin 값
+                    disableResize: true, // 전체 리사이즈 금지
+                    animate: true,       // true면 위젯 이동 시 애니메이션 적용
+                    draggable: { handle: '.grid-stack-item-content' } // 드래그 핸들
+                  });
+
+                  // 캘린더 초기화 (그리드 안에 캘린더가 있어서 그리드가 생성되고 난 다음에 캘린더를 초기화 해야함)
+                  initCalendar();
+                });
+
+                // 테이블 tbody안에 있는 tr을 클릭했을 때 실행시킬 함수
+                document.querySelectorAll("table tbody tr").forEach((row) => {
+                  row.addEventListener("click", function () {
+                    const id = this.dataset.id; // data-id 값 가져오기
+                    location.href = "/boards/noticedetail?boNo=" + id;
+                  });
+                });
+
+                // 진행중인 프로젝트 카드 이동 -------------------------
+                const cards = document.querySelectorAll("#cardContainer .card");
+                let currentIndex = 0;
+
+                const showCard = (index) => {
+                  cards.forEach((card, i) => {
+                    if (i === index) card.classList.remove("d-none");
+                    else card.classList.add("d-none");
+                  });
+                };
+
+                document.getElementById("prevCard").addEventListener("click", () => {
+                  currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+                  showCard(currentIndex);
+                });
+
+                document.getElementById("nextCard").addEventListener("click", () => {
+                  currentIndex = (currentIndex + 1) % cards.length;
+                  showCard(currentIndex);
+                });
+
+                // 초기 카드 표시
+                showCard(currentIndex);
+
+
+              </script>
+
+        </body>

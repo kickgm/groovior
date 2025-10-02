@@ -1,0 +1,40 @@
+// GooroomeeController.java
+package kr.or.ddit.common.chatting.controller;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import kr.or.ddit.common.chatting.service.IGooroomeeService;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+// 요청 DTO
+record StartReq(String chatRoomNo, String username) {}
+
+@RestController
+@RequestMapping("/api/gooroomee")
+@RequiredArgsConstructor
+public class GooroomeeController {
+
+  private final IGooroomeeService service;                               // API 호출자
+  // 데모용 인메모리 매핑(운영에서는 DB 컬럼 하나 두고 영구 저장 권장)
+  private final Map<String, String> binding = new ConcurrentHashMap<>(); // chatRoomNo -> roomId
+
+  @PostMapping("/start")
+  public ResponseEntity<?> start(@RequestBody StartReq req){
+    try {
+      String roomId = binding.computeIfAbsent(req.chatRoomNo(), key -> {
+        try { return service.createRoom("Chat " + key); }
+        catch (Exception e) { throw new RuntimeException(e); }
+      });
+      String joinUrl = service.getJoinUrl(roomId, req.username());
+      return ResponseEntity.ok(Map.of("roomId", roomId, "joinUrl", joinUrl));
+    } catch (Exception e) {
+      // 예: "구루미 OTP 실패 resultCode=GRM_401 raw={...}" 형태로 바로 확인 가능
+      return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
+    }
+  }
+}

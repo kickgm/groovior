@@ -1,0 +1,226 @@
+package kr.or.ddit.employee.eApproval.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import kr.or.ddit.employee.eApproval.service.IeApprovalService;
+import kr.or.ddit.vo.CustomUser;
+import kr.or.ddit.vo.ProxySanctnerVO;
+import kr.or.ddit.vo.SanctnCCVO;
+import kr.or.ddit.vo.SanctnDocVO;
+import kr.or.ddit.vo.SanctnFormVO;
+import kr.or.ddit.vo.SanctnLineBkmkVO;
+import kr.or.ddit.vo.SanctnerVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/eApproval")
+public class eApprovalController {
+
+	@Autowired
+	private IeApprovalService service; 
+	
+	@GetMapping("dashBoard")
+	public String dashBoardForm() {
+		return "eApproval/dashBoard";
+	}
+	
+	@GetMapping("pending")
+	public String pendingForm() {
+		return "eApproval/pendingApproval";
+	}
+	
+	@GetMapping("inProcess")
+	public String inProcessForm() {
+		return "eApproval/inProcessApproval";
+	}
+	
+	@GetMapping("completed")
+	public String completedForm() {
+		return "eApproval/completedApproval";
+	}
+	
+	@GetMapping("draft")
+	public String draftForm() {
+		return "eApproval/draft";
+	}
+	
+	@GetMapping("rejectDocument")
+	public String rejectDocumentForm() {
+		return "eApproval/rejectDocument";
+	}
+	
+	@GetMapping("inbox")
+	public String inboxForm() {
+		return "eApproval/inbox";
+	}
+	
+	@GetMapping("history")
+	public String historyForm() {
+		return "eApproval/approvalHistory";
+	}
+	  
+	@GetMapping("CCDocument")
+	public String ccDocumentForm() {
+		return "eApproval/CCDocument";
+	}
+	
+	@GetMapping("approvalFormFolder")
+	public String getApprovalFolderList(Model model){
+		log.info("getApprovalFolderList() 출력");
+		
+		List<SanctnFormVO> sanctnFormFolderList = service.getApprovalFolderList();
+		int cnt = service.getApprovalFolderListCnt();
+		
+		model.addAttribute("sanctnFormFolderList", sanctnFormFolderList);
+		model.addAttribute("cnt", cnt);
+		
+		return "eApproval/approvalFormFolder";
+	}
+	
+	@GetMapping("trash")
+	public String trashForm() {
+		return "eApproval/trash";
+	}
+	
+	@GetMapping("approvalSetting")
+	public String approvalSettingForm(@AuthenticationPrincipal CustomUser user, Model model) {
+		log.info("approvalSettingForm() 실행!");
+		
+		String empNo = user.getUsername();
+		log.info("로그인한 사용자:" + empNo);
+		
+		// 대결자 설정해 놓은 사람 있으면 가져오기
+		ProxySanctnerVO proxyInfo = service.getProxyInfo(empNo);
+		
+		model.addAttribute("proxyInfo", proxyInfo);
+		return "eApproval/approvalSetting";
+	}
+	
+	@ResponseBody                                               
+	@PostMapping("saveLine")
+	public ResponseEntity<String> insertSaveLine(@RequestBody SanctnLineBkmkVO saveLine) {
+		log.info("insertSaveLine() 실행! saveLine={}", saveLine);
+		service.insertSaveLine(saveLine);
+		return new ResponseEntity<String>("SUCCESS", HttpStatus.OK);
+	}
+	
+	@ResponseBody
+	@GetMapping("saveLineList")
+	public List<SanctnLineBkmkVO> getSaveLineList(@RequestParam String empNo) {
+		log.info("getSaveLineList() 실행! ");
+		List<SanctnLineBkmkVO> saveLineList = service.getSaveLineList(empNo);
+		return saveLineList;
+	}
+	
+	@ResponseBody
+	@GetMapping("saveLineEmp")
+	public List<SanctnLineBkmkVO> getSaveLineEmp(@RequestParam int saveLineSelect){
+		log.info("getSaveLineEmp() 실행! ");
+		List<SanctnLineBkmkVO> saveLineEmp = service.getSaveLineEmp(saveLineSelect);
+		return saveLineEmp;
+	}
+	
+	@ResponseBody
+	@PostMapping("sanctnDoc")
+	public ResponseEntity<String> insertSanctnDoc(@RequestBody SanctnDocVO sanctnDoc){
+		log.info("insertSanctnDoc() 실행! ");
+		String sanctnDocNo = service.insertSanctnDoc(sanctnDoc);
+		return new ResponseEntity<String>(sanctnDocNo, HttpStatus.OK);
+	}
+	
+	@ResponseBody
+	@PostMapping("proxySave")
+	public ResponseEntity<Map<String, Object>> insertProxySanctner(@AuthenticationPrincipal CustomUser user, @RequestBody ProxySanctnerVO proxySanctner){
+		log.info("insertProxySanctner() 실행! ");
+		
+		// 로그인한 사용자가 이미 대결자를 지정해뒀을 때
+		String loginEmpNo = user.getUsername();
+		String empNo = service.getEmpNo(loginEmpNo);
+		
+		log.info(empNo);
+		
+		// 이미 설정된 대결자가 있을 시 fail 반환
+		if(loginEmpNo.equals(empNo)) {
+			Map<String, Object> res = new HashMap<>(); 
+			res.put("status", "FAIL");
+			return new ResponseEntity<>(res, HttpStatus.OK);
+		}else {
+			service.insertProxySanctner(proxySanctner);
+			
+			Map<String, Object> res = new HashMap<>();
+			res.put("status", "SUCCESS");
+			res.put("proxySanctnerNo", proxySanctner.getProxySanctnerNo());
+			res.put("startDate", proxySanctner.getBeginYmd());
+			res.put("endDate", proxySanctner.getEndYmd());
+			return new ResponseEntity<>(res, HttpStatus.OK);	
+		}
+	}
+	
+	@ResponseBody
+	@PostMapping("proxyDelete")
+	public ResponseEntity<String> deleteProxySanctner(@RequestParam int proxySanctnerNo){
+		log.info("deleteProxySanctner() 실행!");
+		service.deleteProxySanctner(proxySanctnerNo);
+		return new ResponseEntity<String>("SUCCESS", HttpStatus.OK);
+	}
+	
+	@ResponseBody
+	@GetMapping("proxyInfo")
+	public ProxySanctnerVO getProxySanctner(@RequestParam String empNo){
+		log.info("getProxySanctnerList() 실행!" + empNo);
+		log.info("결재자 사번: " + empNo);
+		ProxySanctnerVO proxyInfo = service.getProxySanctner(empNo);
+		
+		if(proxyInfo == null) {
+			log.info("대결자 정보 없음");
+			return null;
+		}else {
+			log.info(proxyInfo.getProxyNm());
+			return proxyInfo;
+		}
+	}
+	
+	@ResponseBody
+	@PostMapping("sanctner")
+	public ResponseEntity<String> insertSanctner(@AuthenticationPrincipal CustomUser user, @RequestBody List<SanctnerVO> sanctnerList){
+		log.info("insertSanctner() 실행");
+		
+		for(SanctnerVO sanctner : sanctnerList) {
+			log.info("결재자: {}", sanctner.getEmpNo());
+			service.insertSanctner(sanctner);
+		}
+		
+		return new ResponseEntity<String>("SUCCESS", HttpStatus.OK);
+	}
+	
+	// 참조자 insert
+	@ResponseBody
+	@PostMapping("sanctnCC")
+	public ResponseEntity<String> insertSanctnCC(@AuthenticationPrincipal CustomUser user, @RequestBody List<SanctnCCVO> sanctnCCList){
+		log.info("insertSanctnCC() 실행");
+		
+		for(SanctnCCVO sancterCC : sanctnCCList) {
+			log.info("참조자: {}", sancterCC.getEmpNo());
+			service.insertSanctnCC(sancterCC);
+		}
+		
+		return new ResponseEntity<String>("SUCCESS", HttpStatus.OK);
+	}
+
+}

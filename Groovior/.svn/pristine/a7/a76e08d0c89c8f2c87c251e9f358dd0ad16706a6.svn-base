@@ -1,0 +1,143 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c"%>
+
+<%@ include file="/module/headPart.jsp" %>
+<%@ include file="/module/aside.jsp" %>
+
+<style>
+  /* ====== 캘린더 컴팩트 타이포(유지) ====== */
+  .fc-compact .fc-toolbar-title { font-size: 1rem; }
+  .fc-compact .fc-header-toolbar { margin-bottom: .5rem; }
+  .fc .fc-daygrid-day-number { font-size: .85rem; }
+  .fc .fc-daygrid-event { font-size: .75rem; padding: 0 .25rem; }
+
+  /* ====== 내부 스크롤 제거(유지) + 사이즈 축소 ====== */
+  #calendar { min-height: 560px; }             /* ← 필요하면 520~600 사이로 조절 */
+  @media (max-width: 1199.98px) {
+    #calendar { min-height: 480px; }           /* 태블릿/모바일에서 조금 더 컴팩트 */
+  }
+  #calendar .fc-scroller,
+  #calendar .fc-scroller-harness { 
+    max-height: none !important; 
+    overflow: visible !important;              /* 내부 스크롤 끄기 → 페이지가 스크롤 */
+  }
+
+  /* 현장사진 썸네일 */
+  .photo-thumb { aspect-ratio: 1 / 1; object-fit: cover; width: 100%; }
+</style>
+
+<div class="body-wrapper">
+	<div class ="container">
+		<%@ include file="/WEB-INF/views/project/carousels.jsp" %>
+	</div>
+</div>
+
+
+    <!-- 본문 2단: 왼쪽 캘린더 / 오른쪽 현장사진 -->
+    <div class="row g-3 mt-3 align-items-stretch">
+      <!-- 캘린더 -->
+      <div class="col-12 col-lg-8">
+        <div class="card shadow-sm h-100">
+          <div class="card-header py-2 d-flex align-items-center justify-content-between">
+            <h6 class="mb-0">프로젝트 캘린더</h6>
+          </div>
+          <!-- Modernize 테마 오버라이드 적용 위해 app-calendar로 감싸기 -->
+          <div class="card-body py-2 app-calendar">
+            <div id="calendar" class="fc-compact"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 현장사진 위젯 (페이지 스크롤 사용; 위젯 자체 스크롤 없음) -->
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header py-2 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="ti ti-camera"></i><span class="fw-semibold">현장사진</span>
+            </div>
+            <div class="btn-group">
+              <a class="btn btn-sm btn-outline-primary" href="<c:url value='/project/photos/upload.do'/>">업로드</a>
+              <a class="btn btn-sm btn-outline-secondary" href="<c:url value='/project/photos/list.do'/>">더보기</a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row g-2">
+              <c:forEach var="p" items="${photoList}" end="7">
+                <div class="col-6">
+                  <a class="d-block" href="<c:url value='/project/photos/view.do'><c:param name='id' value='${p.id}'/></c:url>">
+                    <img class="img-fluid rounded mb-1 photo-thumb" src="<c:url value='${p.thumbUrl}'/>" alt="${p.title}"/>
+                    <div class="small text-muted">${p.takenDate}</div>
+                  </a>
+                </div>
+              </c:forEach>
+              <c:if test="${empty photoList}">
+                <div class="text-muted small">최근 사진이 없습니다.</div>
+              </c:if>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 모달: row 밖 -->
+    <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="eventModalLabel">Add / Edit Event</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-2">
+              <label class="form-label">Event Title</label>
+              <input id="event-title" type="text" class="form-control" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Event Color</label>
+              <div class="d-flex flex-wrap gap-3">
+                <div class="form-check form-check-primary">
+                  <input class="form-check-input" type="radio" name="event-level" value="Danger" id="modalDanger"/>
+                  <label class="form-check-label" for="modalDanger">Danger</label>
+                </div>
+                <div class="form-check form-check-warning">
+                  <input class="form-check-input" type="radio" name="event-level" value="Success" id="modalSuccess"/>
+                  <label class="form-check-label" for="modalSuccess">Success</label>
+                </div>
+                <div class="form-check form-check-success">
+                  <input class="form-check-input" type="radio" name="event-level" value="Primary" id="modalPrimary"/>
+                  <label class="form-check-label" for="modalPrimary">Primary</label>
+                </div>
+                <div class="form-check form-check-danger">
+                  <input class="form-check-input" type="radio" name="event-level" value="Warning" id="modalWarning"/>
+                  <label class="form-check-label" for="modalWarning">Warning</label>
+                </div>
+              </div>
+            </div>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label">Enter Start Date</label>
+                <input id="event-start-date" type="date" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Enter End Date</label>
+                <input id="event-end-date" type="date" class="form-control" />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn bg-danger-subtle text-danger" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-success btn-update-event" data-fc-event-public-id="">Update changes</button>
+            <button type="button" class="btn btn-primary btn-add-event">Add Event</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 스크립트: FullCalendar → calendar-init.js (원본 유지) -->
+<script src="${pageContext.request.contextPath}/resources/assets/libs/fullcalendar/index.global.min.js"></script>
+<script src="${pageContext.request.contextPath}/resources/assets/js/apps/calendar-init.js"></script>
+
+<%@ include file="/module/footerPart.jsp" %>

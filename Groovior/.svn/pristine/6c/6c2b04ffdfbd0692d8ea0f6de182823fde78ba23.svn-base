@@ -1,0 +1,17 @@
+package kr.or.ddit.vo;
+
+import lombok.Data;
+
+
+// 프로젝트 참여자 VO
+@Data
+public class ProjectPerticipantVO {
+	
+	 private int prjctNo;			// 프로젝트 번호
+	 private String empNo;			// 사원번호
+	 private String timhderYn;		// 팀장 여부 (N:팀원, Y:팀장) 
+
+	 private String team;  			// 디자인팀 or 현장팀 
+	 private String deptNm;		// 예: 현장 1팀, 현장 2팀 
+
+}

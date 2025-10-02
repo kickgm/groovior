@@ -1,0 +1,656 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c"%>
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+
+  <!-- Magnific Popup CSS (필수) -->
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/assets/libs/magnific-popup/dist/magnific-popup.css"/>
+
+  <style>
+  /* ====== 캘린더 컴팩트 타이포 ====== */
+  .fc-compact .fc-toolbar-title { font-size: 1rem; }
+  .fc-compact .fc-header-toolbar { margin-bottom: .5rem; }
+  .fc .fc-daygrid-day-number { font-size: .85rem; }
+  .fc .fc-daygrid-event { font-size: .75rem; padding: 0 .25rem; }
+
+  /* ====== 내부 스크롤 제거 + 사이즈 ====== */
+  #calendar .fc-daygrid-day-frame { min-height: 120px; } /* 140~180px로 취향 조절 */
+
+  /* ★ FullCalendar 내부 스크롤 통째로 비활성화 */
+  #calendar .fc-scroller,
+  #calendar .fc-scroller-harness,
+  #calendar .fc-view-harness,
+  #calendar .fc-scrollgrid,
+  #calendar .fc-timegrid-body,
+  #calendar .fc-timegrid-slots {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* 색상 팔레트 스와치 */
+  .color-swatch {
+    width: 28px; height: 28px;
+    border-radius: 9999px; display: inline-block;
+    border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15);
+    cursor: pointer;
+  }
+  .color-swatch[data-hex] { background-color: var(--swatch, #ddd); }
+  .btn-check:checked + .color-swatch {
+    box-shadow: 0 0 0 2px var(--bs-primary), 0 0 0 1px rgba(0,0,0,.15);
+  }
+  .btn-check:focus + .color-swatch {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+  }
+</style>
+
+
+</head>
+
+<%@ include file="/module/header.jsp" %>
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+
+<div class="body-wrapper">
+  <div class="container-fluid">
+
+    <div class="body-wrapper">
+      <div class="container">
+      
+      
+      <!-- 상단 브레드크럼 (고정 텍스트) -->
+<div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+  <div class="card-body px-4 py-3">
+    <div class="row align-items-center">
+      <div class="col-9">
+        <h4 class="fw-semibold mb-8">프로젝트</h4>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a class="text-muted text-decoration-none" href="/project/dashboard">Home</a>
+            </li>
+            <li class="breadcrumb-item" aria-current="page">Project</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+        <%@ include file="/WEB-INF/views/project/carousels.jsp" %>
+      </div>
+    </div>
+
+    <!-- 본문 2단: 왼쪽 캘린더 / 오른쪽 현장사진 -->
+    <div class="row g-3 mt-3 align-items-stretch">
+
+      <!-- 캘린더 -->
+      <div class="col-12 col-lg-8">
+        <div class="card shadow-sm h-100">
+          <div class="card-header py-2 d-flex align-items-center justify-content-between">
+            <h6 class="mb-0">프로젝트 캘린더</h6>
+          </div>
+          <div class="card-body py-2 app-calendar">
+            <div id="calendar" class="fc-compact"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 현장사진 위젯 -->
+     <div class="col-12 col-lg-4">
+    <div class="card shadow-sm h-100">
+        <div class="card-header py-2 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <i class="ti ti-camera"></i><span class="fw-semibold">현장사진</span>
+            </div>
+            <div class="btn-group">
+                <a class="btn btn-sm btn-outline-primary" href="<c:url value='/project/photos/insert'/>?prjctNo=${project.prjctNo}">업로드</a>
+                <a class="btn btn-sm btn-outline-secondary" href="<c:url value='/project/photos/list'/>?prjctNo=${project.prjctNo}">더보기</a>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-2 el-element-overlay">
+                <c:choose>
+                    <%-- 1) 실제 데이터가 있을 때 --%>
+                    <c:when test="${not empty photoList}">
+                        <c:forEach var="p" items="${photoList}" end="7">
+                            <div class="col-6">
+                                <div class="card overflow-hidden shadow-none border-0">
+                                    <div class="el-card-item pb-2">
+                                        <div class="el-card-avatar el-overlay-1 w-100 overflow-hidden position-relative text-center mb-2">
+                                            <a class="image-popup-vertical-fit" href="${p.thumbnailPath}" title="${fn:escapeXml(p.sptPhotoTitle)}">
+                                                <img src="${p.thumbnailPath}" alt="${fn:escapeXml(p.sptPhotoTitle)}" class="d-block w-100" style="aspect-ratio:1/1; object-fit:cover;" />
+                                            </a>
+                                            <div class="el-overlay w-100 overflow-hidden">
+                                                <ul class="list-style-none el-info text-white text-uppercase d-inline-block p-0">
+                                                    <li class="el-item d-inline-block my-0 mx-1">
+                                                        <a class="btn default btn-outline image-popup-vertical-fit el-link text-white border-white"
+                                                           href="${p.thumbnailPath}" title="${fn:escapeXml(p.sptPhotoTitle)}">
+                                                            <i class="ti ti-search"></i>
+                                                        </a>
+                                                    </li>
+                                                    <li class="el-item d-inline-block my-0 mx-1">
+                                                        <a class="btn default btn-outline el-link text-white border-white"
+                                                           href="<c:url value='/project/photos/detail/${p.sptPhotoNo}'><c:param name='prjctNo' value='${p.prjctNo}' /></c:url>" title="자세히 보기">
+                                                            <i class="ti ti-link"></i>
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="el-card-content text-center">
+                                            <h6 class="mb-0 card-title text-truncate" title="${fn:escapeXml(p.sptPhotoTitle)}">${p.sptPhotoTitle}</h6>
+                                            <p class="card-subtitle small text-muted mb-0">${p.sptPhotoYmd}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </c:forEach>
+                    </c:when>
+
+                    <%-- 2) 데이터가 없을 때: 메시지 표시 --%>
+                    <c:otherwise>
+                        <div class="col-12">
+                            <div class="alert alert-info mb-0 text-center">등록된 사진이 없습니다.</div>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
+            </div></div></div>
+</div>
+      <!-- /현장사진 -->
+
+    </div><!-- /row -->
+
+    <!-- 모달: row 밖 -->
+    <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="eventModalLabel">일정 등록</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+
+          <div class="modal-body">
+            <!-- 제목 -->
+            <div class="mb-3">
+              <label class="form-label">제목</label>
+              <input id="event-title" type="text" class="form-control" />
+            </div>
+
+            <!-- 색상 선택 (빨주노초파남보, 파스텔) -->
+            <div class="mb-3">
+              <label class="form-label d-block">프로젝트 색상 (메인대시보드용)</label>
+              <div id="event-color-palette" class="d-flex flex-wrap gap-2">
+                <input class="btn-check" type="radio" name="event-color" id="col-red" value="red" autocomplete="off" checked>
+               		 <label class="color-swatch" for="col-red" data-hex="#F8D7DA" title="Red"></label>
+                
+                <input class="btn-check" type="radio" name="event-color" id="col-orange" value="orange" autocomplete="off">
+                		<label class="color-swatch" for="col-orange" data-hex="#FFE5D0" title="Orange"></label>
+                <input class="btn-check" type="radio" name="event-color" id="col-yellow" value="yellow" autocomplete="off">
+               		 <label class="color-swatch" for="col-yellow" data-hex="#FFF3CD" title="Yellow"></label>
+               
+                <input class="btn-check" type="radio" name="event-color" id="col-green" value="green" autocomplete="off">
+               		 <label class="color-swatch" for="col-green" data-hex="#D1E7DD" title="Green"></label>
+               
+                <input class="btn-check" type="radio" name="event-color" id="col-blue" value="blue" autocomplete="off">
+               		 <label class="color-swatch" for="col-blue" data-hex="#CFE2FF" title="Blue"></label>
+               
+                <input class="btn-check" type="radio" name="event-color" id="col-indigo" value="indigo" autocomplete="off">
+               		 <label class="color-swatch" for="col-indigo" data-hex="#E0E7FF" title="Indigo"></label>
+              
+                <input class="btn-check" type="radio" name="event-color" id="col-violet" value="violet" autocomplete="off">
+               		 <label class="color-swatch" for="col-violet" data-hex="#F3E8FF" title="Violet"></label>
+              </div>
+
+              <!-- 선택 결과(키/헥스) 저장용 -->
+              <input type="hidden" id="event-color-key" value="red">
+              <input type="hidden" id="event-color-hex" value="#F8D7DA">
+            </div>
+
+            <div class="mb-3 mt-2">
+              <label class="form-label">공정 선택 (프로젝트 대시보드용)</label>
+              <div class="d-flex flex-wrap gap-2" id="category-group">
+                
+                    <label class="btn bg-primary-subtle text-primary">
+                        <div class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" name="category" value="25001" autocomplete="off">
+                            <label class="form-check-label">철거</label>
+                        </div>
+                    </label>
+                
+                    <label class="btn bg-primary-subtle text-primary">
+                        <div class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" name="category" value="25002" autocomplete="off">
+                            <label class="form-check-label">설비</label>
+                        </div>
+                    </label>
+                
+                    <label class="btn bg-primary-subtle text-primary">
+                        <div class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" name="category" value="25003" autocomplete="off">
+                            <label class="form-check-label">전기</label>
+                        </div>
+                    </label>
+                
+                    <label class="btn bg-primary-subtle text-primary">
+                        <div class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" name="category" value="25004" autocomplete="off">
+                            <label class="form-check-label">목공</label>
+                        </div>
+                    </label>
+                
+                    <label class="btn bg-primary-subtle text-primary">
+                        <div class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" name="category" value="25005" autocomplete="off">
+                            <label class="form-check-label">타일</label>
+                        </div>
+                    </label>
+                
+                    <label class="btn bg-primary-subtle text-primary">
+                        <div class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" name="category" value="25006" autocomplete="off">
+                            <label class="form-check-label">도배</label>
+                        </div>
+                    </label>
+                
+                    <label class="btn bg-primary-subtle text-primary">
+                        <div class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" name="category" value="25007" autocomplete="off">
+                            <label class="form-check-label">필름</label>
+                        </div>
+                    </label>
+                
+                    <label class="btn bg-primary-subtle text-primary">
+                        <div class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" name="category" value="25008" autocomplete="off">
+                            <label class="form-check-label">도장</label>
+                        </div>
+                    </label>
+                
+                    <label class="btn bg-primary-subtle text-primary">
+                        <div class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" name="category" value="25009" autocomplete="off">
+                            <label class="form-check-label">가구</label>
+                        </div>
+                    </label>
+                
+                    <label class="btn bg-primary-subtle text-primary">
+                        <div class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" name="category" value="25010" autocomplete="off">
+                            <label class="form-check-label">마감</label>
+                        </div>
+                    </label>
+                
+              </div>
+            </div>
+			
+			</br>
+			
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label">착공 날짜</label>
+
+
+
+                <input id="event-start-date" type="date" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">마감 날짜</label>
+                <input id="event-end-date" type="date" class="form-control" />
+              </div>
+            </div>
+
+			</br>
+            <div class="mb-3">
+              <label class="form-label">내용</label>
+              <textarea id="event-desc" class="form-control" rows="4"></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn bg-danger-subtle text-danger" data-bs-dismiss="modal">취소</button>
+            <button type="button" class="btn btn-success btn-update-event" data-fc-event-public-id="">수정</button>
+            <button type="button" class="btn btn-primary btn-add-event">일정 등록</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /container-fluid -->
+</div><!-- /body-wrapper -->
+
+<!-- FullCalendar -->
+<script src="${pageContext.request.contextPath}/resources/assets/libs/fullcalendar/index.global.min.js"></script>
+<script src="${pageContext.request.contextPath}/resources/assets/js/apps/calendar-project.js"></script>
+
+<%@ include file="/module/footerPart.jsp" %>
+
+<!-- Magnific Popup JS (jQuery 이후에 로드) -->
+<script src="${pageContext.request.contextPath}/resources/assets/libs/magnific-popup/dist/jquery.magnific-popup.min.js"></script>
+
+<!-- 페이지 전용 스크립트 -->
+<script>
+  $(function () {
+    /* ===== 기본 상수/요소 ===== */
+    const ctx = '${pageContext.request.contextPath}';
+    const base = ctx + '/project/schedule';
+    const prjctNo = '${project.prjctNo}';
+    const canEdit = '${status}' === 'u';
+
+    const $modal = $('#eventModal');
+    const $title = $('#event-title');
+    const $desc  = $('#event-desc');
+    const $start = $('#event-start-date');
+    const $end   = $('#event-end-date');
+
+    const $palette = $('#event-color-palette');
+    const $key = $('#event-color-key');   // red / orange ...
+    const $hex = $('#event-color-hex');   // #F8D7DA ...
+    const $btnAdd    = $('.btn-add-event');
+    const $btnUpdate = $('.btn-update-event');
+
+    /* ===== 공정 색 팔레트(대시보드 표시용) =====
+       ※ 이 페이지에서 이벤트 표시 색은 PROCS_TY 기반으로만 적용됨 */
+    const TYPE_COLOR = {
+      '철거': { bgColor: '#FDE2E4', text: '#000000' },
+      '설비': { bgColor: '#E2ECE9', text: '#000000' },
+      '전기': { bgColor: '#E1F0FF', text: '#000000' },
+      '목공': { bgColor: '#FFE5B4', text: '#000000' },
+      '타일': { bgColor: '#EAF4F4', text: '#000000' },
+      '도배': { bgColor: '#F3E8FF', text: '#000000' },
+      '필름': { bgColor: '#FFF3CD', text: '#000000' },
+      '도장': { bgColor: '#E8F0FE', text: '#000000' },
+      '가구': { bgColor: '#EDE7F6', text: '#000000' },
+      '마감': { bgColor: '#D1E7DD', text: '#000000' }
+    };
+
+    /* ===== 색상 팔레트 초기화 (프로젝트 색상: DB 저장용) ===== */
+    $palette.find('.color-swatch').each(function () {
+      const hex = $(this).data('hex');
+      $(this).css({'--swatch': hex, 'background-color': hex});
+    });
+    function setFromRadio($radio) {
+      if (!$radio || !$radio.length) return;
+      const key = $radio.val();
+      const hex = $palette.find('label[for="'+$radio.attr('id')+'"]').data('hex');
+      $key.val(key);
+      $hex.val(hex);
+    }
+    setFromRadio($palette.find('input[name="event-color"]:checked'));
+    $palette.on('change', 'input[name="event-color"]', function () {
+      setFromRadio($(this));
+    });
+
+    /* ===== 현장사진 라이트박스 ===== */
+    if ($.fn.magnificPopup) {
+      $('.image-popup-vertical-fit').magnificPopup({
+        type: 'image',
+        closeOnContentClick: true,
+        mainClass: 'mfp-img-mobile',
+        image: { verticalFit: true }
+      });
+    }
+
+    /* ===== 유틸: 날짜 변환 ===== */
+    function ymdToIso(v) {
+      if (!v) return null;
+      const s = (v + '').replace(/\//g, '-');
+      if (/^\d{8}$/.test(s)) return s.slice(0,4) + '-' + s.slice(4,6) + '-' + s.slice(6,8);
+      return s.split('T')[0];
+    }
+    function isoToYmd(v) { if (!v) return ''; return (v + '').split('T')[0]; }
+
+    /* ===== 공정 체크박스: 단일 선택 강제(라디오처럼) + 문자값 얻기 ===== */
+    $('#category-group').on('change', 'input[name="category"]', function () {
+      if (this.checked) {
+        $('#category-group input[name="category"]').not(this).prop('checked', false);
+      }
+    });
+    function getSelectedProcsText() {
+      const $chk = $('#category-group input[name="category"]:checked');
+      if ($chk.length === 0) return '';
+      // 체크박스 옆 레이블의 텍스트(한글 명칭) 사용
+      // 구조: <input ...><label class="form-check-label">철거</label>
+      return $chk.closest('.form-check').find('.form-check-label').text();
+    }
+    function setSelectedProcsByText(txt) {
+      $('#category-group input[name="category"]').prop('checked', false);
+      $('#category-group .form-check-label').each(function () {
+        if ($(this).text() === txt) {
+          $(this).closest('.form-check').find('input[name="category"]').prop('checked', true);
+        }
+      });
+    }
+
+    /* ===== FC 이벤트 매핑(서버 → 화면) ===== */
+    function mapServerToEvent(row) {
+      const procs = row.procsTy || '';
+      const pal = TYPE_COLOR[procs] || { bgColor: '#CFE2FF', text: '#000000' };
+      return {
+        id: row.schdulNo,
+        title: row.schdulTitle,
+        start: ymdToIso(row.startDt),
+        end:   ymdToIso(row.endDt),
+        allDay: (row.alldayAt + '') === 'true',
+        backgroundColor: pal.bgColor,
+        textColor: pal.text,
+        extendedProps: {
+          schdulCn: row.schdulCn,
+          procsTy: procs,
+          prjctNo: row.prjctNo
+        }
+      };
+    }
+
+    /* ===== FullCalendar ===== */
+    const calendarEl = document.getElementById('calendar');
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+    	  initialView: 'dayGridMonth',
+    	  height: 'auto',
+    	  selectable: true,
+    	  contentHeight: 'auto',
+    	  expandRows: false,
+    	  handleWindowResize: true,
+    	  fixedWeekCount: false,
+    	  dayMaxEventRows: false,
+    	  headerToolbar: { 
+    		    left: 'prev,next today', 
+    		    center: 'title', 
+    		    right: 'dayGridMonth'   
+    		  },
+    		  
+    		  select: function(info) {
+    			    // FullCalendar의 end는 'exclusive'라서, 실제 표시용으론 하루 빼서 세팅
+    			    const startStr = info.startStr;         // 'YYYY-MM-DD'
+    			    const endExclusive = info.end;          // Date 객체 (exclusive)
+    			    const endInclusive = new Date(endExclusive.getTime() - 86400000); // -1day
+    			    const endStr = endInclusive.toISOString().slice(0, 10); // 'YYYY-MM-DD'
+
+    			    openModalForCreate(startStr, endStr);   // 시작/종료 날짜 채워서 모달 열기
+    			    calendar.unselect();                    // 선택 해제(하이라이트 제거)
+    			  },
+    			  
+    			  
+    		  events: function(fetchInfo, success, failure) {
+    			    $.ajax({
+    			      url: base + '/list',
+    			      method: 'GET',
+    			      data: { prjctNo: prjctNo },
+    			      success: function(list) {
+    			        const mapped = (list || []).map(function(item){ return mapServerToEvent(item); });
+    			        success(mapped);
+    			      },
+    			      error: function() { failure(); }
+    			    });
+    			  },
+    			  dateClick: function(info) { openModalForCreate(info.dateStr); },
+    			  eventClick: function(info) { openModalForDetail(info.event.id); }
+    			});
+    			calendar.render();
+    			
+    			
+
+    /* ===== 모달 모드 전환 ===== */
+    function setModalMode(mode) {
+      if (mode === 'create') {
+        $('#eventModalLabel').text('일정 등록');
+        $btnAdd.show();
+        $btnUpdate.hide().attr('data-fc-event-public-id','');
+        setInputsEnable(true);
+      } else {
+        $('#eventModalLabel').text('일정 상세');
+        $btnAdd.hide();
+        $btnUpdate.show();
+        setInputsEnable(canEdit);
+        if (!canEdit) { $btnUpdate.hide(); }
+      }
+    }
+    function setInputsEnable(flag) {
+      $title.prop('readonly', !flag);
+      $desc.prop('readonly', !flag);
+      $start.prop('disabled', !flag);
+      $end.prop('disabled', !flag);
+      $('input[name="event-color"]').prop('disabled', !flag);
+      $('#category-group input[name="category"]').prop('disabled', !flag);
+    }
+
+    /* ===== 등록 모드 열기 ===== */
+    function openModalForCreate(dateStr) {
+      setModalMode('create');
+      $title.val('');
+      $desc.val('');
+      $start.val(isoToYmd(dateStr));
+      $end.val(isoToYmd(dateStr));
+      setSelectedProcsByText('');
+      $modal.modal('show');
+    }
+
+    /* ===== 상세 모드 열기 ===== */
+    function openModalForDetail(id) {
+      setModalMode('update');
+      $.ajax({
+        url: base + '/detail',
+        method: 'GET',
+        data: { schdulNo: id },
+        success: function(row) {
+          $btnUpdate.attr('data-fc-event-public-id', row.schdulNo);
+          $title.val(row.schdulTitle || '');
+          $desc.val(row.schdulCn || '');
+          $start.val(isoToYmd(ymdToIso(row.startDt)));
+          $end.val(isoToYmd(ymdToIso(row.endDt)));
+          setSelectedProcsByText(row.procsTy || '');
+
+          // 프로젝트 색상 hidden(저장용) 값 보정
+          if (row.backgroundColor) { $hex.val(row.backgroundColor); }
+          $modal.modal('show');
+        },
+        error: function() { alert('상세 조회에 실패했습니다.'); }
+      });
+    }
+
+    /* ===== 등록 ===== */
+    $(document).on('click', '.btn-add-event', function () {
+      const procsTy = getSelectedProcsText();
+      if (!procsTy) { alert('공정을 선택하세요.'); return; }
+      const payload = {
+        schdulTitle: $title.val().trim(),
+        schdulCn: $desc.val().trim(),
+        startDt: $start.val(),
+        endDt: $end.val(),
+        backgroundColor: $hex.val(),       // 공용 캘린더용
+        textColor: '#000000',              // 배경보다 진한 색(가독성)
+        alldayAt: 'true',
+        prjctNo: prjctNo,
+        procsTy: procsTy                   // 문자(한글)로 저장
+        // schdulTy / deptNo 는 서버/SQL에서 고정(11004 / NULL)
+      };
+      if (!payload.schdulTitle) { alert('제목을 입력하세요.'); return; }
+      if (!payload.startDt) { alert('착공 날짜를 선택하세요.'); return; }
+
+      $.ajax({
+        url: base + '/create',
+        method: 'POST',
+        contentType: 'application/json; charset=UTF-8',
+        data: JSON.stringify(payload),
+        success: function(res) {
+          if (res === 'SUCCESS') {
+            $modal.modal('hide');
+            calendar.refetchEvents();
+          } else { alert('등록에 실패했습니다.'); }
+        },
+        error: function(xhr) {
+          alert(xhr.responseText || '등록 중 오류가 발생했습니다.');
+        }
+      });
+    });
+
+    /* ===== 수정 ===== */
+    $(document).on('click', '.btn-update-event', function () {
+      const id = $(this).attr('data-fc-event-public-id');
+      if (!id) { alert('이벤트 식별자가 없습니다.'); return; }
+      const procsTy = getSelectedProcsText();
+      if (!procsTy) { alert('공정을 선택하세요.'); return; }
+
+      const payload = {
+        schdulNo: parseInt(id, 10),
+        schdulTitle: $title.val().trim(),
+        schdulCn: $desc.val().trim(),
+        startDt: $start.val(),
+        endDt: $end.val(),
+        backgroundColor: $hex.val(),   // 공용 캘린더용 저장 유지
+        textColor: '#000000',
+        alldayAt: 'true',
+        procsTy: procsTy
+      };
+
+      $.ajax({
+        url: base + '/update',
+        method: 'POST',
+        contentType: 'application/json; charset=UTF-8',
+        data: JSON.stringify(payload),
+        success: function(res) {
+          if (res === 'SUCCESS') {
+            $modal.modal('hide');
+            calendar.refetchEvents();
+          } else { alert('수정에 실패했습니다.'); }
+        },
+        error: function() { alert('수정 중 오류가 발생했습니다.'); }
+      });
+    });
+
+    /* ===== 삭제(레이아웃 변경 없이 단축키) =====
+       상세 모달이 열린 상태에서 Shift + Delete 로 삭제 */
+    $(document).on('keydown', function(e) {
+      if (e.shiftKey && e.key === 'Delete' && $modal.hasClass('show') && canEdit) {
+        const id = $btnUpdate.attr('data-fc-event-public-id');
+        if (!id) return;
+        if (!confirm('이 일정을 삭제할까요?')) return;
+
+        $.ajax({
+          url: base + '/delete',
+          method: 'POST',
+          contentType: 'application/json; charset=UTF-8',
+          data: JSON.stringify({ schdulNo: parseInt(id, 10) }),
+          success: function(res) {
+            if (res === 'SUCCESS') {
+              $modal.modal('hide');
+              calendar.refetchEvents();
+            } else { alert('삭제에 실패했습니다.'); }
+          },
+          error: function() { alert('삭제 중 오류가 발생했습니다.'); }
+        });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

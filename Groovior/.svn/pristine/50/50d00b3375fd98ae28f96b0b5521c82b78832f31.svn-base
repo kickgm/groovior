@@ -1,0 +1,353 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+</head>
+  <%@ include file="/module/header.jsp" %>
+<style>
+  .table-sm td, .table-sm th {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  td:nth-child(3), th:nth-child(3),
+  td:nth-child(5), th:nth-child(5) {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+      
+<div class="body-wrapper">
+  <div class="container">
+
+    <!-- 상단 헤더 (등록하기 버튼 오른쪽 정렬) -->
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+      <div class="card-body px-4 py-3 d-flex justify-content-between align-items-center">
+        <div>
+          <h4 class="fw-semibold mb-0">인사관리</h4>
+          <nav aria-label="breadcrumb" class="mt-1">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item">
+                <a class="text-muted text-decoration-none" href="/main/index">Home</a>
+              </li>
+              <li class="breadcrumb-item" aria-current="page">Hr</li>
+            </ol>
+          </nav>
+        </div>
+
+        <!-- 오른쪽 끝에 정렬된 버튼 (모달 연결) -->
+        <div class="text-end">
+          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#emp-register-modal">
+            등록하기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 검색영역 -->
+    <div class="row mb-3">
+      <div class="col-md-6 col-lg-5">
+        <input type="text" class="form-control" placeholder="이름으로검색">
+      </div>
+      <div class="col-md-2 col-lg-1">
+        <button class="btn btn-outline-secondary w-100" type="button">검색하기</button>
+      </div>
+    </div>
+<div class="container my-4">
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped table-hover align-middle text-nowrap bg-white">
+      <thead class="table-light">
+        <tr>
+          <th>이름</th>
+          <th>생년월일</th>
+          <th>EMAIL</th>
+          <th>휴대전화</th>
+          <th>주소</th>
+          <th>부서</th>
+          <th>직급</th>
+          <th>입사일</th>
+          <th>은행</th>
+          <th>예금주</th>
+          <th>계좌번호</th>
+          <th>관리</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>홍길동</td>
+          <td>1992-03-15</td>
+          <td>gildong@example.com</td>
+          <td>010-1234-5678</td>
+          <td>서울특별시 강남구 테헤란로 123</td>
+          <td>인사팀</td>
+          <td>대리</td>
+          <td>2021-04-01</td>
+          <td>국민은행</td>
+          <td>홍길동</td>
+          <td>123-4567-890123</td>
+          <td><button class="btn btn-sm btn-outline-primary">수정</button></td>
+        </tr>
+        <tr>
+          <td>김민수</td>
+          <td>1988-11-02</td>
+          <td>minsu.kim@example.com</td>
+          <td>010-9876-5432</td>
+          <td>부산광역시 해운대구 센텀중앙로 45</td>
+          <td>개발팀</td>
+          <td>과장</td>
+          <td>2019-09-16</td>
+          <td>신한은행</td>
+          <td>김민수</td>
+          <td>110-234-567890</td>
+          <td><button class="btn btn-sm btn-outline-primary">수정</button></td>
+        </tr>
+        <tr>
+          <td>이서연</td>
+          <td>1995-07-28</td>
+          <td>seoyeon.lee@example.com</td>
+          <td>010-2222-3333</td>
+          <td>대구광역시 수성구 동대구로 77</td>
+          <td>마케팅팀</td>
+          <td>사원</td>
+          <td>2023-01-09</td>
+          <td>우리은행</td>
+          <td>이서연</td>
+          <td>1002-556-778899</td>
+          <td><button class="btn btn-sm btn-outline-primary">수정</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+
+   <!-- 직원 등록 모달 -->
+    <div id="emp-register-modal" class="modal fade" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-body">
+            <div class="text-center mt-2 mb-4">
+              <span>
+                <img src="${pageContext.request.contextPath }/resources/assets/images/logos/logo.png"
+                     alt="logo"
+                     class="img-fluid d-block mx-auto"
+                     style="max-width:65px;">
+              </span>
+            </div>
+
+            <!-- 직원 등록 Form -->
+            <form class="ps-3 pr-3" action="" method="" name="refrm" id="refrm">
+              <!-- 프로필 이미지 -->
+              <div class="mb-3">
+                <label for="profileImage" class="form-label">프로필 이미지</label>
+                <input class="form-control" type="file" id="profileImage" name="profileImage" accept="image/*">
+              </div>
+
+              <!-- 이름 / 생년월일 -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="empNm">이름</label>
+                  <input class="form-control" type="text" id="empNm" name="empNm" required placeholder="홍길동">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="brdt">생년월일</label>
+                  <input class="form-control" type="date" id="brdt" name="brdt">
+                </div>
+              </div>
+
+              <!-- EMAIL -->
+              <div class="mb-3">
+                <label for="email">EMAIL</label>
+                <input class="form-control" type="email" id="email" name="email" required placeholder="user@example.com">
+              </div>
+
+              <!-- 휴대전화 -->
+              <div class="mb-3">
+                <label for="telNo">휴대전화</label>
+                <input class="form-control" type="text" id="telNo" name="telNo" placeholder="010-1234-5678">
+              </div>
+
+              <!-- 주소 -->
+              <div class="mb-3">
+                <label for="homeAddr">주소</label>
+                <div class="input-group">
+                  <input class="form-control" type="text" id="homeAddr" name="homeAddr" readonly="readonly"  placeholder="주소를 입력해주세요.">
+                  <button type="button" onclick="DaumPostcode()" class="btn btn-secondary">우편번호 찾기</button>
+                </div>
+                <input class="form-control mt-2" type="text" id="homeDaddr" name="homeDaddr" placeholder="상세주소를 입력해주세요.">
+              </div>
+
+              <!-- 사번 -->
+              <!-- <div class="mb-3">
+                <label for="empId">사번</label>
+                <input class="form-control" type="text" id="empId" name="empId" placeholder="사번을 입력해주세요.">
+              </div> -->
+
+              <!-- 부서 / 직급 -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="deptNm">부서</label>
+                  <select class="form-select" id="deptNm" name="deptNm" required>
+                    <option value="">부서를 선택해주세요.</option>
+                    <option value="design">디자인팀</option>
+                    <option value="site">현장팀</option>
+                    <option value="hrm">인사팀</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label for="position">직급</label>
+                  <select class="form-select" id="position" name="position" required>
+                    <option value="">직급을 선택해주세요</option>
+                    <option value="15002">팀장</option>
+                    <option value="15003">주임</option>
+                    <option value="15004">사원</option>
+                    <option value="15005">인턴</option>
+                  </select>                  
+                </div>
+              </div>
+
+              <!-- 입사일 -->
+              <div class="mb-3">
+                <label for="joinDate">입사일</label>
+                <input class="form-control" type="date" id="joinDate" name="joinDate">
+              </div>
+
+              <!-- 은행 / 예금주 -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="bank">은행</label>
+                  <input class="form-control" type="text" id="bank" name="bank" placeholder="은행을 입력해주세요.">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="accountHolder">예금주</label>
+                  <input class="form-control" type="text" id="accountHolder" name="accountHolder" placeholder="예금주를 입력해주세요.">
+                </div>
+              </div>
+
+              <!-- 계좌번호 -->
+              <div class="mb-3">
+                <label for="accountNumber">계좌번호</label>
+                <input class="form-control" type="text" id="accountNumber" name="accountNumber" placeholder="계좌번호를 입력해주세요.">
+              </div>
+
+              <!-- 버튼 -->
+              <div class="d-flex justify-content-between mt-4">
+                <button class="btn btn-danger" type="button" data-bs-dismiss="modal">취소</button>
+                <button class="btn btn-primary" type="button" id="sbt">등록</button>
+              </div>
+            </form>
+            <!-- /직원 등록 Form -->
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /직원 등록 모달 -->
+
+  </div> <!-- /.container -->
+</div> <!-- /.body-wrapper -->
+
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script type="text/javascript">
+
+document.addEventListener("DOMContentLoaded",function(){
+  const sbt = document.querySelector("#sbt");
+
+  const profileImage = document.querySelector("#profileImage")
+
+  profileImage.addEventListener("change",function(event){
+    let file = event.target.files[0]
+
+		//이미지 파일 검증 
+		if(isImageFile(file)){
+			let reader = new FileReader();
+			reader.onload = function(e){
+				profileImage.setAttribute("src", e.target.result);
+			}
+			reader.readAsDataURL(file); 
+		}else{
+			alert("이미지 파일만 올려주세요")
+      event.preventDefault();   // 기본 동작 막기
+      event.stopPropagation();  // 상위 이벤트 전파 중지 (필요할 경우)
+		}
+
+  })
+
+  sbt.addEventListener("click",function(){
+    let refrm = document.refrm;
+	  	let frm = new FormData()
+      let empNm = document.querySelector("#empNm").value;
+      let brdt = document.querySelector("#brdt").value;
+      let email = document.querySelector("#email").value;
+      let homeDaddr = document.querySelector("#homeDaddr").value;
+      for(el of refrm){
+        frm.append(el.name,el.value);
+      }
+      console.log(frm);
+		  fetch("/hr/hrinsert",{
+        method: "POST",
+        body : frm
+      }).then(data=>data.json())
+      .then(data => {
+        console.log(data);
+      })
+  })
+})
+
+//#1_ 이미지 파일인지 체크해주는 메서드
+function isImageFile(file){
+	let ext = file.name.split(".").pop().toLowerCase(); //파일명에서 확장자를 가져옵니다. 
+	return ($.inArray(ext, ["jpg", "jpeg", "gif", "png"]) === -1) ? false : true;
+	
+}
+//#####################################################
+//           DAUM 주소 API (주소 검색)
+//#####################################################
+
+function DaumPostcode() {
+ new daum.Postcode({
+     oncomplete: function(data) {
+         // 팝업에서 검색결과 항목을 클릭했을때 실행할 코드를 작성하는 부분.
+
+         // 각 주소의 노출 규칙에 따라 주소를 조합한다.
+         // 내려오는 변수가 값이 없는 경우엔 공백('')값을 가지므로, 이를 참고하여 분기 한다.
+         var addr = ''; // 주소 변수
+         var extraAddr = ''; // 참고항목 변수
+
+         //사용자가 선택한 주소 타입에 따라 해당 주소 값을 가져온다.
+         if (data.userSelectedType === 'R') { // 사용자가 도로명 주소를 선택했을 경우
+             addr = data.roadAddress;
+         } else { // 사용자가 지번 주소를 선택했을 경우(J)
+             addr = data.jibunAddress;
+         }
+
+         // 우편번호와 주소 정보를 해당 필드에 넣는다.
+         document.getElementById('homeAddr').value = data.zonecode;
+         document.getElementById("homeAddr").value = addr;
+         // 커서를 상세주소 필드로 이동한다.
+         document.getElementById("homeDaddr").focus();
+     }
+ }).open();
+}
+
+
+</script>
+<%@ include file="/module/footerPart.jsp" %>
+</body>

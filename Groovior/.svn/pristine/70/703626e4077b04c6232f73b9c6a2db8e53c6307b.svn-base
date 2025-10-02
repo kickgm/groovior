@@ -1,0 +1,19 @@
+package kr.or.ddit.employee.eApproval.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import kr.or.ddit.vo.ProxySanctnerVO;
+import kr.or.ddit.vo.SanctnDocVO;
+import kr.or.ddit.vo.SanctnLineBkmkVO;
+
+@Mapper
+public interface IeApprovalMapper {
+	public void insertSaveLineEmp(SanctnLineBkmkVO saveLine);
+	public void insertSaveLineEmpList(int bkmkNo, String empNo, int sanctnOrdr);
+	public List<SanctnLineBkmkVO> getSaveLineList(String empNo);
+	public List<SanctnLineBkmkVO> getSaveLineEmp(int saveLineSelect);
+	public void insertSanctnDoc(SanctnDocVO sanctnDoc);
+	public void insertPorxySanctner(ProxySanctnerVO proxySanctner);
+}

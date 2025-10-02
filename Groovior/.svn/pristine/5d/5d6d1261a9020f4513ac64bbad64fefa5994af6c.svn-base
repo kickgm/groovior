@@ -1,0 +1,241 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.functions" prefix="fn" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare - 현장 자료</title>
+  <%@ include file="/module/headPart.jsp" %>
+
+  <style>
+    /* ===== 페이지 전용 스타일 ===== */
+    .page-title { line-height: 1.2; }
+    .meta-muted { color: var(--bs-secondary-color); }
+    .info-grid .label { width: 110px; color: var(--bs-secondary-color); }
+    .info-grid .value { color: var(--bs-body-color); word-break: keep-all; }
+    .divider-thin { height: 1px; background: var(--bs-border-color); margin: .5rem 0 1rem; }
+
+    .team-card .avatar {
+      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+      background: var(--bs-tertiary-bg);
+    }
+    .team-card .person-line { gap: .75rem; }
+    .team-card .name { font-weight: 600; color: var(--bs-body-color); }
+    .team-card .dept { font-size: .875rem; color: var(--bs-secondary-color); }
+
+    /* 배지 톤(Modernize + Bootstrap 5.3) */
+    .badge-design { background: var(--bs-success-bg-subtle); color: var(--bs-success-text); }
+    .badge-field  { background: var(--bs-secondary-bg-subtle); color: var(--bs-secondary-text); }
+
+    /* 다크 모드 보정 */
+    [data-bs-theme='dark'] .meta-muted { color: rgba(255,255,255,.6); }
+    [data-bs-theme='dark'] .badge-design { color: #2bd088; }
+    [data-bs-theme='dark'] .badge-field  { color: #c9cad1; }
+
+    /* 우측 팀 카드 반반 분할 */
+    .team-split { display:flex; flex-direction:column; height:100%; }
+    .team-half  { flex: 1 1 0; min-height:0; overflow:auto; }
+    .team-half + .team-half { border-top: 1px solid var(--bs-border-color); padding-top: .75rem; margin-top: .75rem; }
+    [data-bs-theme='dark'] .team-half + .team-half { border-color: rgba(255,255,255,.15); }
+  </style>
+</head>
+
+<body>
+  <%@ include file="/module/header.jsp" %>
+  <%@ include file="/module/aside.jsp" %>
+
+  <div class="body-wrapper">
+    <div class="container-fluid">
+    
+    
+    <div class="body-wrapper">
+  <div class="container mt-4">
+ 	            <!-- 상단 브레드크럼 (고정 텍스트) -->
+<div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+  <div class="card-body px-4 py-3">
+    <div class="row align-items-center">
+      <div class="col-9">
+        <h4 class="fw-semibold mb-8">프로젝트</h4>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a class="text-muted text-decoration-none" href="/main/dashboard">Home</a>
+            </li>
+            <li class="breadcrumb-item">
+              <a class="text-muted text-decoration-none" href="/project/dashboard">Project</a>
+            </li>
+            <li class="breadcrumb-item" aria-current="page">Info</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+      <!-- ▷ 공통 캐러셀(고정) -->
+      <%@ include file="/WEB-INF/views/project/carousels.jsp" %>
+
+
+        <!-- ===== 상단 타이틀 & 상태 배지 ===== -->
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h3 class="page-title mb-1 d-flex align-items-center gap-2">
+              프로젝트 정보
+              <c:if test="${not empty project.status}">
+                <c:choose>
+                  <c:when test="${project.status == '진행중'}">
+                    <span class="badge bg-primary">진행중</span>
+                  </c:when>
+                  <c:when test="${project.status == '보류'}">
+                    <span class="badge bg-warning text-dark">보류</span>
+                  </c:when>
+                  <c:when test="${project.status == '완료'}">
+                    <span class="badge bg-success">완료</span>
+                  </c:when>
+                  <c:otherwise>
+                    <span class="badge bg-secondary">${project.status}</span>
+                  </c:otherwise>
+                </c:choose>
+              </c:if>
+            </h3>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a href="/projects/edit?projectId=${project.id}" class="btn btn-outline-primary btn">수정</a>
+          </div>
+        </div>
+
+        <!-- ===== 2-컬럼(50:50) ===== -->
+        <div class="row g-3 mt-1">
+          <!-- 좌측 50 : 프로젝트 기본정보 -->
+          <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h5 class="mb-0">프로젝트 기본정보</h5>
+                  <span class="badge rounded-pill bg-light text-muted">상세 조회</span>
+                </div>
+
+                <div class="info-grid">
+                  <!-- 현장명, 현장주소 -->
+                  <div class="mb-3 d-flex">
+                    <div class="label">현장명</div>
+                    <div class="value">${project.siteName}</div>
+                  </div>
+                  <div class="mb-3 d-flex">
+                    <div class="label">현장주소</div>
+                    <div class="value">
+                      <c:choose>
+                        <c:when test="${not empty project.siteAddress}">${project.siteAddress}</c:when>
+                        <c:otherwise><span class="text-muted">등록된 주소 없음</span></c:otherwise>
+                      </c:choose>
+                    </div>
+                  </div>
+
+                  <!-- 고객명, 고객연락처 -->
+                  <div class="mb-3 d-flex">
+                    <div class="label">고객명</div>
+                    <div class="value"><c:out value="${project.clientName}" default="-" /></div>
+                  </div>
+                  <div class="mb-3 d-flex">
+                    <div class="label">고객연락처</div>
+                    <div class="value">
+                      <c:choose>
+                        <c:when test="${not empty project.clientPhone}">${project.clientPhone}</c:when>
+                        <c:otherwise><span class="text-muted">미등록</span></c:otherwise>
+                      </c:choose>
+                    </div>
+                  </div>
+
+                  <!-- 착공/마감 -->
+                  <div class="mb-3 d-flex">
+                    <div class="label">착공기간</div>
+                    <div class="value"><fmt:formatDate value="${project.startDate}" pattern="yyyy.MM.dd (E)" /></div>
+                  </div>
+                  <div class="mb-0 d-flex">
+                    <div class="label">마감기간</div>
+                    <div class="value"><fmt:formatDate value="${project.endDate}" pattern="yyyy.MM.dd (E)" /></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측 50 : 팀 구성(디자인/현장 50:50) -->
+          <div class="col-12 col-lg-6">
+            <div class="card team-card border-0 shadow-sm rounded-3 h-100">
+              <div class="card-body team-split">
+
+                <!-- 상단 50% : 디자인팀 -->
+                <div class="team-half">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0">디자인팀</h6>
+                    <span class="badge badge-design">DESIGN</span>
+                  </div>
+
+                  <c:choose>
+                    <c:when test="${not empty designTeamMembers}">
+                      <div class="vstack gap-2">
+                        <c:forEach var="m" items="${designTeamMembers}">
+                          <div class="d-flex align-items-center person-line">
+                            <img src="${empty m.photoUrl ? pageContext.request.contextPath + '/resources/assets/images/profile/default-avatar.png' : m.photoUrl}"
+                                 alt="프로필" class="avatar border" />
+                            <div>
+                              <div class="name">${m.name}</div>
+                              <div class="dept">${m.dept}</div>
+                            </div>
+                          </div>
+                        </c:forEach>
+                      </div>
+                    </c:when>
+                    <c:otherwise>
+                      <div class="text-muted small">등록된 디자인팀 인원이 없습니다.</div>
+                    </c:otherwise>
+                  </c:choose>
+                </div>
+
+                <!-- 하단 50% : 현장팀 -->
+                <div class="team-half">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0">현장팀</h6>
+                    <span class="badge badge-field">FIELD</span>
+                  </div>
+
+                  <c:choose>
+                    <c:when test="${not empty fieldTeamMembers}">
+                      <div class="vstack gap-2">
+                        <c:forEach var="m" items="${fieldTeamMembers}">
+                          <div class="d-flex align-items-center person-line">
+                            <img src="${empty m.photoUrl ? pageContext.request.contextPath + '/resources/assets/images/profile/default-avatar.png' : m.photoUrl}"
+                                 alt="프로필" class="avatar border" />
+                            <div>
+                              <div class="name">${m.name}</div>
+                              <div class="dept">${m.dept}</div>
+                            </div>
+                          </div>
+                        </c:forEach>
+                      </div>
+                    </c:when>
+                    <c:otherwise>
+                      <div class="text-muted small">등록된 현장팀 인원이 없습니다.</div>
+                    </c:otherwise>
+                  </c:choose>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /row -->
+
+      </div><!-- /.container -->
+    </div><!-- /.container-fluid -->
+  </div><!-- /.body-wrapper -->
+
+  <%@ include file="/module/footerPart.jsp" %>
+</body>
+</html>

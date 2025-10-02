@@ -1,0 +1,130 @@
+package kr.or.ddit.common.chatting.service;
+
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.reactive.function.BodyInserters;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import kr.or.ddit.vo.CustomUser;
+
+@Service
+public class GooroomeeServiceImpl implements IGooroomeeService{
+
+	  private final WebClient client;                                  // WebClient 인스턴스
+	  private final ObjectMapper om = new ObjectMapper();              // JSON 파서
+
+	  public GooroomeeServiceImpl(
+	      @Value("${gooroomee.api.base-url}") String baseUrl,          // Base URL 주입
+	      @Value("${gooroomee.api.token}") String token                // 인증 토큰 주입
+	  ) {
+	    this.client = WebClient.builder()
+	        .baseUrl(baseUrl)                                          // https://openapi.gooroomee.com
+	        .defaultHeader(HttpHeaders.CONTENT_TYPE,
+	            MediaType.APPLICATION_FORM_URLENCODED_VALUE + "; charset=UTF-8") // 문서 요구사항
+	        .defaultHeader("X-GRM-AuthToken", token)                    // 인증 헤더 추가
+	        .build();
+	  }
+
+	  // 1) 방 생성: title/callType만 최소로 사용 (SFU 권장)
+	  public String createRoom(String title) throws Exception {
+		    MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+		    form.add("roomTitle", title);
+		    form.add("callType", "SFU");
+		    form.add("layoutType", "4");
+		    // 필요시 정책에 맞게 기본값 추가 (오류 회피용)
+		    form.add("maxJoinCount", "8");
+		    form.add("durationMinutes", "120");
+
+		    String body = client.post().uri("/api/v1/room")
+		        .body(BodyInserters.fromFormData(form))
+		        .retrieve().bodyToMono(String.class)
+		        .block();
+
+		    JsonNode json = om.readTree(body);
+		    String code = json.path("resultCode").asText("");
+		    if (!"GRM_200".equals(code)) {
+		      throw new IllegalStateException("구루미 방 생성 실패 resultCode=" + code + " raw=" + body);
+		    }
+
+		    String roomId = json.path("result").path("roomId").asText(null);
+		    if (isBlank(roomId)) roomId = json.path("data").path("roomId").asText(null);
+		    if (isBlank(roomId)) roomId = json.path("data").path("room").path("roomId").asText(null);
+		    if (isBlank(roomId)) throw new IllegalStateException("roomId 파싱 실패 raw=" + body);
+
+		    return roomId;
+		  }
+
+		  public String getJoinUrl(String roomId, String username) throws Exception {
+		    MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+		    form.add("roomId", roomId);
+		    // 계정/문서별 차이 커버
+		    form.add("username", username);
+		    form.add("userName", username);
+
+		    String body = client.post().uri("/api/v1/room/user/otp/url")
+		        .body(BodyInserters.fromFormData(form))
+		        .retrieve().bodyToMono(String.class)
+		        .block();
+
+		    JsonNode json = om.readTree(body);
+		    String code = json.path("resultCode").asText("");
+		    if (!"GRM_200".equals(code)) {
+		      throw new IllegalStateException("구루미 OTP 실패 resultCode=" + code + " raw=" + body);
+		    }
+
+		    String url = json.path("result").path("url").asText(null);
+		    if (isBlank(url)) url = json.path("data").path("url").asText(null);
+		    if (isBlank(url)) url = json.path("data").path("otpUrl").asText(null);
+		    if (isBlank(url)) throw new IllegalStateException("OTP url 파싱 실패 raw=" + body);
+
+		    return url;
+		  }
+
+		  private static boolean isBlank(String s){ return s==null || s.isBlank(); }
+		  
+		  @GetMapping("/join")
+		  public ResponseEntity<?> join(@RequestParam("roomNo") String roomNo,
+		                                @AuthenticationPrincipal CustomUser user) {
+		    try {
+		      if (roomNo == null || roomNo.isBlank()) {
+		        return ResponseEntity.badRequest().body(Map.of("error", "roomNo is required"));
+		      }
+
+		      String roomId = binding.computeIfAbsent(roomNo, key -> {
+		        try { return service.createRoom("Chat " + key); }
+		        catch (Exception e) { throw new RuntimeException(e); }
+		      });
+
+		      String username  = (user != null && user.getMember() != null) ? user.getMember().getEmpNm() : "Guest";
+		      String apiUserId = (user != null && user.getMember() != null) ? user.getMember().getEmpNo() : "0";
+
+		      // ⭐ 여기서 '클릭할 때마다' 새 OTP URL 발급
+		      String joinUrl = service.getJoinUrl(roomId, username, apiUserId, "USER", true);
+
+		      // 302 리다이렉트 → 구루미 입장
+		      return ResponseEntity.status(HttpStatus.FOUND)
+		        .header("Location", joinUrl)
+		        .build();
+
+		    } catch (Exception e) {
+		      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+		        .body(Map.of("error", e.getMessage()));
+		    }
+		  }
+
+		  
+		  
+		}

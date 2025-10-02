@@ -1,0 +1,73 @@
+package kr.or.ddit.common.chatting.service;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.reactive.function.BodyInserters;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+@Service
+public class GooroomeeServiceImpl implements IGooroomeeService{
+
+	  private final WebClient client;                                  // WebClient 인스턴스
+	  private final ObjectMapper om = new ObjectMapper();              // JSON 파서
+
+	  public GooroomeeServiceImpl(
+	      @Value("${gooroomee.api.base-url}") String baseUrl,          // Base URL 주입
+	      @Value("${gooroomee.api.token}") String token                // 인증 토큰 주입
+	  ) {
+	    this.client = WebClient.builder()
+	        .baseUrl(baseUrl)                                          // https://openapi.gooroomee.com
+	        .defaultHeader(HttpHeaders.CONTENT_TYPE,
+	            MediaType.APPLICATION_FORM_URLENCODED_VALUE + "; charset=UTF-8") // 문서 요구사항
+	        .defaultHeader("X-GRM-AuthToken", token)                    // 인증 헤더 추가
+	        .build();
+	  }
+
+	  // 1) 방 생성: title/callType만 최소로 사용 (SFU 권장)
+	  public String createRoom(String title) throws Exception {
+	    MultiValueMap<String, String> form = new LinkedMultiValueMap<>(); // 폼 데이터
+	    form.add("roomTitle", title);                                     // 방 제목
+	    form.add("callType", "SFU");                                      // P2P|MIXING|SFU 중 선택 (SFU 추천) :contentReference[oaicite:3]{index=3}
+	    form.add("layoutType", "4");                                      // 4분할 레이아웃 예시
+
+	    String body = client.post().uri("/api/v1/room")                   // 방 생성 엔드포인트
+	        .body(BodyInserters.fromFormData(form))
+	        .retrieve().bodyToMono(String.class).block();
+
+	    JsonNode json = om.readTree(body);                                // 응답 JSON 파싱
+	    // 응답 스키마는 계정/권한에 따라 result|data 키가 다를 수 있어 안전하게 탐색
+	    String roomId = json.path("result").path("roomId").asText();      
+	    if (roomId == null || roomId.isBlank()) {
+	      roomId = json.path("data").path("roomId").asText();             // 대체 경로 탐색
+	    }
+	    return roomId;                                                    // roomId 반환
+	  }
+
+	  // 2) 참가 URL(OTP) 발급
+	  public String getJoinUrl(String roomId, String username) throws Exception {
+	    MultiValueMap<String, String> form = new LinkedMultiValueMap<>();// 폼 데이터
+	    form.add("roomId", roomId);                                       // 생성된 방 ID
+	    form.add("username", username);                                   // 표기될 참가자 이름
+	    // 필요시 roleId/apiUserId/ignorePasswd 추가 가능. :contentReference[oaicite:4]{index=4}
+
+	    String body = client.post().uri("/api/v1/room/user/otp/url")      // 참가 URL 발급
+	        .body(BodyInserters.fromFormData(form))
+	        .retrieve().bodyToMono(String.class).block();
+
+	    JsonNode json = om.readTree(body);                                // 응답 JSON 파싱
+	    String url = json.path("result").path("url").asText();            // URL 추출(일반적으로 result.url)
+	    if (url == null || url.isBlank()) {
+	      url = json.path("data").path("url").asText();                   // 대체 경로 탐색
+	    }
+	    return url;                                                       // 참가 URL 반환
+	  }
+	
+	
+}

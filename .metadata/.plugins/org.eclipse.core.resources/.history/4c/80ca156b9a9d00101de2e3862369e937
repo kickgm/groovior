@@ -1,0 +1,36 @@
+package kr.or.ddit.common.chatting.controller;
+
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequiredArgsConstructor
+class GooroomeeSelfTestController {
+  private final WebClient wc;
+  public GooroomeeSelfTestController(
+      @Value("${gooroomee.api.base-url}") String base,
+      @Value("${gooroomee.api.token}") String token) {
+    this.wc = WebClient.builder()
+      .baseUrl(base)
+      .defaultHeaders(h -> {
+        h.add("X-GRM-AuthToken", token);      // 문서 표기
+      })
+      .build();
+  }
+
+  @GetMapping("/api/selftest")
+  public Map<String,Object> selftest() {
+    Map<String,Object> list = wc.get().uri("/api/v1/room/list?limit=1")
+      .retrieve()
+      .bodyToMono(new org.springframework.core.ParameterizedTypeReference<Map<String,Object>>(){})
+      .block();
+    return Map.of("ok", true, "base", wc, "listSample", list);
+  }
+}

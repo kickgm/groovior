@@ -1,0 +1,10 @@
+package kr.or.ddit.manager.hrManagement.mapper;
+
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface IHrManagementMapper {
+
+	public int selectEmpNo();
+
+}

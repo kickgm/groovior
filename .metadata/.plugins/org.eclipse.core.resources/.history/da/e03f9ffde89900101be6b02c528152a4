@@ -1,0 +1,278 @@
+package kr.or.ddit.common.chatting.controller;
+
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.security.Principal;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import javax.imageio.ImageIO;
+
+import org.imgscalr.Scalr;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.handler.annotation.DestinationVariable;
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+
+import kr.or.ddit.ServiceResult;
+import kr.or.ddit.common.chatting.dto.ChatRoomListDTO;
+import kr.or.ddit.common.chatting.service.IChatService;
+import kr.or.ddit.vo.ChatMessageVO;
+import kr.or.ddit.vo.ChattingVO;
+import kr.or.ddit.vo.CustomUser;
+import kr.or.ddit.vo.EmpVO;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+
+
+
+@Slf4j
+@Controller
+@RequiredArgsConstructor
+public class ChatController {
+
+  
+  @Autowired
+  private final IChatService chatService; // 메시지 저장/조회
+
+  @Value("${kr.or.ddit.upload.path}")
+  private String uploadRoot;
+  
+
+  @MessageMapping("/send/rooms") // 클라: /pub/send
+  public void send(Principal principal, ChatMessageVO payload) {
+	  //log.info("no" + no);
+	log.info("📩 @MessageMapping 실행됨");	  
+    log.info("RCV payload={}", payload);
+    int roomNo = payload.getChatRoomNo() > 0 ? payload.getChatRoomNo() : 0;
+    if (roomNo == 0) return; // 방 번호 필수
+    
+    
+    Authentication auth = (Authentication) principal;
+    CustomUser user = (CustomUser) auth.getPrincipal();
+    EmpVO empvo = user.getMember();
+	
+    // 서버가 확정
+    payload.setEmpNo(empvo.getEmpNo());
+    payload.setMsgWrtDt(new Date());
+    payload.setEmpNm(empvo.getEmpNm());
+    // DB 저장
+    chatService.saveMessage(payload);
+  }
+
+  // 히스토리 로딩 (프론트가 방 클릭 시 호출)
+  @GetMapping("/chat/messages/{roomNo}")
+  @ResponseBody
+  public List<ChatMessageVO> history(@PathVariable int roomNo,
+                                     @RequestParam(required=false) Long cursor,
+                                     @RequestParam(defaultValue="50") int size,
+                                     Authentication auth) {
+
+      // (권장) 방 멤버인지 확인
+	  CustomUser cu = (CustomUser) auth.getPrincipal();
+	  String empNo = cu.getMember().getEmpNo();
+      if (!chatService.isMember(roomNo, empNo)) {
+          throw new ResponseStatusException(HttpStatus.FORBIDDEN, "방 멤버가 아닙니다.");
+      }
+
+      return chatService.loadMessages(roomNo, cursor, size);
+  }
+  
+  @GetMapping("/test/chat")
+  public String chatTest() {
+	  return "chat";
+  }
+ 
+  @ResponseBody
+  @GetMapping("/chat/users")
+  public ResponseEntity<List<EmpVO>> chatUsers(@RequestParam(defaultValue = "0") int page) {
+	  Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+	  CustomUser user = (CustomUser) authentication.getPrincipal();
+	  EmpVO empUser = user.getMember();
+	  
+	  List<EmpVO> users = chatService.getUsers(empUser.getEmpNo());
+	return new ResponseEntity<List<EmpVO>>(users,HttpStatus.OK);
+  }
+  
+  @ResponseBody
+  @PostMapping("/chat/roomCreateP")
+  public ResponseEntity<Map<String, Object>> chatCreate(@RequestBody Map<String, String> empMap){
+	  Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		  if (authentication == null || !(authentication.getPrincipal() instanceof CustomUser)) {
+		      throw new IllegalStateException("로그인 사용자가 없습니다.");
+		  }
+		  
+
+	  CustomUser user = (CustomUser) authentication.getPrincipal();
+	  EmpVO emp = user.getMember();
+	  Map<String, Object> paramMap = new HashMap<>();
+	  ChattingVO chatroomVO = new ChattingVO();
+	  
+	  paramMap.put("me", emp.getEmpNo());
+	  paramMap.put("empNo", empMap.get("empNo"));
+	  paramMap.put("empNm", empMap.get("empNm"));
+	  paramMap.put("targetNm", empMap.get("empNm"));
+	  chatroomVO = chatService.selectRoom(paramMap);
+//	  ServiceResult result = null;
+	  if(chatroomVO == null) {
+		  chatService.createRoomP(paramMap);
+		  paramMap.put("result", paramMap.get("chatRoomNo"));
+	  }else {
+		  paramMap.put("result", String.valueOf(chatroomVO.getChatRoomNo()));		  
+	  }
+	  return new ResponseEntity<Map<String,Object>>(paramMap,HttpStatus.OK);
+  }
+  
+  @GetMapping("/chat/roomsList")
+  @ResponseBody
+  public ResponseEntity<List<ChatRoomListDTO>> myRooms(Authentication auth) {
+      CustomUser user = (CustomUser) auth.getPrincipal();
+      String empNo = user.getMember().getEmpNo();
+      List<ChatRoomListDTO> roomList = null;
+      roomList = chatService.listMyRooms(empNo);
+      return new ResponseEntity<List<ChatRoomListDTO>>(roomList,HttpStatus.OK);
+  }
+  
+  @PostMapping("/chat/rooms/{roomNo}/read")                               // 읽음 보고용 REST 엔드포인트
+  @ResponseBody                                                             // JSON 응답
+  public Map<String, Object> markRead(                                      // 간단한 Map으로 응답
+          @PathVariable int roomNo,                                         // 경로에서 방 번호 받기
+          @RequestParam long lastMsgNo,                                     // 쿼리스트링으로 마지막 메시지 번호 받기
+          Authentication auth                                               // 로그인 사용자 정보
+  ) {
+      CustomUser cu = (CustomUser) auth.getPrincipal();                     // 시큐리티에서 커스텀 유저 꺼내기
+      String empNo = cu.getMember().getEmpNo();                             // 내 사번 추출
+
+      int updated = chatService.updateLastRead(roomNo, empNo, lastMsgNo);   // 서비스 호출로 LAST_MSG_NO 상향 갱신
+
+      Map<String, Object> res = new HashMap<>();                            // 응답 JSON 구성
+      res.put("ok", true);                                                  // 성공 플래그
+      res.put("roomNo", roomNo);                                            // 확인용 방 번호
+      res.put("lastReadMsgNo", lastMsgNo);                                  // 저장된 마지막 읽음 번호
+      res.put("updated", updated);                                          // 갱신된 행 수(1 기대)
+      return res;                                                           // 프론트로 반환
+  }
+  
+  
+  @PostMapping("/chat/roomCreateG")
+  @ResponseBody
+  public ResponseEntity<Map<String, Object>> createGroup(@RequestBody ChattingVO chatvo,
+                                                         Authentication auth) {
+      CustomUser cu = (CustomUser) auth.getPrincipal();
+      String myEmpNo = cu.getMember().getEmpNo();
+
+      // 여기서 service 호출
+      int roomNo = chatService.createRoomG(chatvo.getChatRoomNm(), myEmpNo, chatvo.getMemberEmpNos());
+
+      Map<String,Object> res = new HashMap<>();
+      res.put("result", roomNo);
+      res.put("roomNm", chatvo.getChatRoomNm());
+      res.put("chatRoomTy", "G");
+      return ResponseEntity.ok(res);
+  }
+  
+  @PostMapping("/chat/upload")
+  @ResponseBody
+  public List<AttachmentDto> uploadToChat(
+          @RequestParam("files") List<MultipartFile> files,
+          @RequestParam("roomNo") String roomNo
+  ) throws IOException {
+
+      List<AttachmentDto> result = new ArrayList()<>;
+
+      // yyyy/MM/dd 날짜 폴더
+      String todayPath = new SimpleDateFormat("yyyy/MM/dd").format(new Date());
+      File dir = new File(uploadRoot, todayPath);
+      if (!dir.exists()) dir.mkdirs();
+
+      for (MultipartFile mf : files) {
+          if (mf == null || mf.isEmpty()) continue;
+
+          // 원본 이름/확장자
+          String original = mf.getOriginalFilename();
+          if (original == null || original.isBlank()) original = "file";
+          String ext = "";
+          int dot = original.lastIndexOf('.');
+          if (dot >= 0 && dot < original.length() - 1) ext = original.substring(dot + 1);
+
+          // 저장 파일명: UUID.ext
+          String saveName = UUID.randomUUID().toString().replace("-", "") + (ext.isEmpty() ? "" : "." + ext);
+          File dest = new File(dir, saveName);
+          mf.transferTo(dest); // 저장 끝
+
+          // 메타
+          String contentType = mf.getContentType();
+          if (contentType == null || contentType.isBlank()) contentType = "application/octet-stream";
+          boolean image = contentType.startsWith("image/");
+
+          // 정적 URL (WebMvc 리소스핸들러로 노출)
+          String url = ("/files/chat/" + todayPath + "/" + saveName).replace("\\", "/");
+          String thumbUrl = null;
+
+          // 이미지면 320px 썸네일(s_*) 생성
+          if (image) {
+              File thumbFile = new File(dir, "s_" + saveName);
+              try (InputStream in = new FileInputStream(dest)) {
+                  BufferedImage img = ImageIO.read(in);
+                  if (img != null && img.getWidth() > 0) {
+                	  
+              		BufferedImage sourceImg = ImageIO.read(new File(uploadPath + savedPath , savedName));
+
+            		BufferedImage destImg = Scalr.resize(img, Scalr.Method.AUTOMATIC, Scalr.Mode.FIT_TO_HEIGHT,100);
+            		String thumnailName = "/files/chat/" + todayPath + File.separator + "s_" + saveName;
+            		File newFile = new File(thumnailName);
+            		String formatName = saveName.substring(saveName.lastIndexOf(".") + 1);
+            		ImageIO.write(destImg, formatName.toUpperCase(), newFile);                	  
+
+                  }
+              } catch (Exception ignore) { /* 썸네일 실패해도 지나감 */ }
+          }
+
+          // 프론트가 바로 쓰는 DTO
+          AttachmentDto dto = new AttachmentDto();
+          dto.fileName = original;
+          dto.size = dest.length();
+          dto.contentType = contentType;
+          dto.url = url;
+          dto.thumbUrl = thumbUrl;
+          dto.image = image;
+          result.add(dto);
+      }
+      return result;
+  }
+  
+  public static class AttachmentDto {
+	    public String fileName;
+	    public long   size;
+	    public String contentType;
+	    public String url;
+	    public String thumbUrl; // 이미지 아니면 null
+	    public boolean image;   // 이미지 여부
+	}
+  
+}

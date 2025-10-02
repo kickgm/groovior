@@ -1,0 +1,15 @@
+package kr.or.ddit.manager.admat.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import kr.or.ddit.manager.admat.mapper.IAdmatMapper;
+
+@Service
+public class AdmatServiceImpl implements IAdmatService{
+
+	
+	@Autowired
+	private IAdmatMapper admatMapper;
+	
+}

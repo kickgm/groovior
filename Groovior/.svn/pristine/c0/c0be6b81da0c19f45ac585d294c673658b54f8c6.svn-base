@@ -1,0 +1,471 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c"%>
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+
+  <!-- Magnific Popup CSS (필수) -->
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/assets/libs/magnific-popup/dist/magnific-popup.css"/>
+
+  <style>
+    /* ====== 캘린더 컴팩트 타이포 ====== */
+    .fc-compact .fc-toolbar-title { font-size: 1rem; }
+    .fc-compact .fc-header-toolbar { margin-bottom: .5rem; }
+    .fc .fc-daygrid-day-number { font-size: .85rem; }
+    .fc .fc-daygrid-event { font-size: .75rem; padding: 0 .25rem; }
+
+    /* ====== 내부 스크롤 제거 + 사이즈 ====== */
+    #calendar { min-height: 560px; }
+    @media (max-width: 1199.98px) {
+      #calendar { min-height: 480px; }
+    }
+    #calendar .fc-scroller,
+    #calendar .fc-scroller-harness {
+      max-height: none !important;
+      overflow: visible !important;
+    }
+
+    /* 색상 팔레트 스와치 */
+    .color-swatch {
+      width: 28px; height: 28px;
+      border-radius: 9999px; display: inline-block;
+      border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15);
+      cursor: pointer;
+    }
+    .color-swatch[data-hex] { background-color: var(--swatch, #ddd); }
+    .btn-check:checked + .color-swatch {
+      box-shadow: 0 0 0 2px var(--bs-primary), 0 0 0 1px rgba(0,0,0,.15);
+    }
+    .btn-check:focus + .color-swatch {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+
+<%@ include file="/module/header.jsp" %>
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+
+<div class="body-wrapper">
+  <div class="container-fluid">
+
+    <div class="body-wrapper">
+      <div class="container">
+        <%@ include file="/WEB-INF/views/project/carousels.jsp" %>
+      </div>
+    </div>
+
+    <!-- 본문 2단: 왼쪽 캘린더 / 오른쪽 현장사진 -->
+    <div class="row g-3 mt-3 align-items-stretch">
+
+      <!-- 캘린더 -->
+      <div class="col-12 col-lg-8">
+        <div class="card shadow-sm h-100">
+          <div class="card-header py-2 d-flex align-items-center justify-content-between">
+            <h6 class="mb-0">프로젝트 캘린더</h6>
+          </div>
+          <div class="card-body py-2 app-calendar">
+            <div id="calendar" class="fc-compact"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 현장사진 위젯 -->
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header py-2 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="ti ti-camera"></i><span class="fw-semibold">현장사진</span>
+            </div>
+            <div class="btn-group">
+              <a class="btn btn-sm btn-outline-primary" href="<c:url value='/project/photos/upload.do'/>">업로드</a>
+              <a class="btn btn-sm btn-outline-secondary" href="<c:url value='/project/photos/list.do'/>">더보기</a>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <!-- overlay 효과를 위해 el-element-overlay 클래스 필요 -->
+            <div class="row g-2 el-element-overlay">
+              <c:choose>
+                <%-- 1) 실제 데이터가 있을 때 --%>
+                <c:when test="${not empty photoList}">
+                  <c:forEach var="p" items="${photoList}" end="7">
+                    <c:url var="viewUrl" value="/project/photos/view.do">
+                      <c:param name="id" value="${p.id}" />
+                    </c:url>
+                    <c:choose>
+                      <c:when test="${not empty p.thumbUrl}">
+                        <c:set var="thumbUrl" value="${p.thumbUrl}" />
+                      </c:when>
+                      <c:otherwise>
+                        <c:url var="thumbUrl" value="/resources/assets/images/photos/현장1.jpg" />
+                      </c:otherwise>
+                    </c:choose>
+
+                    <div class="col-6">
+                      <div class="card overflow-hidden shadow-none border-0">
+                        <div class="el-card-item pb-2">
+                          <div class="el-card-avatar el-overlay-1 w-100 overflow-hidden position-relative text-center mb-2">
+                            <!-- 이미지를 앵커로 감싸 팝업 트리거 -->
+                            <a class="image-popup-vertical-fit" href="${thumbUrl}" title="${p.title}">
+                              <img src="${thumbUrl}" alt="${p.title}" class="d-block w-100" style="aspect-ratio:1/1; object-fit:cover;" />
+                            </a>
+                            <div class="el-overlay w-100 overflow-hidden">
+                              <ul class="list-style-none el-info text-white text-uppercase d-inline-block p-0">
+                                <li class="el-item d-inline-block my-0 mx-1">
+                                  <a class="btn default btn-outline image-popup-vertical-fit el-link text-white border-white"
+                                     href="${thumbUrl}" title="${p.title}">
+                                    <i class="ti ti-search"></i>
+                                  </a>
+                                </li>
+                                <li class="el-item d-inline-block my-0 mx-1">
+                                  <a class="btn default btn-outline el-link text-white border-white"
+                                     href="${viewUrl}" title="자세히 보기">
+                                    <i class="ti ti-link"></i>
+                                  </a>
+                                </li>
+                              </ul>
+                            </div>
+                          </div>
+
+                          <div class="el-card-content text-center">
+                            <h6 class="mb-0 card-title text-truncate">${p.title}</h6>
+                            <p class="card-subtitle small text-muted mb-0">${p.takenDate}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </c:forEach>
+                </c:when>
+
+                <%-- 2) 데이터가 없을 때: 가데이터 6장 --%>
+                <c:otherwise>
+                  <c:url var="listUrl" value="/project/photos/list.do" />
+                  <c:url var="ph1" value="/resources/assets/images/photos/현장1.jpg" />
+                  <c:url var="ph2" value="/resources/assets/images/photos/현장2.jpg" />
+                  <c:url var="ph3" value="/resources/assets/images/photos/현장3.jpg" />
+                  <c:url var="ph4" value="/resources/assets/images/photos/현장4.jpg" />
+                  <c:url var="ph5" value="/resources/assets/images/photos/현장5.jpg" />
+                  <c:url var="ph6" value="/resources/assets/images/photos/현장6.jpg" />
+
+                  <!-- 카드 1 -->
+                  <div class="col-6">
+                    <div class="card overflow-hidden shadow-none border-0">
+                      <div class="el-card-item pb-2">
+                        <div class="el-card-avatar el-overlay-1 w-100 overflow-hidden position-relative text-center mb-2">
+                          <a class="image-popup-vertical-fit" href="${ph1}" title="목공사">
+                            <img src="${ph1}" alt="2025년 8월 10일" class="d-block w-100" style="aspect-ratio:1/1; object-fit:cover;" />
+                          </a>
+                          <div class="el-overlay w-100 overflow-hidden">
+                            <ul class="list-style-none el-info text-white text-uppercase d-inline-block p-0">
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline image-popup-vertical-fit el-link text-white border-white"
+                                   href="${ph1}" title="목공사"><i class="ti ti-search"></i></a>
+                              </li>
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline el-link text-white border-white"
+                                   href="${listUrl}" title="사진 더보기"><i class="ti ti-link"></i></a>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                        <div class="el-card-content text-center">
+                          <h6 class="mb-0 card-title text-truncate">2025년 8월 10일</h6>
+                          <p class="card-subtitle small text-muted mb-0">목공사</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 카드 2 -->
+                  <div class="col-6">
+                    <div class="card overflow-hidden shadow-none border-0">
+                      <div class="el-card-item pb-2">
+                        <div class="el-card-avatar el-overlay-1 w-100 overflow-hidden position-relative text-center mb-2">
+                          <a class="image-popup-vertical-fit" href="${ph2}" title="목공사 시작">
+                            <img src="${ph2}" alt="2025년 8월 9일" class="d-block w-100" style="aspect-ratio:1/1; object-fit:cover;" />
+                          </a>
+                          <div class="el-overlay w-100 overflow-hidden">
+                            <ul class="list-style-none el-info text-white text-uppercase d-inline-block p-0">
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline image-popup-vertical-fit el-link text-white border-white"
+                                   href="${ph2}" title="목공사 시작"><i class="ti ti-search"></i></a>
+                              </li>
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline el-link text-white border-white"
+                                   href="${listUrl}" title="사진 더보기"><i class="ti ti-link"></i></a>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                        <div class="el-card-content text-center">
+                          <h6 class="mb-0 card-title text-truncate">2025년 8월 9일</h6>
+                          <p class="card-subtitle small text-muted mb-0">목공사 시작</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 카드 3 -->
+                  <div class="col-6">
+                    <div class="card overflow-hidden shadow-none border-0">
+                      <div class="el-card-item pb-2">
+                        <div class="el-card-avatar el-overlay-1 w-100 overflow-hidden position-relative text-center mb-2">
+                          <a class="image-popup-vertical-fit" href="${ph3}" title="타일 싱크대 제작 설치">
+                            <img src="${ph3}" alt="2025년 8월 8일" class="d-block w-100" style="aspect-ratio:1/1; object-fit:cover;" />
+                          </a>
+                          <div class="el-overlay w-100 overflow-hidden">
+                            <ul class="list-style-none el-info text-white text-uppercase d-inline-block p-0">
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline image-popup-vertical-fit el-link text-white border-white"
+                                   href="${ph3}" title="타일 싱크대 제작 설치"><i class="ti ti-search"></i></a>
+                              </li>
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline el-link text-white border-white"
+                                   href="${listUrl}" title="사진 더보기"><i class="ti ti-link"></i></a>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                        <div class="el-card-content text-center">
+                          <h6 class="mb-0 card-title text-truncate">2025년 8월 8일</h6>
+                          <p class="card-subtitle small text-muted mb-0">타일 싱크대 제작 설치</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 카드 4 -->
+                  <div class="col-6">
+                    <div class="card overflow-hidden shadow-none border-0">
+                      <div class="el-card-item pb-2">
+                        <div class="el-card-avatar el-overlay-1 w-100 overflow-hidden position-relative text-center mb-2">
+                          <a class="image-popup-vertical-fit" href="${ph4}" title="목공사">
+                            <img src="${ph4}" alt="2025년 8월 7일" class="d-block w-100" style="aspect-ratio:1/1; object-fit:cover;" />
+                          </a>
+                          <div class="el-overlay w-100 overflow-hidden">
+                            <ul class="list-style-none el-info text-white text-uppercase d-inline-block p-0">
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline image-popup-vertical-fit el-link text-white border-white"
+                                   href="${ph4}" title="목공사"><i class="ti ti-search"></i></a>
+                              </li>
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline el-link text-white border-white"
+                                   href="${listUrl}" title="사진 더보기"><i class="ti ti-link"></i></a>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                        <div class="el-card-content text-center">
+                          <h6 class="mb-0 card-title text-truncate">2025년 8월 7일</h6>
+                          <p class="card-subtitle small text-muted mb-0">목공사</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 카드 5 -->
+                  <div class="col-6">
+                    <div class="card overflow-hidden shadow-none border-0">
+                      <div class="el-card-item pb-2">
+                        <div class="el-card-avatar el-overlay-1 w-100 overflow-hidden position-relative text-center mb-2">
+                          <a class="image-popup-vertical-fit" href="${ph5}" title="목공사 시작">
+                            <img src="${ph5}" alt="2025년 8월 6일" class="d-block w-100" style="aspect-ratio:1/1; object-fit:cover;" />
+                          </a>
+                          <div class="el-overlay w-100 overflow-hidden">
+                            <ul class="list-style-none el-info text-white text-uppercase d-inline-block p-0">
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline image-popup-vertical-fit el-link text-white border-white"
+                                   href="${ph5}" title="목공사 시작"><i class="ti ti-search"></i></a>
+                              </li>
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline el-link text-white border-white"
+                                   href="${listUrl}" title="사진 더보기"><i class="ti ti-link"></i></a>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                        <div class="el-card-content text-center">
+                          <h6 class="mb-0 card-title text-truncate">2025년 8월 6일</h6>
+                          <p class="card-subtitle small text-muted mb-0">목공사 시작</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 카드 6 -->
+                  <div class="col-6">
+                    <div class="card overflow-hidden shadow-none border-0">
+                      <div class="el-card-item pb-2">
+                        <div class="el-card-avatar el-overlay-1 w-100 overflow-hidden position-relative text-center mb-2">
+                          <a class="image-popup-vertical-fit" href="${ph6}" title="타일 싱크대 제작 설치">
+                            <img src="${ph6}" alt="2025년 8월 5일" class="d-block w-100" style="aspect-ratio:1/1; object-fit:cover;" />
+                          </a>
+                          <div class="el-overlay w-100 overflow-hidden">
+                            <ul class="list-style-none el-info text-white text-uppercase d-inline-block p-0">
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline image-popup-vertical-fit el-link text-white border-white"
+                                   href="${ph6}" title="타일 싱크대 제작 설치"><i class="ti ti-search"></i></a>
+                              </li>
+                              <li class="el-item d-inline-block my-0 mx-1">
+                                <a class="btn default btn-outline el-link text-white border-white"
+                                   href="${listUrl}" title="사진 더보기"><i class="ti ti-link"></i></a>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                        <div class="el-card-content text-center">
+                          <h6 class="mb-0 card-title text-truncate">2025년 8월 5일</h6>
+                          <p class="card-subtitle small text-muted mb-0">타일 싱크대 제작 설치</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </c:otherwise>
+              </c:choose>
+            </div><!-- /.row -->
+          </div><!-- /.card-body -->
+        </div>
+      </div>
+      <!-- /현장사진 -->
+
+    </div><!-- /row -->
+
+    <!-- 모달: row 밖 -->
+    <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="eventModalLabel">Add / Edit Event</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+
+          <div class="modal-body">
+            <!-- 제목 -->
+            <div class="mb-3">
+              <label class="form-label">제목</label>
+              <input id="event-title" type="text" class="form-control" />
+            </div>
+
+            <!-- 색상 선택 (빨주노초파남보, 파스텔) -->
+            <div class="mb-3">
+              <label class="form-label d-block">일정 색상</label>
+              <div id="event-color-palette" class="d-flex flex-wrap gap-2">
+                <input class="btn-check" type="radio" name="event-color" id="col-red" value="red" autocomplete="off" checked>
+                <label class="color-swatch" for="col-red" data-hex="#F8D7DA" title="Red"></label>
+                <input class="btn-check" type="radio" name="event-color" id="col-orange" value="orange" autocomplete="off">
+                <label class="color-swatch" for="col-orange" data-hex="#FFE5D0" title="Orange"></label>
+                <input class="btn-check" type="radio" name="event-color" id="col-yellow" value="yellow" autocomplete="off">
+                <label class="color-swatch" for="col-yellow" data-hex="#FFF3CD" title="Yellow"></label>
+                <input class="btn-check" type="radio" name="event-color" id="col-green" value="green" autocomplete="off">
+                <label class="color-swatch" for="col-green" data-hex="#D1E7DD" title="Green"></label>
+                <input class="btn-check" type="radio" name="event-color" id="col-blue" value="blue" autocomplete="off">
+                <label class="color-swatch" for="col-blue" data-hex="#CFE2FF" title="Blue"></label>
+                <input class="btn-check" type="radio" name="event-color" id="col-indigo" value="indigo" autocomplete="off">
+                <label class="color-swatch" for="col-indigo" data-hex="#E0E7FF" title="Indigo"></label>
+                <input class="btn-check" type="radio" name="event-color" id="col-violet" value="violet" autocomplete="off">
+                <label class="color-swatch" for="col-violet" data-hex="#F3E8FF" title="Violet"></label>
+              </div>
+
+              <!-- 선택 결과(키/헥스) 저장용 -->
+              <input type="hidden" id="event-color-key" value="red">
+              <input type="hidden" id="event-color-hex" value="#F8D7DA">
+            </div>
+
+            <div class="row g-2">
+<<<<<<< .mine
+              <div class="col-md-6">
+                <label class="form-label">착공 날짜</label>
+||||||| .r488767
+=======
+.0Enter Start Date</label>
+>>>>>>> .r488858
+                <input id="event-start-date" type="date" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">마감 날짜</label>
+                <input id="event-end-date" type="date" class="form-control" />
+              </div>
+            </div>
+
+            <div class="mb-3 mt-2">
+              <label class="form-label">공정 담당 기술자</label>
+              <input id="event-manager" type="text" class="form-control" placeholder="예: 김철수" />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">내용</label>
+              <textarea id="event-desc" class="form-control" rows="4"></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn bg-danger-subtle text-danger" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-success btn-update-event" data-fc-event-public-id="">Update changes</button>
+            <button type="button" class="btn btn-primary btn-add-event">Add Event</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /container-fluid -->
+</div><!-- /body-wrapper -->
+
+<!-- FullCalendar -->
+<script src="${pageContext.request.contextPath}/resources/assets/libs/fullcalendar/index.global.min.js"></script>
+<script src="${pageContext.request.contextPath}/resources/assets/js/apps/calendar-project.js"></script>
+
+<%@ include file="/module/footerPart.jsp" %>
+
+<!-- Magnific Popup JS (jQuery 이후에 로드) -->
+<script src="${pageContext.request.contextPath}/resources/assets/libs/magnific-popup/dist/jquery.magnific-popup.min.js"></script>
+
+<!-- 페이지 전용 스크립트 -->
+<script>
+  $(function () {
+    /* ===== 색상 팔레트 초기화 ===== */
+    var $palette = $('#event-color-palette');
+    var $key = $('#event-color-key');
+    var $hex = $('#event-color-hex');
+
+    $palette.find('.color-swatch').each(function () {
+      var hex = $(this).data('hex');
+      $(this).css({'--swatch': hex, 'background-color': hex});
+    });
+
+    function setFromRadio($radio) {
+      if (!$radio || !$radio.length) return;
+      var key = $radio.val();
+      var hex = $palette.find('label[for="'+$radio.attr('id')+'"]').data('hex');
+      $key.val(key);
+      $hex.val(hex);
+    }
+    setFromRadio($palette.find('input[name="event-color"]:checked'));
+    $palette.on('change', 'input[name="event-color"]', function () {
+      setFromRadio($(this));
+    });
+
+    /* ===== 라이트박스(Magnific Popup) ===== */
+    if ($.fn.magnificPopup) {
+      $('.image-popup-vertical-fit').magnificPopup({
+        type: 'image',
+        closeOnContentClick: true,
+        mainClass: 'mfp-img-mobile',
+        image: { verticalFit: true }
+      });
+    } else {
+      console.warn('Magnific Popup가 로드되지 않았습니다. 경로를 확인하세요.');
+    }
+  });
+</script>
+
+</body>
+</html>

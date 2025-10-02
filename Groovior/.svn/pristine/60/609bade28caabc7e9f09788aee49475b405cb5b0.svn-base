@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.employee.main.mapper.IWidgetMapper">
+	
+	<select id="getAllWidget" parameterType="string" resultType="kr.or.ddit.vo.main.WidgetVO">
+		select
+		    ul.grid_master_no, layout_no, emp_no, grid_x, grid_y,
+		    widget_ty, widget_nm, widget_dc, default_width, default_height
+		from user_layout ul
+		inner join grid_master gm on (ul.grid_master_no = gm.grid_master_no)
+		where emp_no = #{empNo}
+	</select>
+	
+	<select id="getAttendanceWidget" parameterType="string" resultType="kr.or.ddit.vo.main.AttendanceWidgetVO">
+		select
+		    e.emp_nm
+		    ,e.profile_file_path
+		    ,cmd.cmmn_cd_nm as jbgd_nm
+		    ,d.dept_nm
+		    ,(select wr.begin_time
+		     from work_rcord wr
+		     where wr.emp_no = e.emp_no
+		       and wr.work_ymd = to_char(SYSDATE, 'YYYYMMDD')) as begin_time
+		    ,(select wr.end_time
+		     from work_rcord wr
+		     where wr.emp_no = e.emp_no
+		       and wr.work_ymd = to_char(SYSDATE, 'YYYYMMDD')) as end_time
+		from emp e
+		inner join cmmn_cd cmd on (cmd.cmmn_cd_id = e.jbgd_cd)
+		inner join dept d on (d.dept_no = e.dept_no)
+		where e.emp_no = #{empNo}
+	</select>	
+	
+	<select id="getTodoWidget" parameterType="string" resultType="kr.or.ddit.vo.main.TodoWidgetVO">
+		select
+    		todo_cn_no, tc.todo_no, todo_cn, todo_check_yn, del_yn
+		from todo_cn tc
+		inner join todo t on (tc.todo_no = t.todo_no)
+		where t.emp_no = #{empNo}
+		and todo_check_yn = 'N'
+		order by todo_cn_no desc
+	</select>
+	
+	<select id="getNoticeWidget" resultType="kr.or.ddit.vo.BoardVO">
+		select board_no, board_title, board_reg_dt, imprtnc_tag_yn
+		from (
+		    select b.board_no,
+		           b.board_title,
+		           b.board_reg_dt,
+		           b.imprtnc_tag_yn,
+		           row_number() over (
+		               order by 
+                       decode(b.imprtnc_tag_yn, 'Y', 1, 2) asc, 
+                       b.board_reg_dt desc
+		           ) as rn
+		    from board b
+		    where b.del_yn = 'N'
+            and b.board_ty = '02001'
+		)
+		where rn &lt;= 5
+	</select>
+	
+</mapper>

@@ -1,0 +1,440 @@
+/* chat-js.js — 서버 에코만 렌더(중복 없음), MY_EMP_NO 보정, 구독/스크립트 중복 방지 */
+if (window.__CHAT_JS_ACTIVE__) { console.warn('chat-js already active'); }
+else { window.__CHAT_JS_ACTIVE__ = true; (function(){
+  "use strict";
+
+  /* ========== script meta / config ========== */
+  function getThisScript(){
+    if (document.currentScript) return document.currentScript;
+    const scripts = Array.from(document.getElementsByTagName('script'));
+    return scripts.reverse().find(s =>
+      (s.dataset && (s.dataset.cpath!==undefined || s.dataset.myempno!==undefined)) ||
+      (s.src && s.src.indexOf('chat-js.js')>=0)
+    );
+  }
+  const _script = getThisScript() || {};
+  const CPATH = (_script.dataset && _script.dataset.cpath) ? _script.dataset.cpath : "";
+
+  // 내 사번: data-myempno > window.MY_EMP_NO > (fallback) STOMP header
+  let MY_EMP_NO =
+    (_script.dataset && _script.dataset.myempno ? String(_script.dataset.myempno) : null) ||
+    (window.MY_EMP_NO ? String(window.MY_EMP_NO) : null);
+
+  /* ========== state ========== */
+  let stompClient = null;
+  let roomSub = null;
+  let currentRoomNo = null;
+  let lastRenderedMsgNo = 0;
+  let roomsPoller = null;
+
+  /* ========== dom helpers / utils ========== */
+  const $  = (sel, root=document)=> root.querySelector(sel);
+  const $$ = (sel, root=document)=> Array.from(root.querySelectorAll(sel));
+
+  const BG = ['bg-primary','bg-success','bg-info','bg-warning','bg-danger','bg-secondary'];
+  function roomTopic(n){ return '/sub/rooms' + n; }
+  function initialOf(name){ const t=(name||'').trim(); return t? t[0]:'?'; }
+  function colorClassFor(name){ let h=0; const s=String(name||''); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return BG[h%BG.length]; }
+  function textColorFor(bg){ return bg==='bg-warning' ? 'text-dark':'text-white'; }
+  function isAtBottom(){ const el=$('.chat-messages'); if(!el) return false; return (el.scrollHeight - el.clientHeight - el.scrollTop) <= 1; }
+  function scrollToBottom(){ const box=$('.chat-messages'); if (box) box.scrollTop = box.scrollHeight; }
+  function clearMessagesUI(){ const box=$('.chat-messages'); if (box) box.innerHTML=''; }
+  function leaveRoom(clear=true){
+    if (roomSub){ try{ roomSub.unsubscribe(); }catch(e){} roomSub = null; }
+    currentRoomNo = null;
+    lastRenderedMsgNo = 0;
+    if (clear) clearMessagesUI();
+  }
+  function formatMsgTime(v){
+    try{
+      const d = (v instanceof Date) ? v : new Date(v);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+    }catch{ return ''; }
+  }
+
+  /* ========== STOMP ========== */
+  function connectStomp(){
+    const sock = new SockJS(CPATH + '/ws-stomp');
+    stompClient = Stomp.over(sock);
+    // stompClient.debug = null; // 필요 시 주석 해제
+    stompClient.connect({}, (frame) => {
+      // header로 내 사번 보정
+      const hdrEmp = frame && frame.headers ? (frame.headers['user-name'] || frame.headers['user-name']) : null;
+      if (!MY_EMP_NO && hdrEmp) MY_EMP_NO = String(hdrEmp);
+      console.log('[CHAT] connected. myEmpNo=', MY_EMP_NO);
+    }, (e) => console.error('[CHAT] STOMP error', e));
+  }
+
+  /* ========== render ========== */
+  function renderMine(text, when){
+    const box = $('.chat-messages'); if(!box) return;
+    const wrap = document.createElement('div');
+    wrap.className='message-group mb-3';
+    wrap.innerHTML =
+      '<div class="d-flex justify-content-end">'+
+        '<div class="text-end">'+
+          '<div class="message-bubble bg-primary text-white p-2 rounded-3 mb-1 ms-auto" style="max-width:250px;"></div>'+
+          `<small class="text-muted">${when||''}</small>`+
+        '</div>'+
+      '</div>';
+    wrap.querySelector('.message-bubble').textContent = text || '';
+    box.appendChild(wrap);
+    scrollToBottom();
+  }
+
+  function renderOther(m){
+    const box = $('.chat-messages'); if(!box) return;
+    const wrap = document.createElement('div');
+    wrap.className='message-group mb-3';
+    const initial = (m.empNm || '?').slice(-2);
+    wrap.innerHTML =
+      '<div class="d-flex align-items-start">'+
+        '<div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;font-size:14px;"></div>'+
+        '<div>'+
+          '<div class="fw-semibold small text-muted mb-1"></div>'+
+          '<div class="message-bubble bg-light p-2 rounded-3 mb-1" style="max-width:250px;"></div>'+
+          `<small class="text-muted">${formatMsgTime(m.msgWrtDt)}</small>`+
+        '</div>'+
+      '</div>';
+    wrap.querySelector('.rounded-circle').textContent = initial;
+    wrap.querySelector('.fw-semibold').textContent = m.empNm || '상대';
+    wrap.querySelector('.message-bubble').textContent = m.msgCn || '';
+    box.appendChild(wrap);
+    scrollToBottom();
+  }
+
+  /* ========== subscribe / history ========== */
+  function subscribeRoom(roomNo){
+    // 이전 구독 해제
+    if (roomSub){ try{ roomSub.unsubscribe(); }catch(e){} roomSub=null; }
+
+    // STOMP 준비 대기
+    if (!stompClient || !stompClient.connected){
+      let tries=0; const t=setInterval(()=>{
+        tries++;
+        if (stompClient && stompClient.connected){ clearInterval(t); subscribeRoom(roomNo); }
+        else if (tries>20){ clearInterval(t); console.error('[CHAT] STOMP not connected'); }
+      },100);
+      return;
+    }
+
+    clearMessagesUI();
+    lastRenderedMsgNo = 0;
+    currentRoomNo = roomNo;
+
+    // 1) history
+    fetch(`${CPATH}/chat/messages/${encodeURIComponent(roomNo)}`)
+      .then(r=>r.json())
+      .then(list=>{
+        (list||[]).slice().reverse().forEach(m=>{
+          const isMine = (MY_EMP_NO && m.empNo && String(m.empNo) === String(MY_EMP_NO));
+          if (isMine) renderMine(m.msgCn, formatMsgTime(m.msgWrtDt));
+          else        renderOther(m);
+          if (m.chatMsgNo && m.chatMsgNo > lastRenderedMsgNo) lastRenderedMsgNo = m.chatMsgNo;
+        });
+        scrollToBottom();
+        if (isAtBottom() && lastRenderedMsgNo>0) markRead(currentRoomNo, lastRenderedMsgNo);
+      })
+      .catch(err=> console.error('[CHAT] history load error', err));
+
+    // 2) subscribe
+    roomSub = stompClient.subscribe(roomTopic(roomNo), (frame) => {
+      const p = JSON.parse(frame.body);
+      const isMine = (MY_EMP_NO && p.empNo && String(p.empNo) === String(MY_EMP_NO));
+
+      if (isMine) renderMine(p.msgCn, formatMsgTime(p.msgWrtDt || new Date()));
+      else        renderOther(p);
+
+      if (p.chatMsgNo && p.chatMsgNo > lastRenderedMsgNo) lastRenderedMsgNo = p.chatMsgNo;
+
+      if (isAtBottom() && lastRenderedMsgNo>0) markRead(currentRoomNo, lastRenderedMsgNo);
+      else loadChatRooms(); // 목록/배지 갱신
+    });
+  }
+
+  /* ========== send ========== */
+  function sendMessage(){
+    const input = $('#messageInput');
+    const text  = (input?.value || '').trim();
+    if (!text || !currentRoomNo || !stompClient || !stompClient.connected) return;
+
+    // 낙관 렌더 제거: 서버 에코만 렌더 → 중복 표시 없음
+    stompClient.send('/pub/send/rooms', {}, JSON.stringify({
+      chatRoomNo: currentRoomNo,
+      msgCn: text,
+      msgTy: '03001'
+    }));
+    input.value = '';
+  }
+
+  /* ========== rooms/read/list ========== */
+  function markRead(roomNo, lastMsgNo){
+    fetch(`${CPATH}/chat/rooms/${roomNo}/read?lastMsgNo=${lastMsgNo}`, { method:'POST' })
+      .then(()=> {
+		loadChatRooms();
+		fetchUnreadTotal();
+	  })
+      .catch(()=>{});
+  }
+
+  function loadChatRooms(){
+    fetch(`${CPATH}/chat/roomsList?t=${Date.now()}`, { cache:'no-store' })
+      .then(r=>r.json())
+      .then(list=>{
+        const container = $('.chat-room-list'); if(!container) return;
+        container.innerHTML='';
+        (list||[]).forEach(room=>{
+          const title = room.displayName || room.chatRoomNm || room.chatRoomNo;
+          const init  = initialOf(title);
+          const bg    = colorClassFor(title);
+          const tc    = textColorFor(bg);
+          const lastDt= (room.lastMsgDt ? new Date(room.lastMsgDt).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}) : '');
+
+          const item = document.createElement('div');
+          item.className='chat-room-item d-flex align-items-center p-3 border-bottom';
+          item.dataset.roomId = room.chatRoomNo;
+          item.dataset.roomName = title;
+          item.dataset.roomType = (room.chatRoomTy === 'P' || room.chatRoomTy === 'PRIVATE') ? 'private' : 'group';
+          item.innerHTML = `
+            <div class="rounded-circle ${bg} ${tc} d-flex align-items-center justify-content-center me-2"
+                 style="width:32px;height:32px;font-size:14px;">${init}</div>
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start">
+                <h6 class="mb-1 fw-semibold">${title}</h6>
+                <small class="text-muted">${lastDt}</small>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <p class="mb-0 text-muted small text-truncate pe-2">${room.lastMsg || ''}</p>
+                ${room.unreadCnt>0 ? `<span class="badge bg-danger rounded-pill">${room.unreadCnt}</span>` : ``}
+              </div>
+            </div>`;
+          container.appendChild(item);
+        });
+		
+		const totalUnread = (list || []).reduce((s, r) => s + (r.unreadCnt || 0), 0);
+		updateChatTotalBadge(totalUnread);
+      })
+      .catch(()=>{});
+  }
+
+  /* ========== view switch & bindings ========== */
+  function switchToChatConversation(roomId, roomType, roomName){
+    $('#chatListView')?.classList.add('d-none');
+    $('#chatConversationView')?.classList.remove('d-none');
+    $('#chatTitleConv') && ($('#chatTitleConv').textContent = roomName || String(roomId));
+    $('#chatAvatarConv') && ($('#chatAvatarConv').textContent = initialOf(roomName || String(roomId)));
+    $('#chatStatusConv') && ($('#chatStatusConv').textContent = (roomType==='group'?'그룹 채팅':'온라인'));
+    currentRoomNo = roomId;
+    $('#messageInput')?.focus();
+  }
+  function switchToChatList(){
+    $('#chatConversationView')?.classList.add('d-none');
+    $('#chatListView')?.classList.remove('d-none');
+  }
+
+  function bindUI(){
+    const list = $('.chat-room-list');
+    if (list && !list.dataset.bound){
+      list.addEventListener('click', e=>{
+        const item = e.target.closest('.chat-room-item'); if(!item) return;
+        $$('.chat-room-item.active').forEach(i=>i.classList.remove('active'));
+        item.classList.add('active');
+        const roomId   = item.dataset.roomId;
+        const roomType = item.dataset.roomType || 'private';
+        const roomName = item.dataset.roomName || `Room ${roomId}`;
+        switchToChatConversation(roomId, roomType, roomName);
+        subscribeRoom(roomId);
+      });
+      list.dataset.bound='1';
+    }
+
+    $('#backToChatList')?.addEventListener('click', ()=>{ 
+		switchToChatList(); 
+		loadChatRooms();
+		leaveRoom(true);   
+	 });
+    $('#sendMessageBtn')?.addEventListener('click', e=>{ e.preventDefault?.(); sendMessage(); });
+    $('#messageInput')?.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault?.(); sendMessage(); } });
+
+    $('#chatSearchInput')?.addEventListener('input', function(){
+      const term=(this.value||'').toLowerCase();
+      $$('.chat-room-item').forEach(item=>{
+        const nm=(item.dataset.roomName||'').toLowerCase();
+        item.style.display = nm.includes(term) ? 'flex' : 'none';
+      });
+    });
+
+    // 새 채팅 모달(있을 때만 동작)
+    const newChatModal = $('#newChatModal');
+    const chatStartBtn = $('#chatStart');
+    if (newChatModal){
+      newChatModal.addEventListener('show.bs.modal', ()=>{
+        const il = $('#individualList'); const gl = $('#groupList');
+        if (il) il.innerHTML=''; if (gl) gl.innerHTML='';
+        fetch(`${CPATH}/chat/users?page=0`).then(r=>r.json()).then(res=>{
+          res.forEach(u=>{
+            if (il){
+              const row = document.createElement('div');
+              row.className='list-group-item d-flex align-items-center';
+              row.innerHTML =
+                `<input type="radio" name="individualUser" class="form-check-input me-3" value="${u.empNo}">`+
+                `<input type="hidden" name="individualUserName" value="${u.empNm}">`+
+                `<div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width:40px;height:40px;">${(u.empNm||'?').charAt(0)}</div>`+
+                `<div><div class="fw-semibold">${u.empNm||''}</div>`+
+                `<small class="text-muted">${(u.deptNm||'')} · ${(u.title||'')}</small></div>`;
+              il.appendChild(row);
+            }
+			if (gl){
+			  const checkRow = document.createElement('div');
+			  checkRow.className = 'list-group-item d-flex align-items-center';
+			  checkRow.innerHTML =
+			    '<input type="checkbox" class="form-check-input me-3" value="'+u.empNo+'">' +   // ★ empNo 사용
+			    '<div class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center me-3" style="width:40px;height:40px;">'+ (u.empNm||'?').charAt(0) +'</div>' +
+			    '<div><div class="fw-semibold">'+ (u.empNm||'') +'</div>' +
+			    '<small class="text-muted">'+ ((u.deptNm||"") +' · '+ (u.title||"")) +'</small></div>';
+			  gl.appendChild(checkRow);
+			}
+          });
+        });
+      });
+
+	  
+	  
+	    // "채팅 시작" 클릭: 탭에 따라 개인/그룹 분기  ★ 여기!
+	    if (chatStartBtn){
+	      chatStartBtn.addEventListener('click', async function(){
+	        const activeTab = document.querySelector('.nav-pills .nav-link.active')?.getAttribute('data-bs-target');
+
+	        // ===== 그룹 채팅 생성 =====
+	        if (activeTab === '#group-chat') {
+	          const checked = Array.from(document.querySelectorAll('#groupList input[type="checkbox"]:checked'))
+	                          .map(el => el.value);
+	          if (checked.length === 0) { alert('그룹에 초대할 직원을 선택하세요.'); return; }
+
+	          const roomNm = (document.getElementById('groupRoomName')?.value || '').trim() || '그룹채팅';
+	          chatStartBtn.disabled = true;
+
+	          try{
+	            const res = await fetch(`${CPATH}/chat/roomCreateG`, {
+	              method: 'POST',
+	              headers: {'Content-Type':'application/json'},
+	              body: JSON.stringify({ roomNm, memberEmpNos: checked })
+	            });
+	            if (!res.ok) throw new Error('그룹 생성 실패');
+	            const data = await res.json(); // {result, roomNm, chatRoomTy:'G'}
+
+	            const modal = bootstrap.Modal.getInstance(newChatModal);
+	            if (modal) modal.hide();
+
+	            const roomNo = data.result;
+	            switchToChatConversation(roomNo, 'group', data.roomNm);
+	            subscribeRoom(roomNo);
+	          } catch(e){
+	            alert(e.message);
+	          } finally{
+	            chatStartBtn.disabled = false;
+	          }
+	          return;
+	        }
+
+	        // ===== 개인 채팅 생성 (기존 로직) =====
+	        const selected = document.querySelector('#individualList input[type="radio"]:checked');
+	        if(!selected){ alert('대화할 상대를 선택해 주세요.'); return; }
+	        const targetUserNm = selected.parentElement.querySelector('input[type="hidden"]').value;
+	        const targetUserId = selected.value;
+
+	        chatStartBtn.disabled = true;
+	        try{
+	          const res = await fetch(`${CPATH}/chat/roomCreateP`, {
+	            method : 'POST',
+	            headers : {'Content-Type': 'application/json'},
+	            body : JSON.stringify({ empNo:String(targetUserId), empNm:targetUserNm, chatRoomTy:'P' })
+	          });
+	          if (!res.ok) throw new Error('개인 채팅방 생성 실패');
+	          const data = await res.json();
+
+	          const modal = bootstrap.Modal.getInstance(newChatModal);
+	          if (modal) modal.hide();
+
+	          const roomNo = data.result || data.chatRoomNo || data;
+	          switchToChatConversation(roomNo, 'private', targetUserNm);
+	          subscribeRoom(roomNo);
+	        } catch(e){
+	          alert(e.message);
+	        } finally{
+	          chatStartBtn.disabled = false;
+	        }
+	      });
+	    }
+	  }
+
+    // Offcanvas 열리면 목록 폴링
+    const drawer = $('#chatDrawer');
+    if (drawer){
+      drawer.addEventListener('shown.bs.offcanvas', ()=>{
+        loadChatRooms();
+        roomsPoller = setInterval(loadChatRooms, 5000);
+		fetchUnreadTotal();
+      });
+      drawer.addEventListener('hidden.bs.offcanvas', ()=>{
+        if (roomsPoller){ clearInterval(roomsPoller); roomsPoller=null; }
+        if (roomSub){ try{ roomSub.unsubscribe(); }catch(e){} roomSub=null; }
+        currentRoomNo=null; lastRenderedMsgNo=0; // 상태 초기화
+		fetchUnreadTotal();
+      });
+    }
+
+    loadChatRooms(); // 초기 1회
+	
+	// 페이지 로드 시 1회
+	fetchUnreadTotal();
+	
+	// 오프캔버스 상태와 무관하게 5초마다 총 안읽음 갱신
+	let unreadPoller = setInterval(fetchUnreadTotal, 5000);
+	
+  }
+
+  /* ========== start ========== */
+  function start(){ connectStomp(); bindUI(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+
+  // 디버그 도우미(선택)
+  window.Chat = Object.freeze({ subscribeRoom, switchToChatConversation });
+  
+  // 총 뱃지 개수
+  function updateChatTotalBadge(n){
+	const b = document.getElementById('chatTotalBadge');
+	if (!b) return;
+	if (n > 0){
+	  b.textContent = (n > 99 ? '99+' : n);
+	  b.classList.remove('d-none');
+	} else {
+	  b.textContent = '0';        // 0일 땐 감추고 싶으면 이 줄은 남겨두고
+	  b.classList.add('d-none');  // 이 줄만 유지
+	}
+  }
+  
+
+  // 총 안읽음 수 가져오기 (Promise 반환)
+  function fetchUnreadTotal(){
+    var base = (typeof CPATH !== 'undefined' ? CPATH : '');
+    return fetch(base + '/chat/unreadTotal', { cache: 'no-store' })
+      .then(function(res){
+        if (!res.ok) return { unreadTotal: 0 };
+        return res.json();
+      })
+      .then(function(data){
+        var n = (data && typeof data.unreadTotal === 'number') ? data.unreadTotal : 0;
+        updateChatTotalBadge(n);
+        return n; // 필요하면 then 에서 활용 가능
+      })
+      .catch(function(){
+        // 에러는 무시하고 0으로 처리
+        updateChatTotalBadge(0);
+        return 0;
+      });
+  }
+  
+})(); }

@@ -1,0 +1,185 @@
+package kr.or.ddit.employee.project.controller;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.ProcessBuilder.Redirect;
+import java.util.List;
+import java.util.UUID;
+
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.IOUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import jakarta.servlet.http.HttpServletResponse;
+import kr.or.ddit.employee.boards.notice.controller.MediaUtils;
+import kr.or.ddit.employee.project.service.IissueService;
+import kr.or.ddit.vo.CustomUser;
+import kr.or.ddit.vo.FilesVO;
+import kr.or.ddit.vo.IssueVO;
+import lombok.extern.slf4j.Slf4j;
+
+
+
+
+
+@Slf4j
+@Controller
+@RequestMapping("/project")
+public class ProjectIssueController {
+
+	@Autowired
+	private IissueService service;
+	
+	@Value("${kr.or.ddit.upload.path}")
+	private String uploadPath;
+	
+	
+	@GetMapping("/issues/lists")
+	public String getissueList(@RequestParam int prjctNo, Model model) {
+		
+		List<IssueVO> issueList = service.issueList(prjctNo);
+		
+		model.addAttribute("issueList", issueList);
+		model.addAttribute("prjctNo", prjctNo);
+		
+		return "project/tab/issues";
+	}
+	// 이슈 등록 폼 페이지를 보여주는 메서드 (GET 요청)
+    @GetMapping("/issues/insert")
+    public String showIssueInsertForm(@RequestParam int prjctNo, Model model) {
+        log.info("showIssueInsertForm() 실행");
+        model.addAttribute("prjctNo", prjctNo);
+        return "project/tab/issues_insert";
+    }
+
+    // 이슈 등록 데이터를 처리하는 메서드 (POST 요청)
+    @PostMapping("/issues/insert")
+    public String issueInsert(@ModelAttribute IssueVO issueVO, RedirectAttributes ra, 
+    		 @RequestParam List<MultipartFile> uploadFiles,
+             Model model,  @AuthenticationPrincipal CustomUser user) {
+
+        log.info("issueInsert() 실행");
+        String empNo = user.getUsername();
+
+        // 파일 그룹번호 생성
+        int fileGroupNo = service.generateFileGroupNo();
+        issueVO.setFileGroupNo(fileGroupNo);
+
+        // 사원번호 생성
+        issueVO.setEmpNo(empNo);
+
+        // 게시판 insert
+        service.insert(issueVO);
+
+        // 파일 insert
+        if (uploadFiles != null && !uploadFiles.isEmpty() && !uploadFiles.get(0).isEmpty()) {
+            for (MultipartFile file : uploadFiles) {
+                String originalFileName = file.getOriginalFilename();
+                String saveFileName = UUID.randomUUID().toString() + "_" + originalFileName;
+
+                FilesVO fileVO = new FilesVO();
+                fileVO.setFileGroupNo(fileGroupNo);
+                fileVO.setOriginalNm(originalFileName);
+                fileVO.setSavedNm(saveFileName);
+                fileVO.setFilePath("/upload/" + saveFileName);
+                fileVO.setFileSize((int) file.getSize());
+                fileVO.setFileUploader(issueVO.getEmpNo());
+                fileVO.setFileFancysize(FileUtils.byteCountToDisplaySize(fileVO.getFileSize()));
+                fileVO.setFileMime(file.getContentType());
+                
+                service.insertFile(fileVO);
+
+                File saveFile = new File(uploadPath, saveFileName);
+                try {
+                    file.transferTo(saveFile);
+                } catch (IOException e) {
+                    log.error("파일 저장 실패", e);
+                    // 파일 저장 실패 시 예외 처리 로직 추가
+                }
+            }
+        }
+        
+        ra.addFlashAttribute("msg", "이슈게시판 등록 완료!");
+        ra.addFlashAttribute("prjctNo", issueVO.getPrjctNo());
+        
+        return "redirect:/project/issues/lists?prjctNo=" + issueVO.getPrjctNo();
+    }
+	
+
+	// 디테일 페이지
+	@GetMapping("/issues/detail")
+	public String issueDetail(@RequestParam int issueNo, Model model) {
+		IssueVO issueVO = service.selectIssue(issueNo);
+		model.addAttribute("issueVO",issueVO);
+		return "project/tab/issues_detail";
+		}
+	
+	 // 파일 다운로드 메서드
+    @GetMapping("/issues/download/{savedNm}") 
+    public ResponseEntity<byte[]> downloadFile(
+            @PathVariable String savedNm,
+            HttpServletResponse response) {
+
+    	InputStream in = null;
+		ResponseEntity<byte[]> entity = null;
+		
+		try {
+			String formatName = savedNm.substring(savedNm.lastIndexOf(".")+1);
+			MediaType mType = MediaUtils.getMediaType(formatName);
+			HttpHeaders headers = new HttpHeaders();
+			
+			String fullFilePath = uploadPath + File.separator + savedNm; // savedNm은 이미 확장자 포함
+			
+			in = new FileInputStream(fullFilePath);
+			
+			savedNm = savedNm.substring(savedNm.indexOf("_") + 1);
+			headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+			// 다운로드 처리 시 사용
+			headers.add("Content-Disposition", "attachment;filename=\"" + 
+			new String(savedNm.getBytes("UTF-8"), "ISO-8859-1") + "\"");
+			entity  = new ResponseEntity<byte[]>(IOUtils.toByteArray(in), headers, HttpStatus.CREATED);
+		}catch(Exception e) {
+			e.printStackTrace();
+			entity = new ResponseEntity<byte[]>(HttpStatus.BAD_REQUEST);
+		}finally {
+			if(in != null) {
+				try {
+					in.close();
+				}catch(IOException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+		
+		return entity;
+    }
+	
+	@GetMapping("/issues/update")
+	public String issueModify(Model model) {
+		return "project/tab/issues_update";
+	}
+	
+	
+	
+}
+	
+	
+

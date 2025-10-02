@@ -1,0 +1,262 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+
+  <style>
+    /* ===== Modernize 톤 유틸 ===== */
+    .list-group-item .menu-link{display:flex;align-items:center}
+    .list-group-item .menu-link i{font-size:1.2rem;margin-right:7px}
+    .w-80{width:80%}
+    @media (max-width: 992px){ .w-80{width:100%} }
+
+    /* 배너가 컨테이너 폭을 꽉 채우도록 */
+    .banner-stretch{margin-left:-1rem;margin-right:-1rem;border-radius:.75rem}
+    @media (min-width:992px){ .banner-stretch{margin-left:-1.5rem;margin-right:-1.5rem} }
+
+    /* 테이블 톤 & 링크 */
+    .table thead{background:var(--bs-body-tertiary)}
+    a.mail-subject{color:var(--bs-body-color);text-decoration:none}
+    a.mail-subject:hover{color:var(--bs-primary);text-decoration:underline}
+
+    /* FIX: 우측 내용/배너가 잘리지 않도록 카드 overflow 해제 */
+    .chat-application,
+    .overflow-hidden.chat-application{ overflow: visible !important; }
+
+    /* FIX: 좌측 사이드 레일 폭 고정(데스크탑) */
+    .left-part{ width:280px; }
+    @media (max-width: 992px){
+      .left-part{ width:100%; }
+    }
+  </style>
+</head>
+
+<%@ include file="/module/header.jsp" %>
+<body>
+<%@ include file="/module/aside.jsp" %>
+
+<div class="body-wrapper">
+  <div class="container-fluid">
+
+    <div class="body-wrapper">
+      <div class="container">
+
+        <!-- ===== 배너 (Modernize 카드, 꽉 찬 폭) ===== -->
+        <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4 banner-stretch">
+          <div class="card-body px-4 py-3">
+            <div class="d-flex align-items-center justify-content-between">
+              <div class="flex-grow-1">
+                <h4 class="fw-semibold mb-2">받은 메일함</h4>
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item">
+                      <a class="text-muted text-decoration-none" href="${pageContext.request.contextPath}/main/index">Home</a>
+                    </li>
+                    <li class="breadcrumb-item" aria-current="page">Mail</li>
+                  </ol>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 레이아웃 ===== -->
+        <div class="card overflow-hidden chat-application"><!-- overflow는 CSS에서 visible로 오버라이드 -->
+          <!-- 모바일 상단(유지) -->
+          <div class="d-flex align-items-center justify-content-between gap-6 m-3 d-lg-none">
+            <button class="btn btn-primary d-flex" type="button" data-bs-toggle="offcanvas" data-bs-target="#chat-sidebar" aria-controls="chat-sidebar">
+              <i class="ti ti-menu-2 fs-5"></i>
+            </button>
+            <form class="position-relative w-100">
+              <input type="text" class="form-control search-chat py-2 ps-5" id="text-srh" placeholder="Search Contact" />
+              <i class="ti ti-search position-absolute top-50 start-0 translate-middle-y fs-6 text-dark ms-3"></i>
+            </form>
+          </div>
+
+          <div class="d-flex w-100">
+            <!-- ===== 좌측 레일 (Modernize 메뉴) ===== -->
+            <div class="left-part border-end w-20 flex-shrink-0 d-none d-lg-block">
+              <div class="px-6 pt-4">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="d-flex align-items-center">
+                      <h6 class="card-title 1h-base mb-0">메일</h6>
+                      <div class="ms-auto">
+                        <div class="link d-flex btn-minimize px-2 text-white align-items-center">
+                          <a class="btn btn-sm btn-outline-primary" href="${pageContext.request.contextPath}/mail/insert">새 메일 작성</a>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row px-6 pt-2">김지후 (디자인팀 사원)</div>
+                  </div>
+                </div>
+              </div>
+
+              <ul class="list-group list-group-menu mh-n100">
+                <li class="border-bottom my-3"></li>
+
+                <!-- 메일함 -->
+                <li class="list-group-item has-submenu">
+                  <a class="menu-link" href="#">
+                    <i class="ti ti-folder fs-5"></i>
+                    메일함
+                    <i class="ti ti-chevron-right menu-toggle ms-auto"></i>
+                  </a>
+                  <ul class="submenu">
+                    <li class="list-group-item">
+                      <a class="menu-link" href="${pageContext.request.contextPath}/mail/inbox">
+                        <i class="ti ti-file-text fs-5 me-2"></i>받은메일함
+                      </a>
+                    </li>
+                    <li class="list-group-item">
+                      <a class="menu-link d-flex justify-content-between align-items-center" href="${pageContext.request.contextPath}/mail/sentbox">
+                        <span class="d-flex align-items-center">
+                          <i class="ti ti-file-text fs-5 me-2"></i>보낸메일함
+                        </span>
+                        <span class="badge rounded-pill bg-body-tertiary text-body border small px-3 py-1">수신확인</span>
+                      </a>
+                    </li>
+                    <li class="list-group-item">
+                      <a class="menu-link" href="${pageContext.request.contextPath}/mail/refmail">
+                        <i class="ti ti-file-text fs-5 me-2"></i>참조메일함
+                      </a>
+                    </li>
+                    <li class="list-group-item">
+                      <a class="menu-link" href="${pageContext.request.contextPath}/mail/reservation">
+                        <i class="ti ti-file-text fs-5 me-2"></i>예약메일함
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+
+                <!-- 기타 메일함 -->
+                <li class="list-group-item has-submenu mt-2">
+                  <a class="menu-link" href="#">
+                    <i class="ti ti-folder fs-5"></i>
+                    기타 메일함
+                    <i class="ti ti-chevron-right menu-toggle ms-auto"></i>
+                  </a>
+                  <ul class="submenu">
+                    <li class="list-group-item">
+                      <a class="menu-link" href="${pageContext.request.contextPath}/mail/temporary">
+                        <i class="ti ti-folder fs-5 text-primary me-2"></i>임시보관함
+                      </a>
+                    </li>
+                    <li class="list-group-item">
+                      <a class="menu-link" href="${pageContext.request.contextPath}/mail/trash">
+                        <i class="ti ti-trash fs-5 text-warning me-2"></i>휴지통
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+
+           <!-- ===== 메인 영역 ===== -->
+<div class="d-flex w-100">
+  <div class="w-100 p-3">
+
+    <!-- 메일 상세 전용(메인 영역 한정) 스타일 -->
+    <style>
+      .mail-header .row-item{display:flex;align-items:center;gap:.75rem}
+      .mail-header .label{width:84px;flex:0 0 84px;color:var(--bs-secondary-color)}
+      .chip{
+        display:inline-flex;align-items:center;gap:.35rem;
+        padding:.35rem .65rem;border-radius:999px;
+        background:rgba(var(--bs-primary-rgb),.12);color:var(--bs-primary);font-weight:500;
+      }
+      .attach-list .list-group-item{padding:.75rem 1rem}
+      .attach-list i{opacity:.9}
+      .mail-html{line-height:1.8;word-break:break-word}
+      .mail-html img{max-width:100%;height:auto}
+      .mail-html table{max-width:100%}
+      .content-sep{height:12px;background:var(--bs-border-color);opacity:.35}
+    </style>
+
+    <!-- 상단 정보 카드: 제목 / 보낸사람 / 보낸일시 / 첨부파일 (가데이터) -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body px-4 py-4 mail-header">
+
+        <!-- 제목 -->
+        <h3 class="fw-semibold mb-3 d-flex align-items-center gap-2">
+          <i class="ti ti-mail"></i>
+          <span>2025년 09월 뉴스레터</span>
+        </h3>
+
+        <!-- 보낸사람 -->
+        <div class="row-item mb-2">
+          <div class="label">보낸사람</div>
+          <div>
+            <span class="chip"><i class="ti ti-user"></i>대한상공회의소 자격평가사업단</span>
+            <span class="ms-2 text-muted">&lt;kccexam@korcham.net&gt;</span>
+          </div>
+        </div>
+
+        <!-- 보낸일시 -->
+        <div class="row-item mb-3">
+          <div class="label">보낸일시</div>
+          <div class="text-body">2025년 09월 01일 (월) 12:06</div>
+        </div>
+
+        <!-- 첨부파일 -->
+        <div class="row-item">
+          <div class="label">첨부파일</div>
+          <div class="flex-grow-1">
+            <ul class="list-group list-group-flush rounded-3 border attach-list">
+            
+                
+
+              <li class="list-group-item d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                  <i class="ti ti-file-text fs-5 me-2"></i>
+                  <div class="d-flex flex-column">
+                    <span class="fw-medium">공지사항_요약.docx</span>
+                    <small class="text-muted">245 KB • DOCX</small>
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <a class="btn btn-sm btn-light border" href="#" download title="다운로드">
+                    <i class="ti ti-download me-1"></i>다운로드
+                  </a>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 섹션 구분선 -->
+      <div class="content-sep"></div>
+
+      <!-- 본문 (가데이터) -->
+      <div class="card-body px-4 py-4">
+        <div class="mail-html">
+          <img src="${pageContext.request.contextPath}/resources/sample/newsletter-hero.jpg"
+               alt="Newsletter" class="img-fluid rounded-3 mb-3" />
+          <h4 class="fw-semibold mb-3">공지사항</h4>
+          <p class="mb-2">디지털 배지 서비스 안내</p>
+          <p class="mb-0">전국 상의별 공지안내</p>
+        </div>
+      </div>
+    </div>
+			
+				  </div>
+				</div>
+              </div>
+            </div>
+          </div>
+        </div> <!-- /card -->
+
+      </div> <!-- /container -->
+    </div> <!-- /body-wrapper(inner) -->
+ 
+<%@ include file="/module/footerPart.jsp" %>
+</body>
+</html>

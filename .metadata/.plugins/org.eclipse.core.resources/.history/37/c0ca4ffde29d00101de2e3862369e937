@@ -1,0 +1,55 @@
+// GooroomeeController.java
+package kr.or.ddit.common.chatting.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import kr.or.ddit.common.chatting.service.IGooroomeeMeetingService; // ★ 회의 서비스
+import kr.or.ddit.vo.CustomUser;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/gooroomee")
+@RequiredArgsConstructor
+public class GooroomeeController {
+
+  // ★ 회의 시작/재참여 로직은 Service에서 처리 (chat_msg 사용)
+  private final IGooroomeeMeetingService meetingService;
+
+  @PostMapping("/start")
+  public ResponseEntity<?> start(@RequestBody Map<String, Object> req,
+                                 @AuthenticationPrincipal CustomUser user) {
+    try {
+      String chatRoomNo = String.valueOf(req.get("chatRoomNo"));
+      if (chatRoomNo == null || chatRoomNo.isBlank()) {
+        return ResponseEntity.badRequest().body(Map.of("error", "chatRoomNo is required"));
+      }
+
+      String username = (user != null && user.getMember() != null && user.getMember().getEmpNm() != null)
+          ? user.getMember().getEmpNm()
+          : "Guest";
+      Integer empNo = (user != null && user.getMember() != null && user.getMember().getEmpNo() != null)
+          ? user.getMember().getEmpNo()
+          : 0;
+
+      IGooroomeeMeetingService.StartJoinResult r =
+          meetingService.startOrJoin(chatRoomNo, username, empNo);
+
+      return ResponseEntity.ok(Map.of(
+          "joinUrl", r.joinUrl,
+          "roomId",  r.roomId,
+          "shareUrl", r.shareUrl
+      ));
+
+    } catch (Exception e) {
+      e.printStackTrace();
+      return ResponseEntity.status(500).body(Map.of(
+          "error",  "server error",
+          "detail", e.getMessage()
+      ));
+    }
+  }
+}

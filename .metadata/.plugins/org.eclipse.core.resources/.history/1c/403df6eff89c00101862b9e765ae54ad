@@ -1,0 +1,30 @@
+package kr.or.ddit.jwt.web;
+
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@CrossOrigin(origins = "*")
+@RestController
+@RequestMapping("/api/react")
+public class MainController {
+
+	@GetMapping("index")
+	public String index() {
+		return "main/index";
+	}
+	@GetMapping("attd")
+	public String attd() {
+		return "main/attendence";
+	}
+	
+	@GetMapping("login.do")
+	public String login() {
+		return "main/login";
+	}
+
+}

@@ -1,0 +1,32 @@
+﻿# build
+/target/
+/build/
+/out/
+/.gradle/
+
+# IDE
+/.idea/
+/*.iml
+/.settings/
+/.project
+/.classpath
+/.vscode/
+
+# logs & uploads
+/logs/
+/upload/
+/uploads/
+
+# node
+/node_modules/
+/dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# secrets
+.env
+*.keystore
+application.properties
+application.yml

@@ -1,0 +1,172 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.functions" prefix="fn" %>
+
+<%@ include file="/module/headPart.jsp" %>
+<%@ include file="/module/aside.jsp" %>
+
+<div class="body-wrapper">
+  <div class="container mt-4">
+    <!-- 상단 액션: 좌측 상세로/목록, 우측 저장 -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <a href="/issue/detail.do?issueId=${issue.issueId}" class="btn btn-outline-secondary btn-sm">&larr; 상세로</a>
+        <a href="/issue/board.do" class="btn btn-outline-secondary btn-sm">목록</a>
+      </div>
+      <div>
+        <button type="button" class="btn btn-secondary btn-sm me-1" id="btnCancel">취소</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSave">저장</button>
+      </div>
+    </div>
+
+    <form id="issueModifyForm" enctype="multipart/form-data">
+      <input type="hidden" id="issueId" name="issueId" value="${issue.issueId}" />
+
+      <div class="card rounded-3">
+        <div class="card-body">
+          <!-- 제목 -->
+<div class="mb-3">
+  <label for="title" class="form-label">제목</label>
+  <div class="d-flex align-items-center">
+    
+    <!-- 제목 input: col-9 사이즈 -->
+    <div class="col-md-9">
+      <input type="text" class="form-control" id="title" name="title"
+             placeholder="제목을 입력해주세요." value="${issue.title}" required>
+    </div>
+
+    <!-- 긴급 체크박스 (옆에 한 줄 배치) -->
+    <div class="form-check d-flex align-items-center ms-2">
+      <input class="form-check-input" type="checkbox" id="emergency" name="emergency"
+             <c:if test="${issue.emergency eq 'Y'}">checked</c:if>>
+      <label class="form-check-label ms-1 mb-0" for="emergency">긴급여부</label>
+    </div>
+  </div>
+</div>
+
+
+          <!-- 유형/상태 -->
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="issueType">이슈 유형</label>
+              <select class="form-select" id="issueType" name="issueType">
+                <option value="">유형을 선택해주세요.</option>
+                <option value="현장"  <c:if test="${issue.issueType eq '현장'}">selected</c:if>>현장</option>
+                <option value="설계"  <c:if test="${issue.issueType eq '설계'}">selected</c:if>>설계</option>
+                <option value="민원"  <c:if test="${issue.issueType eq '민원'}">selected</c:if>>민원</option>
+                <option value="기타"  <c:if test="${issue.issueType eq '기타'}">selected</c:if>>기타</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="status">진행 상태</label>
+              <select class="form-select" id="status" name="status">
+                <option value="">상태를 선택해주세요.</option>
+                <option value="대기중" <c:if test="${issue.status eq '대기중'}">selected</c:if>>대기중</option>
+                <option value="진행중" <c:if test="${issue.status eq '진행중'}">selected</c:if>>진행중</option>
+                <option value="완료"   <c:if test="${issue.status eq '완료'}">selected</c:if>>완료</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 담당자 -->
+          <div class="mt-3">
+            <label class="form-label" for="assignee">담당자</label>
+            <select class="form-select" id="assignee" name="assignee">
+              <option value="">담당자를 선택해주세요.</option>
+              <!-- 실제에선 팀원 리스트로 바인딩 -->
+              <option value="김현장" <c:if test="${issue.assigneeName eq '김현장'}">selected</c:if>>김현장</option>
+              <option value="이설계" <c:if test="${issue.assigneeName eq '이설계'}">selected</c:if>>이설계</option>
+              <option value="박감독" <c:if test="${issue.assigneeName eq '박감독'}">selected</c:if>>박감독</option>
+            </select>
+          </div>
+
+          <!-- 첨부파일(기존 썸네일 + 새 파일 업로드) -->
+          <div class="mt-4">
+            <label class="form-label d-block">첨부파일 업로드</label>
+
+            <!-- 기존 썸네일 -->
+            <div class="d-flex flex-wrap gap-3 mb-3">
+              <c:forEach var="f" items="${issue.files}">
+                <div class="card shadow-sm" style="width: 140px;">
+                  <img src="${f.thumbUrl}" data-full="${f.url}" class="img-fluid rounded-2 thumb-img" alt="attachment">
+                  <input type="hidden" name="existFileIds" value="${f.fileId}">
+                </div>
+              </c:forEach>
+              <c:if test="${empty issue.files}">
+                <!-- 프론트 확인용 더미 -->
+                <div class="card shadow-sm" style="width: 140px;">
+                  <img src="/resources/sample/tile1_thumb.jpg" data-full="/resources/sample/tile1.jpg" class="img-fluid rounded-2 thumb-img" alt="sample1">
+                </div>
+              </c:if>
+            </div>
+
+            <!-- 새 파일 추가 -->
+            <input type="file" class="form-control" id="attachFile" name="attachFile" multiple>
+            <small class="text-muted">* 여러 파일 선택 가능</small>
+          </div>
+
+          <!-- 본문 -->
+          <div class="mt-4">
+            <label class="form-label" for="content">이슈 내용</label>
+            <textarea class="form-control" id="content" name="content" rows="5"
+                      placeholder="이슈 내용을 입력하세요.">${fn:escapeXml(issue.content)}</textarea>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 이미지 확대 모달 (썸네일 클릭 시) -->
+<div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-body p-0">
+        <img id="photoModalImg" src="" class="img-fluid w-100" alt="preview">
+      </div>
+    </div>
+  </div>
+</div>
+
+<%@ include file="/module/footerPart.jsp" %>
+
+<script>
+$(function(){
+
+  // 썸네일 클릭 → 확대
+  $(document).on('click', '.thumb-img', function(){
+    const full = $(this).data('full') || $(this).attr('src');
+    $('#photoModalImg').attr('src', full);
+    $('#photoModal').modal('show');
+  });
+
+  // 취소: 상세로 복귀
+  $('#btnCancel').on('click', function(){
+    location.href = '/issue/detail.do?issueId=' + $('#issueId').val();
+  });
+
+  // 저장: AJAX (백엔드 연결시 URL만 교체)
+  $('#btnSave').on('click', function(){
+    const fd = new FormData(document.getElementById('issueModifyForm'));
+    fd.set('emergency', $('#emergency').is(':checked') ? 'Y' : 'N');
+
+    $.ajax({
+      url: '/issue/update.do',    // TODO: 컨트롤러 연결
+      type: 'post',
+      data: fd,
+      processData: false,
+      contentType: false,
+      success: function(res){
+        alert('수정이 저장되었습니다.');
+        location.href = '/issue/detail.do?issueId=' + $('#issueId').val();
+      },
+      error: function(xhr){
+        alert('수정 중 오류가 발생했습니다.');
+        console.log(xhr.responseText);
+      }
+    });
+  });
+
+});
+</script>

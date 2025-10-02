@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.employee.project.mapper.IissueMapper">
+
+
+	<resultMap type="kr.or.ddit.vo.IssueVO" id="issueMap">
+		<id property="issueNo" column="ISSUE_NO" />
+		<result property="empNo" column="EMP_NO" />
+		<result property="prjctNo" column="PRJCT_NO" />
+		<result property="issueTitle" column="ISSUE_TITLE" />
+		<result property="issueCn" column="ISSUE_CN" />
+		<result property="issueManager" column="ISSUE_MANAGER" />
+		<result property="issueTy" column="ISSUE_TY" />
+		<result property="issueSttus" column="ISSUE_STTUS" />
+		<result property="emrgncyYn" column="EMRGNCY_YN" />
+		<result property="fileGroupNo" column="FILE_GROUP_NO" />
+		<result property="empNm" column="EMP_NM" />	
+		
+		
+		<collection property="fileList" ofType="kr.or.ddit.vo.FilesVO">
+			<id property="fileNo" column="FILE_NO" />
+			<result property="fileGroupNo" column="FILE_GROUP_NO" />
+			<result property="originalNm" column="ORIGINAL_NM" />
+			<result property="savedNm" column="SAVED_NM" />
+			<result property="filePath" column="FILE_PATH" />
+			<result property="fileSize" column="FILE_SIZE" />
+			<result property="fileFancysize" column="FILE_FANCYSIZE" />
+			<result property="fileMime" column="FILE_MIME" />
+			<result property="fileRegDt" column="FILE_REG_DT" />
+			<result property="delYn" column="DEL_YN_FILE" />
+			<result property="fileUploader" column="FILE_UPLOADER" />
+		</collection>
+	</resultMap>
+	
+	<!-- 이슈게시판 리스트 긴급인 것들은 상단으로 배치했음 -->
+<select id="issueList" parameterType="int" resultMap="issueMap">
+    SELECT
+        I.ISSUE_NO, I.EMP_NO, I.PRJCT_NO, I.ISSUE_TITLE, I.ISSUE_CN,
+        I.ISSUE_MANAGER, I.ISSUE_TY, I.ISSUE_STTUS, I.EMRGNCY_YN, I.FILE_GROUP_NO,
+        F.FILE_NO, F.ORIGINAL_NM, F.SAVED_NM, F.FILE_PATH, F.FILE_SIZE,
+        F.FILE_FANCYSIZE, F.FILE_MIME, F.FILE_REG_DT, F.DEL_YN AS DEL_YN_FILE, F.FILE_UPLOADER
+    FROM
+        ISSUE I LEFT OUTER JOIN FILES F ON I.FILE_GROUP_NO = F.FILE_GROUP_NO
+    WHERE
+        I.PRJCT_NO = #{prjctNo}
+    ORDER BY
+        I.EMRGNCY_YN DESC, I.ISSUE_NO DESC
+</select>
+	<!-- 이슈게시판 등록 -->
+	<insert id="insert" parameterType="kr.or.ddit.vo.IssueVO">
+		<selectKey keyProperty="issueNo" resultType="int" order="BEFORE">
+			SELECT SEQ_ISSUE.NEXTVAL FROM dual
+		</selectKey>
+		INSERT INTO ISSUE (
+			ISSUE_NO, EMP_NO, PRJCT_NO, ISSUE_TITLE, ISSUE_CN, ISSUE_MANAGER, 
+			ISSUE_TY, ISSUE_STTUS, EMRGNCY_YN, FILE_GROUP_NO
+		) VALUES (
+			#{issueNo}, #{empNo}, #{prjctNo}, #{issueTitle}, #{issueCn}, #{issueManager}, 
+			#{issueTy}, #{issueSttus}, #{emrgncyYn}, #{fileGroupNo}
+		)
+	</insert>
+		
+	<!-- 파일 그룹번호 생성 -->
+	<select id="generateFileGroupNo" resultType="int">
+		SELECT SEQ_FILE_GROUP.NEXTVAL FROM dual
+	</select>
+	
+	<!-- 파일 생성 -->
+	<insert id="insertFile" parameterType="kr.or.ddit.vo.FilesVO">
+		INSERT INTO files (
+		file_no, file_group_no, original_nm, saved_nm, file_size, file_path,
+		file_uploader,
+		file_fancysize, file_mime, file_reg_dt, del_yn
+		) VALUES (
+		SEQ_FILE.NEXTVAL, #{fileGroupNo}, #{originalNm}, #{savedNm}, #{fileSize}, #{filePath},
+		#{fileUploader},
+		#{fileFancysize}, #{fileMime}, SYSDATE, 'N'
+		)
+	</insert>
+
+  <!-- 상세 조회 -->
+  <select id="selectIssue" parameterType="int" resultMap="issueMap">
+        SELECT
+            A.ISSUE_NO,
+            A.EMP_NO,
+            A.PRJCT_NO,
+            A.ISSUE_TITLE,
+            A.ISSUE_CN,
+            A.ISSUE_MANAGER,
+            A.ISSUE_TY,
+            A.ISSUE_STTUS,
+            A.EMRGNCY_YN,
+            A.FILE_GROUP_NO,
+            B.EMP_NM,
+            C.FILE_NO,
+            C.FILE_GROUP_NO AS FILE_GROUP_NO_FILE,
+            C.ORIGINAL_NM,
+            C.SAVED_NM,
+            C.FILE_PATH,
+            C.FILE_SIZE,
+            C.FILE_FANCYSIZE,
+            C.FILE_MIME,
+            C.FILE_REG_DT,
+            C.DEL_YN AS DEL_YN_FILE,
+            C.FILE_UPLOADER
+        FROM
+            ISSUE A
+        LEFT OUTER JOIN EMP B ON A.ISSUE_MANAGER = B.EMP_NO
+        LEFT OUTER JOIN FILES C ON A.FILE_GROUP_NO = C.FILE_GROUP_NO
+        WHERE
+            A.ISSUE_NO = #{issueNo}
+            AND C.DEL_YN = 'N'
+    </select>
+    
+</mapper>

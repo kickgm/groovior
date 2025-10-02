@@ -1,0 +1,437 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ include file="/module/headPart.jsp" %>
+<%@ include file="/module/aside.jsp" %>
+
+<style>
+  /* 검색바 */
+  .filter-group.input-group.input-group-sm .form-control{padding-top:.5rem;padding-bottom:.5rem}
+  .filter-group .input-group-text{border-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+  .filter-group .form-control{border-left:0;border-right:0;border-radius:0}
+  .filter-group .dropdown-toggle{border-top-left-radius:0;border-bottom-left-radius:0}
+  .filter-group .form-control:focus{box-shadow:none}
+  .filter-group .input-group-text,.filter-group .form-control,.filter-group .dropdown-toggle{
+    background:var(--bs-body-bg); color:var(--bs-body-color); border-color:var(--bs-border-color);
+  }
+  .filter-group .input-group-text i{color:var(--bs-secondary-color)}
+
+  /* 상태 토글 & 버튼 */
+  .status-group .btn{border-radius:.6rem;padding:.45rem .9rem}
+  .status-group .btn + .btn{margin-left:.5rem}
+  #btnAddEquip{font-weight:700;padding:.6rem 1.1rem;border-radius:.8rem}
+
+  /* 테이블 썸네일 */
+  .equip-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover}
+
+  /* 열 너비/정렬 */
+  #equipTable th:nth-child(2), #equipTable td:nth-child(2){ width:110px; text-align:center; } /* 수량 */
+  #equipTable th:nth-child(3), #equipTable td:nth-child(3){ width:120px; text-align:center; } /* 재고 상태 */
+  #equipTable th:nth-child(4), #equipTable td:nth-child(4){ width:140px; text-align:center; } /* 유형 */
+  #equipTable th:nth-child(6), #equipTable td:nth-child(6){ width:56px; text-align:right; padding-right:1.25rem; } /* 옵션 */
+
+  /* 수정 모달 상단 미니 카드 */
+  .equip-mini{display:flex;gap:.65rem;align-items:center;border:1px solid var(--bs-border-color);border-radius:12px;padding:.55rem .65rem;background:var(--bs-body-bg)}
+  .equip-mini img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+</style>
+
+<div class="body-wrapper">
+  <div class="container">
+
+    <!-- 배너 -->
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-3">
+      <div class="card-body px-4 py-3">
+        <div class="row align-items-center">
+          <div class="col-9">
+            <h4 class="fw-semibold mb-2">자재 관리</h4>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item">
+                  <a class="text-muted text-decoration-none" href="${pageContext.request.contextPath}/main/index">Home</a>
+                </li>
+                <li class="breadcrumb-item" aria-current="page">Matmanage</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 통계 카드 -->
+    <div class="d-flex gap-3 align-items-stretch mb-2">
+      <!-- 전체 자재 -->
+      <div class="card bg-info-subtle shadow-none border-0 rounded-4 mb-0" style="min-width:260px">
+        <div class="card-body d-flex align-items-center gap-3 py-3">
+          <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle" style="width:36px;height:36px;">
+            <i class="ti ti-cube text-primary"></i>
+          </span>
+          <div>
+            <div class="small text-primary mb-1"><b>전체 자재</b></div>
+            <div class="fw-semibold text-primary"><span id="statTotalItems">0</span>개</div>
+          </div>
+        </div>
+      </div>
+      <!-- 총 재고량 -->
+      <div class="card bg-info-subtle shadow-none border-0 rounded-4 mb-0" style="min-width:260px">
+        <div class="card-body d-flex align-items-center gap-3 py-3">
+          <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success-subtle" style="width:36px;height:36px;">
+            <i class="ti ti-cube text-success"></i>
+          </span>
+          <div>
+            <div class="small text-primary mb-1"><b>총 재고량</b></div>
+            <div class="fw-semibold text-primary"><span id="statTotalQty">0</span>개</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 검색바 -->
+    <div class="filter-group input-group input-group-sm mb-2">
+      <span class="input-group-text"><i class="ti ti-search"></i></span>
+      <input type="text" class="form-control" placeholder="자재명 / 설명으로 검색...">
+      <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="ti ti-filter me-1"></i> 전체 (2)
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><button class="dropdown-item" type="button">전체 (2)</button></li>
+        <li><button class="dropdown-item" type="button">전동공구</button></li>
+        <li><button class="dropdown-item" type="button">소모품</button></li>
+      </ul>
+    </div>
+
+    <!-- 상태/버튼 라인 -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-1">
+      <div class="status-group" role="group" aria-label="Status filter">
+        <input type="radio" class="btn-check" name="statusFilter" id="stAll" checked>
+        <label class="btn btn-outline-primary" for="stAll">전체</label>
+
+        <input type="radio" class="btn-check" name="statusFilter" id="stOk">
+        <label class="btn btn-outline-primary" for="stOk">정상</label>
+
+        <input type="radio" class="btn-check" name="statusFilter" id="stLow">
+        <label class="btn btn-outline-primary" for="stLow">재고 부족</label>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-sm" id="btnAddEquip"
+              data-bs-toggle="modal" data-bs-target="#addEquipModal">
+        <i class="ti ti-plus me-1"></i>자재 추가하기
+      </button>
+    </div>
+
+    <!-- 자재 목록 테이블 -->
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table text-nowrap mb-0 align-middle" id="equipTable">
+          <thead class="text-dark">
+            <tr>
+              <th><h6 class="fs-5 fw-semibold mb-0">자재명</h6></th>
+              <th><h6 class="fs-5 fw-semibold mb-0">재고 수량</h6></th>
+              <th><h6 class="fs-5 fw-semibold mb-0">재고 상태</h6></th>
+              <th><h6 class="fs-5 fw-semibold mb-0">자재 유형</h6></th>
+              <th><h6 class="fs-5 fw-semibold mb-0">자재 설명</h6></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 가데이터 #1 : 정상 -->
+            <tr data-status="정상">
+              <td>
+                <div class="d-flex align-items-center">
+                  <img class="equip-avatar" src="${pageContext.request.contextPath}/resources/assets/images/materialImages/투바이.jpg" alt="투바이">
+                  <div class="ms-3">
+                    <div class="fw-semibold">투바이</div>
+                  </div>
+                </div>
+              </td>
+              <td>12</td>
+              <td><span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">정상</span></td>
+              <td><span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1">전동공구</span></td>
+              <td class="text-truncate" style="max-width:520px;">석재·금속 절단/연마 작업에 사용. 125mm 디스크 호환.</td>
+              <td class="text-end">
+                <div class="dropdown dropstart">
+                  <a href="#" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center gap-2 action-edit"
+                         href="#" data-bs-toggle="modal" data-bs-target="#editModal"
+                         data-id="MAT-001"
+                         data-name="투바이"
+                         data-thumb="${pageContext.request.contextPath}/resources/assets/images/materialImages/투바이.jpg"
+                         data-qty="12"
+                         data-type="전동공구"
+                         data-desc="석재·금속 절단/연마 작업에 사용. 125mm 디스크 호환.">
+                        <i class="ti ti-edit"></i>수정
+                      </a>
+                    </li>
+                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#"><i class="ti ti-trash"></i>삭제</a></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 가데이터 #2 : 재고 부족 -->
+            <tr data-status="재고 부족">
+              <td>
+                <div class="d-flex align-items-center">
+                  <img class="equip-avatar" src="${pageContext.request.contextPath}/resources/assets/images/materialImages/한치각.jpg" alt="한치각">
+                  <div class="ms-3">
+                    <div class="fw-semibold">한치각</div>
+                  </div>
+                </div>
+              </td>
+              <td>1</td>
+              <td><span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1">재고 부족</span></td>
+              <td><span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1">소모품</span></td>
+              <td class="text-truncate" style="max-width:520px;">그라인더용 절단/연마 소모품. 최소 재고 3개 유지 권장.</td>
+              <td class="text-end">
+                <div class="dropdown dropstart">
+                  <a href="#" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center gap-2 action-edit"
+                         href="#" data-bs-toggle="modal" data-bs-target="#editModal"
+                         data-id="MAT-002"
+                         data-name="한치각"
+                         data-thumb="${pageContext.request.contextPath}/resources/assets/images/materialImages/한치각.jpg"
+                         data-qty="1"
+                         data-type="소모품"
+                         data-desc="그라인더용 절단/연마 소모품. 최소 재고 3개 유지 권장.">
+                        <i class="ti ti-edit"></i>수정
+                      </a>
+                    </li>
+                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#"><i class="ti ti-trash"></i>삭제</a></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 자재 수정 모달 -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:560px">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-semibold">자재 수정</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+
+      <div class="modal-body pt-0">
+        <div class="equip-mini mb-3">
+          <img id="editThumb" src="" alt="">
+          <div>
+            <div class="fw-semibold" id="editNameDisplay">자재명</div>
+            <small class="text-muted">
+              유형: <span id="editTypeDisplay">-</span> ·
+              수량: <span id="editQtyDisplay">-</span> ·
+              상태: <span id="editStockDisplay">-</span>
+            </small>
+          </div>
+        </div>
+
+        <form id="editForm">
+          <input type="hidden" name="matId" id="editMatId">
+          <div class="mb-3">
+            <label class="form-label">자재명 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="matName" id="editNameInput" required>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">재고 수량 <span class="text-danger">*</span></label>
+              <input type="number" min="0" class="form-control" name="qty" id="editQtyInput" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">자재 유형 <span class="text-danger">*</span></label>
+              <select class="form-select" id="editTypeSelect" name="type" required>
+                <option value="전동공구">전동공구</option>
+                <option value="소모품">소모품</option>
+                <option value="자재">자재</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="form-label">자재 설명</label>
+            <textarea class="form-control" name="desc" id="editDesc" rows="3" placeholder="설명을 입력하세요..."></textarea>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-dark" id="editSaveBtn">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 새 자재 등록 모달 (동일) -->
+<div class="modal fade" id="addEquipModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:560px">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-semibold">새 자재 등록</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+
+      <div class="modal-body pt-0">
+        <form id="addEquipForm" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">자재명 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="matName" placeholder="예: 그라인더" required>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">재고 수량 <span class="text-danger">*</span></label>
+              <input type="number" min="0" class="form-control" name="qty" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">자재 유형 <span class="text-danger">*</span></label>
+              <select class="form-select" name="type" required>
+                <option value="전동공구">전동공구</option>
+                <option value="소모품">소모품</option>
+                <option value="자재">자재</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3 mt-3">
+            <label class="form-label">이미지</label>
+            <div class="input-group">
+              <input type="file" class="form-control" id="addEquipImage" name="image" accept="image/*">
+              <button type="button" class="btn btn-outline-secondary" id="addEquipImageClear">지우기</button>
+            </div>
+            <div class="mt-2 d-none" id="addEquipPreviewWrap">
+              <img id="addEquipPreview" class="rounded border" style="max-width:100%;height:auto" alt="미리보기">
+            </div>
+          </div>
+
+          <div class="mb-1">
+            <label class="form-label">자재 설명</label>
+            <textarea class="form-control" name="desc" rows="3" placeholder="자재에 대한 설명을 입력하세요..."></textarea>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-dark" id="addEquipSubmitBtn">등록</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* 편의 함수: 수량→상태 */
+  const stockStatus = (n) => (n <= 2 ? '재고 부족' : '정상');
+
+  /* 수정 모달 바인딩 */
+  document.querySelectorAll('.action-edit').forEach(function(a){
+    a.addEventListener('click', function(){
+      const id    = this.dataset.id    || '';
+      const name  = this.dataset.name  || '';
+      const thumb = this.dataset.thumb || '';
+      const qty   = parseInt(this.dataset.qty || '0', 10);
+      const type  = this.dataset.type  || '';
+      const desc  = this.dataset.desc  || '';
+
+      document.getElementById('editThumb').src = thumb;
+      document.getElementById('editNameDisplay').textContent = name;
+      document.getElementById('editTypeDisplay').textContent = type;
+      document.getElementById('editQtyDisplay').textContent = qty;
+      document.getElementById('editStockDisplay').textContent = stockStatus(qty);
+
+      document.getElementById('editMatId').value = id;
+      document.getElementById('editNameInput').value = name;
+      document.getElementById('editQtyInput').value = qty;
+      document.getElementById('editTypeSelect').value = type || '자재';
+      document.getElementById('editDesc').value = desc;
+    });
+  });
+
+  document.getElementById('editSaveBtn')?.addEventListener('click', function(){
+    // TODO: 실제 저장
+    const inst = bootstrap.Modal.getInstance(document.getElementById('editModal'));
+    if (inst) inst.hide();
+  });
+
+  /* 새 자재 등록: 이미지 미리보기/초기화 */
+  const fileInput   = document.getElementById('addEquipImage');
+  const previewWrap = document.getElementById('addEquipPreviewWrap');
+  const previewImg  = document.getElementById('addEquipPreview');
+  const clearBtn    = document.getElementById('addEquipImageClear');
+
+  fileInput?.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) { previewWrap.classList.add('d-none'); previewImg.src=''; return; }
+    const reader = new FileReader();
+    reader.onload = e => { previewImg.src = e.target.result; previewWrap.classList.remove('d-none'); };
+    reader.readAsDataURL(file);
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    fileInput.value = '';
+    previewWrap.classList.add('d-none');
+    previewImg.src = '';
+  });
+
+  document.getElementById('addEquipSubmitBtn')?.addEventListener('click', () => {
+    const form = document.getElementById('addEquipForm');
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    // TODO: 실제 저장 로직
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addEquipModal'));
+    modal?.hide();
+    form.reset();
+    previewWrap.classList.add('d-none'); previewImg.src = '';
+  });
+
+  document.getElementById('addEquipModal')?.addEventListener('hidden.bs.modal', () => {
+    const form = document.getElementById('addEquipForm');
+    form.reset();
+    previewWrap.classList.add('d-none'); previewImg.src = '';
+  });
+
+  /* 통계 + 상태 필터 */
+  function updateStats(){
+    const rows = Array.from(document.querySelectorAll('#equipTable tbody tr'));
+    let totalQty = 0;
+    rows.forEach(row => {
+      const qtyCell = row.querySelector('td:nth-child(2)');
+      const n = parseInt((qtyCell?.textContent || '').replace(/[^\d\-]/g,''), 10);
+      if(!isNaN(n)) totalQty += n;
+    });
+    document.getElementById('statTotalItems').textContent = rows.length;
+    document.getElementById('statTotalQty').textContent   = totalQty;
+  }
+
+  function bindStatusFilter(){
+    const rows = Array.from(document.querySelectorAll('#equipTable tbody tr'));
+    const radioAll = document.getElementById('stAll');
+    const radioOk  = document.getElementById('stOk');
+    const radioLow = document.getElementById('stLow');
+
+    function apply(){
+      rows.forEach(row => {
+        const status = row.getAttribute('data-status') || '';
+        const show =
+          radioAll.checked ||
+          (radioOk.checked  && status === '정상') ||
+          (radioLow.checked && status === '재고 부족');
+        row.style.display = show ? '' : 'none';
+      });
+    }
+    [radioAll, radioOk, radioLow].forEach(r => r.addEventListener('change', apply));
+    apply();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateStats();
+    bindStatusFilter();
+  });
+</script>
+
+<%@ include file="/module/footerPart.jsp" %>

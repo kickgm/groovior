@@ -1,0 +1,10 @@
+package kr.or.ddit.common.chatting.service;
+
+public interface IGooroomeeService {
+
+
+	public String getJoinUrl(String roomId, String username) throws Exception;
+
+	public String createRoom(String string, String roomUrlId);
+
+}

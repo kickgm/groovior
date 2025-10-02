@@ -1,0 +1,42 @@
+package kr.or.ddit.employee.main.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import kr.or.ddit.employee.main.mapper.IWidgetMapper;
+import kr.or.ddit.vo.BoardVO;
+import kr.or.ddit.vo.main.AttendanceWidgetVO;
+import kr.or.ddit.vo.main.TodoWidgetVO;
+import kr.or.ddit.vo.main.WidgetVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
+public class WidgetServiceImpl implements IWidgetService {
+	
+	@Autowired
+	private IWidgetMapper mapper;
+	
+	@Override
+	public List<WidgetVO> getAllWidget(String empNo) {
+		return mapper.getAllWidget(empNo);
+	}
+
+	@Override
+	public AttendanceWidgetVO getAttendanceWidget(String empNo) {
+		return mapper.getAttendanceWidget(empNo);
+	}
+
+	@Override
+	public List<TodoWidgetVO> getTodoWidget(String empNo) {
+		return mapper.getTodoWidget(empNo);
+	}
+
+	@Override
+	public List<BoardVO> getNoticeWidget() {
+		return mapper.getNoticeWidget();
+	}
+	
+}

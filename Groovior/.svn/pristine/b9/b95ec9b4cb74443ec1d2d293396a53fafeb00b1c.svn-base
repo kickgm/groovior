@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.employee.eApproval.mapper.IeApprovalMapper">
+
+	<insert id="insertSaveLineEmp" parameterType="kr.or.ddit.vo.SanctnLineBkmkVO" useGeneratedKeys="true">
+		<selectKey order="BEFORE" keyProperty="bkmkNo" resultType="int">
+			select seq_sanctn_line_bkmk.nextval
+			from dual
+		</selectKey>
+		insert into sanctn_line_bkmk(
+			bkmk_no, emp_no, bkmk_nm, crt_ymd
+		)values(
+			#{bkmkNo}, #{empNo}, #{bkmkNm}, sysdate
+		)
+	</insert>
+	
+	<insert id="insertSaveLineEmpList">
+		insert into sanctn_line_bkmk_emp(
+			bkmk_no, emp_no, sanctn_ordr
+		)values(
+			#{bkmkNo}, #{empNo}, #{sanctnOrdr}
+		)
+	</insert>
+	
+	<select id="getSaveLineList" parameterType="String" resultType="kr.or.ddit.vo.SanctnLineBkmkVO">
+		select bkmk_no, bkmk_nm
+		from sanctn_line_bkmk
+		where emp_no = #{empNo}
+	</select>
+
+	<select id="getSaveLineEmp" parameterType="int" resultType="kr.or.ddit.vo.SanctnLineBkmkVO">
+		select e.emp_no, e.emp_nm, d.dept_nm, cd.cmmn_cd_nm as jbgd_nm
+		from emp e
+		inner join sanctn_line_bkmk_emp slbe on (slbe.bkmk_no = #{bkmkNo} and e.emp_no = slbe.emp_no )
+		inner join dept d on(d.dept_no = e.dept_no)
+		inner join cmmn_cd cd on (cd.cmmn_cd_id = e.jbgd_cd)
+	</select>
+	
+	<insert id="insertSanctnDoc" parameterType="kr.or.ddit.vo.SanctnDocVO" useGeneratedKeys="true">
+		<selectKey keyProperty="sanctnDocNo" order="BEFORE" resultType="String">
+			select 'REQ' || to_char(sysdate, 'yymm') || 
+			       lpad( nvl(
+			             (select to_number(substr(max(sanctn_doc_no), 8)) + 1
+			              from sanctn_doc
+			             where sanctn_doc_no like 'REQ' || to_char(sysdate, 'yymm') || '%'), 1
+			         ), 3, '0') as sanctn_doc_no
+			from dual
+		</selectKey>
+		insert into sanctn_doc(
+			sanctn_doc_no, form_no, emp_no, wrt_dt, sanctn_title, sanctn_cn, sanctn_ty, 
+			doc_process_sttus, sanctn_opinion, last_atrz_dt, del_ty, emrgncy_yn, file_group_no
+		)values(
+			#{sanctnDocNo}, #{formNo}, #{empNo}, sysdate, #{sanctnTitle}, null, #{sanctnTy}, 
+			'09002', null, null, 'N', #{emrgncyYn}, null
+		)
+	</insert>
+	
+	<insert id="insertPorxySanctner" parameterType="kr.or.ddit.vo.ProxySanctnerVO" useGeneratedKeys="true">
+		<selectKey keyProperty="proxySanctnerNo" order="BEFORE" resultType="int">
+			select seq_proxy_sanctner.nextval
+			from dual
+		</selectKey>
+		insert into proxy_sanctner(
+			proxy_sanctner_no, emp_no, proxy_emp_no, begin_ymd, end_ymd
+		)values(
+			#{proxySanctnerNo}, #{empNo}, #{proxyEmpNo}, #{beginYmd}, #{endYmd}
+		)
+	</insert>
+	
+</mapper>

@@ -1,0 +1,198 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+	<!-- FullCalendar CSS (headPart.jsp에 이미 포함되어 있으면 중복하지 마세요) -->
+	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/assets/libs/fullcalendar/main.min.css" />
+	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/assets/css/schedule.css" />
+</head>
+  <%@ include file="/module/header.jsp" %>
+<style>
+  /* ====== 캘린더 컴팩트 타이포(유지) ====== */
+  .fc-compact .fc-toolbar-title { font-size: 1rem; }
+  .fc-compact .fc-header-toolbar { margin-bottom: .5rem; }
+  .fc .fc-daygrid-day-number { font-size: .85rem; }
+  .fc .fc-daygrid-event { font-size: .75rem; padding: 0 .25rem; }
+
+  /* 내부 스크롤 제거 + 사이즈 */
+  #calendar { min-height: 560px; }
+  @media (max-width: 1199.98px) { #calendar { min-height: 480px; } }
+  #calendar .fc-scroller, #calendar .fc-scroller-harness { max-height:none!important; overflow:visible!important; }
+
+  /* ====== 회의실정보 카드 ====== */
+  .room-hero{
+    width:100%;
+    aspect-ratio:16/9;
+    object-fit:cover;
+    border:none;                 /* 파란 테두리 제거 */
+    border-radius:.5rem;
+  }
+  .room-section-title{ font-weight:700; }
+
+  /* 글자 조금 키움 (room-details 내부만) */
+  .room-details .room-section-title{ font-size:1.15rem; }
+  .room-details .text-muted{ font-size:1.15rem; }
+  .room-details .equip-line{
+    display:inline-flex; flex-wrap:wrap; gap:16px;
+    color:var(--bs-secondary-color);
+    font-size:1.05rem;
+  }
+  .room-details .equip-item{ display:inline-flex; align-items:center; gap:6px; }
+  .room-details .equip-item i{ font-size:1.1rem; line-height:1; opacity:.95; }
+  .room-details .fw-bold.text-danger{ font-size:1.05rem; }
+  .room-details ol{ font-size:1rem; }
+
+  /* ====== FullCalendar 이벤트 색 (목적별) ======
+     Modernize의 className 스타일을 가정: bg-*-subtle text-*   */
+  .fc .fc-daygrid-event.bg-success-subtle { background: rgba(16,185,129,.14) !important; border-color: transparent; }
+  .fc .fc-daygrid-event.bg-primary-subtle { background: rgba(59,130,246,.14) !important; border-color: transparent; }
+  .fc .fc-daygrid-event.bg-warning-subtle { background: rgba(245,158,11,.18) !important; border-color: transparent; }
+  .fc .fc-daygrid-event.bg-danger-subtle  { background: rgba(239,68,68,.14) !important; border-color: transparent; }
+
+  /* 텍스트 색을 바탕(포인트)색과 동일하게 */
+  .fc .fc-daygrid-event.text-success { color:#10b981 !important; }
+  .fc .fc-daygrid-event.text-primary { color:#3b82f6 !important; }
+  .fc .fc-daygrid-event.text-warning { color:#f59e0b !important; }
+  .fc .fc-daygrid-event.text-danger  { color:#ef4444 !important; }
+</style>
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+
+
+<div class="body-wrapper">
+  <div class="container-fluid">
+<!-- 기존 위치에 바로 대체하세요 -->
+<div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+  <!-- padding을 데스크탑에서는 약간, 모바일에서는 더 작게 적용 -->
+  <div class="card-body px-3 py-md-2 py-1 d-flex align-items-center">
+    <div class="flex-grow-1">
+      <!-- 제목 크기 축소: fs-5 또는 fs-6 사용 -->
+      <h4 class="fw-semibold mb-0 fs-5">캘린더</h4>
+
+      <!-- breadcrumb 간격 축소 -->
+      <nav aria-label="breadcrumb" class="mt-0">
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/">홈</a></li>
+          <li class="breadcrumb-item active" aria-current="page">캘린더</li>
+        </ol>
+      </nav>
+    </div>
+
+    <!-- 오른쪽 데코 이미지: 크기와 여백 축소 (필요시 숨김) -->
+    <div class="text-end d-none d-md-block ms-3">
+      <img src="${pageContext.request.contextPath}/resources/assets/images/breadcrumb/ChatBc.png"
+           alt="decor"
+           class="img-fluid"
+           style="max-width:70px;">
+    </div>
+  </div>
+</div>
+
+    <!-- 필터(왼쪽) + 캘린더(오른쪽) 영역 -->
+    <div class="card">
+      <div class="card-body p-3">
+        <div class="row g-3">
+          <!-- 왼쪽 필터 박스: 매우 좁게 (col-lg-2 -> 필요하면 col-lg-1) -->
+          <div class="col-lg-2 col-md-3">
+            <aside class="calendar-filter-box" aria-label="일정 필터" style="padding:12px;">
+              <header class="calendar-filter-title mb-3" style="font-weight:600;">일정 유형</header>
+
+              <ul class="list-unstyled mb-0" style="line-height:2;">
+                <li><span class="filter-dot filter-dot-primary" aria-hidden="true"></span>부서 일정</li>
+                <li><span class="filter-dot filter-dot-success" aria-hidden="true"></span>개인 일정</li>
+                <li><span class="filter-dot filter-dot-danger" aria-hidden="true"></span>전사 일정</li>
+                <li><span class="filter-dot filter-dot-warning" aria-hidden="true"></span>프로젝트 일정</li>
+              </ul>
+
+              <p class="small text-muted mt-3 mb-0">· 점 색상은 일정 색상과 동일합니다.</p>
+            </aside>
+          </div>
+
+          <!-- 오른쪽 캘린더: 좌측 좁힌만큼 넓게 차지 -->
+          <div class="col-lg-10 col-md-9">
+            <div id="calendar" class="app-calendar" role="region" aria-label="캘린더"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 일정 모달 (기존 JS가 참조하는 id/클래스 유지) -->
+    <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="eventModalLabel">일정 추가 / 수정</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">일정명</label>
+                <input id="event-title" type="text" class="form-control" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">일정 종류</label>
+                <div class="d-flex gap-2 flex-wrap">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="event-level" value="Danger" id="modalDanger" />
+                    <label class="form-check-label" for="modalDanger">전사 일정</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="event-level" value="Success" id="modalSuccess" />
+                    <label class="form-check-label" for="modalSuccess">개인 일정</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="event-level" value="Primary" id="modalPrimary" />
+                    <label class="form-check-label" for="modalPrimary">부서 일정</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="event-level" value="Warning" id="modalWarning" />
+                    <label class="form-check-label" for="modalWarning">프로젝트 일정</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">시작일</label>
+                <input id="event-start-date" type="date" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">종료일</label>
+                <input id="event-end-date" type="date" class="form-control" />
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn bg-danger-subtle text-danger" data-bs-dismiss="modal">닫기</button>
+            <button type="button" class="btn btn-success btn-update-event" data-fc-event-public-id="">수정 저장</button>
+            <button type="button" class="btn btn-primary btn-add-event">추가</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- /.container -->
+</div> <!-- /.body-wrapper -->
+
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+
+<!-- 스크립트: FullCalendar core + 사용하시는 init JS (JS는 따로 주신 파일 사용) -->
+<script src="${pageContext.request.contextPath}/resources/assets/libs/fullcalendar/index.global.min.js"></script>
+<script src="${pageContext.request.contextPath}/resources/assets/js/apps/calendar-init.js"></script>
+<%@ include file="/module/footerPart.jsp" %>
+</body>
+

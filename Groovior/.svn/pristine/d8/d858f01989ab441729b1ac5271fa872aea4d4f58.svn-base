@@ -1,0 +1,63 @@
+package kr.or.ddit.config;
+
+import java.io.IOException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+public class SseBus {
+
+	  // key=사번, value=그 사람이 열어둔 탭들의 SSE 연결 목록
+	  private static final ConcurrentHashMap<String, CopyOnWriteArrayList<SseEmitter>> BOX = new ConcurrentHashMap<>();
+
+	  /** 연결 등록: 컨트롤러에서 호출 */
+	  public static SseEmitter add(String empNo, long timeoutMillis){
+	    SseEmitter emitter = new SseEmitter(timeoutMillis);
+	    BOX.computeIfAbsent(empNo, k -> new CopyOnWriteArrayList<>()).add(emitter);
+
+	    // 끊기면 정리(안 하면 메모리 누수/오류 위험)
+	    emitter.onCompletion(() -> {
+	      var list = BOX.get(empNo);
+	      if(list != null) list.remove(emitter);
+	    });
+	    emitter.onTimeout(() -> {
+	      var list = BOX.get(empNo);
+	      if(list != null) list.remove(emitter);
+	    });
+	    emitter.onError(e -> {
+	      var list = BOX.get(empNo);
+	      if(list != null) list.remove(emitter);
+	    });
+
+	    // 연결 확인용(선택)
+	    try { emitter.send(SseEmitter.event().name("INIT").data("ok")); } catch(IOException ignore){}
+
+	    return emitter; // 응답은 "열린 채" 유지됨
+	  }
+
+	  /** 특정 사번에게 지금 열려있는 모든 탭으로 전송: 서비스/비즈니스에서 호출 */
+	  public static void pushTo(String empNo, Object payload){
+	    var list = BOX.get(empNo);
+	    if(list == null || list.isEmpty()) return; // 접속 중 탭이 없으면 조용히 종료
+
+	    for(SseEmitter emitter : list){
+	      try{
+	        emitter.send(SseEmitter.event().name("NOTI").data(payload)); // 이벤트 이름은 'NOTI'로 고정
+	      }catch(IOException e){
+	        list.remove(emitter); // 끊긴 연결 정리
+	      }
+	    }
+	  }
+	
+	// SseBus에 추가
+	  public static void pingAll(){
+	    BOX.forEach((empNo, list) -> {
+	      for (SseEmitter e : list) {
+	        try { e.send(SseEmitter.event().name("KEEPALIVE").data("1")); }
+	        catch (Exception ex) { list.remove(e); }
+	      }
+	    });
+	  }
+	  
+}

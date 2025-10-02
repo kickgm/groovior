@@ -1,0 +1,16 @@
+package kr.or.ddit.employee.cmmn.service;
+
+public interface ICMMNService {
+	
+	// CMMN_NM 을 통해서 해당 ID 값 가져오기
+	public String getCMMNId(String CMMNCdNm);
+	
+	// CMMN_ID 를 통해서 해당 NAME 값 가져오기
+	public String getCMMNName(String CMMNId);
+	
+	// CMMN_NM 을 통해서 해당 ID 값 가져오기
+	public String getCMMNIdByGroupId(String groupId, String CMMNCdNm);
+	
+	// CMMN_ID 를 통해서 해당 NAME 값 가져오기
+	public String getCMMNNamebyGroupId(String groupId, String CMMNId);
+}

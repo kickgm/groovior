@@ -1,0 +1,452 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+
+<!-- ✅ 프로젝트 등록 모달 -->
+<div class="modal fade" id="projectCreateModal" tabindex="-1" aria-labelledby="projectCreateModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <!-- 헤더 -->
+      <div class="modal-header">
+        <h5 class="modal-title d-flex align-items-center gap-2" id="projectCreateModalLabel">
+          <i class="ti ti-folder-plus fs-5"></i> 프로젝트 등록
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- 바디 -->
+      <div class="modal-body">
+        <!-- 탭 -->
+        <ul class="nav nav-tabs nav-justified" id="projectRegTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="document-info-tab" data-bs-toggle="tab" data-bs-target="#document-info"
+                    type="button" role="tab" aria-controls="document-info" aria-selected="true">
+              <i class="ti ti-file-text fs-5"></i> 프로젝트 정보
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="approval-line-tab" data-bs-toggle="tab" data-bs-target="#approval-line"
+                    type="button" role="tab" aria-controls="approval-line" aria-selected="false">
+              <i class="ti ti-users fs-5"></i> 담당 지정
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content pt-3" id="projectRegTabContent">
+          <!-- ▶️ 탭1: 프로젝트 정보 -->
+          <div class="tab-pane fade show active" id="document-info" role="tabpanel" aria-labelledby="document-info-tab">
+            <form id="projectInfoForm">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="siteName" class="form-label">현장명 <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="siteName" name="siteName" placeholder="예) OO아파트 101동 리모델링">
+                </div>
+                <div class="col-md-6">
+                  <label for="siteAddress" class="form-label">현장주소 <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="siteAddress" name="siteAddress" placeholder="예) 서울시 ○○구 ○○로 123">
+                </div>
+
+                <div class="col-md-6">
+                  <label for="customerName" class="form-label">고객명 <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="customerName" name="customerName" placeholder="예) 홍길동">
+                </div>
+                <div class="col-md-6">
+                  <label for="customerPhone" class="form-label">고객 연락처 <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="customerPhone" name="customerPhone" placeholder="예) 010-1234-5678">
+                </div>
+
+                <div class="col-md-6">
+                  <label for="startDate" class="form-label">착공 기간 <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control js-datepicker" id="startDate" name="startDate" placeholder="YYYY-MM-DD">
+                </div>
+                <div class="col-md-6">
+                  <label for="endDate" class="form-label">마감 기간 <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control js-datepicker" id="endDate" name="endDate" placeholder="YYYY-MM-DD">
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- ▶️ 탭2: 담당 지정 (조직도 기반) -->
+          <div class="tab-pane fade" id="approval-line" role="tabpanel" aria-labelledby="approval-line-tab">
+            <div class="row" style="height:400px; max-height: 400px; overflow: hidden;">
+              <!-- 좌측: 조직도/검색 -->
+              <div class="col-md-5 d-flex flex-column">
+                <div class="d-flex align-items-center mb-3">
+                  <h6 class="fw-semibold mb-0">부서선택</h6>
+                  <div class="btn-group ps-2 d-flex flex-grow-1">
+                    <input type="text" class="form-control form-control-sm me-2" id="lineSchName" placeholder="사원/부서 검색하세요." />
+                  </div>
+                  <button id="lineSch" class="btn btn-outline-secondary btn-sm">검색</button>
+                </div>
+                <!-- jstree 영역 -->
+                <div id="jstree2" class="flex-grow-1 border rounded p-2" style="height: 360px; overflow-y: auto;"></div>
+              </div>
+
+             <div class="col-md-1 text-center d-flex flex-column justify-content-center gap-2">
+  <button class="btn btn-primary btn-sm w-100" id="designLineBtn">
+    디자인팀 <i class="ti ti-arrow-right fs-6"></i>
+  </button>
+  <button class="btn btn-info btn-sm w-100" id="siteLineBtn">
+    현장팀 <i class="ti ti-arrow-right fs-6"></i>
+  </button>
+</div>
+
+              <!-- 우측: 선택 테이블 -->
+              <div class="col-md-6 d-flex flex-column" style="height: 400px; overflow-y: auto;">
+                <!-- 디자인팀(담당자) -->
+                <div class="mb-4">
+                  <div class="d-flex align-items-center mb-2">
+                    <h6 class="fw-semibold mb-0">디자인 담당</h6>
+                    <span class="text-danger ms-2">*</span>
+                    <div class="ms-auto">
+                      <button class="btn btn-outline-secondary btn-sm" id="resetdesignLineBtn">
+                        <i class="ti ti-rotate-2 fs-5"></i> 초기화
+                      </button>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                      <thead>
+                        <tr>
+                          <th>이름 (직급)</th>
+                          <th>부서</th>
+                          <th style="width:56px;" class="text-center"><i class="ti ti-trash fs-5 text-danger"></i></th>
+                        </tr>
+                      </thead>
+                      <tbody id="designLineTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 현장팀(참조) -->
+                <div>
+                  <div class="d-flex align-items-center mb-2">
+                    <h6 class="fw-semibold mb-0">현장 담당</h6>
+                    <div class="ms-auto">
+                      <button class="btn btn-outline-secondary btn-sm" id="resetsiteLineBtn">
+                        <i class="ti ti-rotate-2 fs-5"></i> 초기화
+                      </button>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                      <thead>
+                        <tr>
+                          <th>이름 (직급)</th>
+                          <th>부서</th>
+                          <th style="width:56px;" class="text-center"><i class="ti ti-trash fs-5 text-danger"></i></th>
+                        </tr>
+                      </thead>
+                      <tbody id="siteLineTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div> <!-- row -->
+          </div>
+        </div> <!-- tab-content -->
+      </div> <!-- modal-body -->
+
+      <!-- 풋터(탭별 버튼 세트) -->
+      <div class="modal-footer d-flex justify-content-between">
+        <div class="text-muted small">
+          <span id="stepIndicator">1 / 2</span>
+        </div>
+        <div>
+          <!-- 탭1 버튼 -->
+          <div id="footerStep1" class="d-inline-flex gap-2">
+            <button type="button" class="btn btn-light" id="btnCancel1" data-bs-dismiss="modal">취소</button>
+            <button type="button" class="btn btn-primary" id="btnNext">다음</button>
+          </div>
+          <!-- 탭2 버튼 -->
+          <div id="footerStep2" class="d-inline-flex gap-2 d-none">
+            <button type="button" class="btn btn-light" id="btnCancel2" data-bs-dismiss="modal">취소</button>
+            <button type="button" class="btn btn-secondary" id="btnPrev">이전</button>
+            <button type="button" class="btn btn-success" id="btnSubmit">등록</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ 스크립트 (jQuery 전용) -->
+<script>
+
+/////////////////////////////////////////////////////////////
+//결재선 tree
+let jsEl2 = $("#jstree2").jstree({
+	// 검색 기능 활성화
+  "plugins": ["search"],
+  // tree에 보여줄 데이터
+  "core": {
+ 	 // core.data에 함수 넣으면 자동으로 (obj, cb) 두개를 호출
+ 	 // obj: 현재 요청 중인 노드 정보, cb: 데이터를 반환하는 콜백
+			"data": function (obj, cb) {
+          $.ajax({
+              url: "/eApprovalTree/approvalLine",
+              type: "get",
+              success: function(res) {
+                  console.log("결과 리스트", res);
+
+                  res.forEach((node) => {
+                      if(node.parent == "#"){
+                          node.icon = "ti ti-users";
+                      } else {
+                          node.icon = "ti ti-user";
+                      }
+                  });
+
+                  // cb에 데이터 전달
+                  cb.call(obj, res);
+              },
+  			error : function(error, status, thrown){
+ 				console.log(error);
+ 				console.log(status);
+ 				console.log(thrown);
+ 			}
+          });
+      },
+      "check_callback": true // 이거 없으면 create_node 안먹음
+  }
+});
+
+console.log("최초의 로딩된 js tree2 : "+ jsEl2);
+
+
+let empNo="", empName="", parentNode="", empDept="";
+
+//node가 select 되었을 때
+$("#jstree2").on("select_node.jstree", function(e, data) {
+	let node = data.node;
+ console.log("select 했을 때", node);
+
+ // 자식 node가 있으면 팀이라고 판단
+ if(node.children.length > 0) {
+     console.log("팀이름:", node.text);
+     return;
+ }
+	
+ console.log("select 했을 때", node.text);
+ 
+ if(node.children.length === 0){
+	    // 사번 정보를 가져옴
+	    empNo = node.original.id;
+	    console.log(empNo);
+ 	
+ 	// 이름 정보를 가져옴
+	    empName = node.text;
+ 	
+	    // 부서 정보를 가져옴
+	    parentNode = jsEl2.jstree(true).get_node(node.parent);
+	    empDept = parentNode ? parentNode.text : "";
+ }
+ 
+ 
+ // 결재자 정보를 하나의 배열로 담기
+ 
+});
+ 
+//검색 결과가 없을 때
+$("#jstree2").on("search.jstree", function(e, data){
+	console.log("검색");
+	if(data.nodes.length === 0){
+		$("#lineSchName").val("").focus();
+		$("#lineSchName").attr("placeholder", "검색 결과가 없습니다.");
+	}
+})
+
+
+
+
+
+  $(function () {
+    /* ------------------------------
+     * A. 플러그인(Modernize datepicker)
+     * ------------------------------ */
+    if (window.flatpickr) {
+      $(".js-datepicker").each(function(){
+        flatpickr(this, { dateFormat: "Y-m-d" });
+      });
+    } else {
+      console.warn("flatpickr가 로드되지 않았습니다. headPart.jsp에서 포함 확인해주세요.");
+    }
+
+    /* ------------------------------
+     * B. 탭 전환/풋터 상태 관리
+     * ------------------------------ */
+    function gotoStep(step) {
+      if (step === 1) {
+        $("#document-info-tab").tab("show");
+        $("#footerStep1").removeClass("d-none");
+        $("#footerStep2").addClass("d-none");
+        $("#stepIndicator").text("1 / 2");
+      } else {
+        $("#approval-line-tab").tab("show");
+        $("#footerStep1").addClass("d-none");
+        $("#footerStep2").removeClass("d-none");
+        $("#stepIndicator").text("2 / 2");
+      }
+    }
+    $("#btnNext").on("click", function () {
+      if (validateStep1()) {
+        gotoStep(2);
+      }
+    });
+    $("#btnPrev").on("click", function () {
+      gotoStep(1);
+    });
+
+    // 탭 버튼 직접 클릭 시 풋터도 동기화
+    $("#document-info-tab").on("shown.bs.tab", function(){ gotoStep(1); });
+    $("#approval-line-tab").on("shown.bs.tab", function(){ gotoStep(2); });
+
+    /* ------------------------------
+     * C. 1단계(정보) 유효성 검사
+     * ------------------------------ */
+    function validateStep1() {
+      var required = [
+        { id: "#siteName",        label: "현장명" },
+        { id: "#siteAddress",     label: "현장주소" },
+        { id: "#customerName",    label: "고객명" },
+        { id: "#customerPhone",   label: "고객 연락처" },
+        { id: "#startDate",       label: "착공 기간" },
+        { id: "#endDate",         label: "마감 기간" }
+      ];
+      for (var i=0;i<required.length;i++){
+        var $el = $(required[i].id);
+        if (!$el.val() || !$el.val().trim()) {
+          $el.focus();
+          alert(required[i].label + "을(를) 입력하세요.");
+          return false;
+        }
+      }
+      // 간단한 날짜 순서 체크
+      var s = new Date($("#startDate").val());
+      var e = new Date($("#endDate").val());
+      if (s > e) {
+        alert("마감 기간은 착공 기간 이후여야 합니다.");
+        $("#endDate").focus();
+        return false;
+      }
+      return true;
+    }
+
+    /* ------------------------------
+     * D. jstree 연동(선택 → 테이블 추가)
+     *   - 이미 페이지에 jstree가 로드된 가정
+     *   - 노드 데이터 예: { id, text, dept, rank, type: 'user' }
+     * ------------------------------ */
+    // 검색
+    $("#lineSch").on("click", function(){
+      var q = $("#lineSchName").val();
+      if ($("#jstree2").jstree) {
+        $("#jstree2").jstree(true).search(q);
+      }
+    });
+
+    // 선택된 노드들을 행으로 추가하는 헬퍼
+    function appendRows($tbody, nodes) {
+      nodes.forEach(function(nd){
+        // 사용자 노드만 허용(부서 폴더는 스킵)
+        if (nd && nd.original && nd.original.type === "user") {
+          var id = nd.id;
+          var name = nd.text || "";
+          var dept = (nd.original.dept || "");
+          var rank = (nd.original.rank || "");
+          // 중복 방지
+          if ($tbody.find('tr[data-id="'+id+'"]').length) return;
+
+          var html = ''
+            + '<tr data-id="'+id+'">'
+            + '  <td>'+ name + (rank ? ' <span class="text-muted">(' + rank + ')</span>' : '') +'</td>'
+            + '  <td>'+ dept +'</td>'
+            + '  <td class="text-center">'
+            + '    <button type="button" class="btn btn-link text-danger p-0 btn-sm js-row-del" title="삭제">'
+            + '      <i class="ti ti-trash fs-5"></i>'
+            + '    </button>'
+            + '  </td>'
+            + '</tr>';
+          $tbody.append(html);
+        }
+      });
+    }
+
+    // 디자인팀(담당자)로 이동
+    $("#designLineBtn").on("click", function(){
+      if (!$("#jstree2").jstree) return;
+      var selected = $("#jstree2").jstree(true).get_selected(true);
+      appendRows($("#designLineTableBody"), selected);
+    });
+
+    // 현장팀(참조)로 이동
+    $("#siteLineBtn").on("click", function(){
+      if (!$("#jstree2").jstree) return;
+      var selected = $("#jstree2").jstree(true).get_selected(true);
+      appendRows($("#siteLineTableBody"), selected);
+    });
+
+    // 행 삭제
+    $(document).on("click", ".js-row-del", function(){
+      $(this).closest("tr").remove();
+    });
+
+    // 초기화
+    $("#resetApprovalLineBtn").on("click", function(){
+      $("#designLineTableBody").empty();
+    });
+    $("#resetReferenceLineBtn").on("click", function(){
+      $("#siteLineTableBody").empty();
+    });
+
+    /* ------------------------------
+     * E. 등록 버튼(프론트만) - payload 구성
+     * ------------------------------ */
+    $("#btnSubmit").on("click", function(){
+      // 최소 조건: 담당자(디자인팀) 1명 이상
+      if ($("#designLineTableBody tr").length === 0) {
+        alert("담당자(디자인팀)를 최소 1명 선택하세요.");
+        return;
+      }
+      var payload = {
+        siteName:      $("#siteName").val().trim(),
+        siteAddress:   $("#siteAddress").val().trim(),
+        customerName:  $("#customerName").val().trim(),
+        customerPhone: $("#customerPhone").val().trim(),
+        startDate:     $("#startDate").val().trim(),
+        endDate:       $("#endDate").val().trim(),
+        designers:     collectRows("#designLineTableBody"),
+        fieldTeam:     collectRows("#siteLineTableBody")
+      };
+
+      console.log("등록 payload:", payload);
+      // 👉 여기서 AJAX로 서버 전송하면 됩니다.
+      // $.ajax({ url: "/projects", type: "POST", contentType: "application/json",
+      //          data: JSON.stringify(payload) })
+      //  .done(function(){ /* 성공 처리 */ })
+      //  .fail(function(){ /* 실패 처리 */ });
+
+      // 데모: 닫기
+      $("#projectCreateModal").modal("hide");
+    });
+
+    function collectRows(tbodySelector) {
+      var arr = [];
+      $(tbodySelector).find("tr").each(function(){
+        var id   = $(this).data("id");
+        var name = $.trim($(this).find("td:eq(0)").text());
+        var dept = $.trim($(this).find("td:eq(1)").text());
+        arr.push({ id: String(id || ""), name: name, dept: dept });
+      });
+      return arr;
+    }
+
+    /* ------------------------------
+     * F. 모달 초기화
+     * ------------------------------ */
+    $("#projectCreateModal").on("shown.bs.modal", function(){
+      gotoStep(1);
+      $("#projectInfoForm")[0].reset();
+      $("#designLineTableBody, #siteLineTableBody").empty();
+    });
+  });
+</script>

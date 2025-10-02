@@ -1,0 +1,9 @@
+package kr.or.ddit.jwt.service;
+
+import kr.or.ddit.vo.EmpVO;
+
+public interface IEmpService {
+
+	String signin(EmpVO memberVO);
+
+}

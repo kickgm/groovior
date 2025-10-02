@@ -1,0 +1,61 @@
+@Service
+public class GooroomeeServiceImpl implements IGooroomeeService {
+
+  private final WebClient client;
+
+  public GooroomeeServiceImpl(
+      @Value("${gooroomee.api.base-url}") String baseUrl,
+      @Value("${gooroomee.api.token}") String token
+  ) {
+    this.client = WebClient.builder()
+        .baseUrl(baseUrl)                               // 예: https://openapi.gooroomee.com
+        // ✅ 토큰 헤더: 문서 표기 그대로
+        .defaultHeader("X-Grm-Authtoken", token)
+        .build();                                       // ❌ Content-Type 기본설정 제거!
+  }
+
+  @Override
+  public String createRoom(String title) throws Exception {
+    Map<String,Object> req = Map.of("title", title);
+
+    Map<String,Object> res = client.post().uri("/api/v1/room")
+        .contentType(MediaType.APPLICATION_JSON)        // ✅ JSON으로 명시
+        .bodyValue(req)
+        .retrieve()
+        .bodyToMono(new ParameterizedTypeReference<Map<String,Object>>() {})
+        .block();
+
+    String code = String.valueOf(res.get("resultCode"));
+    if (!"GRM_200".equals(code)) throw new IllegalStateException("createRoom failed: " + res);
+
+    Map<?,?> data = (Map<?,?>) res.get("data");
+    String roomId = data == null ? null : String.valueOf(data.get("roomId"));
+    if (roomId == null || roomId.isBlank()) throw new IllegalStateException("roomId missing: " + res);
+    return roomId;
+  }
+
+  @Override
+  public String getJoinUrl(String roomId, String username, String apiUserId, String roleId, boolean ignorePasswd) {
+    Map<String,Object> req = new HashMap<>();
+    req.put("roomId", roomId);
+    req.put("username", username);
+    req.put("apiUserId", apiUserId);
+    req.put("roleId", roleId);              // 보통 "USER" 또는 "OWNER"
+    req.put("ignorePasswd", ignorePasswd);
+
+    Map<String,Object> res = client.post().uri("/api/v1/room/user/otp/url")
+        .contentType(MediaType.APPLICATION_JSON)        // ✅ JSON으로 명시
+        .bodyValue(req)
+        .retrieve()
+        .bodyToMono(new ParameterizedTypeReference<Map<String,Object>>() {})
+        .block();
+
+    String code = String.valueOf(res.get("resultCode"));
+    if (!"GRM_200".equals(code)) throw new IllegalStateException("getJoinUrl failed: " + res);
+
+    Map<?,?> data = (Map<?,?>) res.get("data");
+    String url = data == null ? null : String.valueOf(data.get("url"));
+    if (url == null || url.isBlank()) throw new IllegalStateException("join url missing: " + res);
+    return url;
+  }
+}

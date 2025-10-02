@@ -1,0 +1,104 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare</title>
+  <%@ include file="/module/headPart.jsp" %>
+</head>
+  <%@ include file="/module/header.jsp" %>
+
+<body>
+<%@ include file="/module/aside.jsp" %>
+  <div class="body-wrapper">
+    <div class="container-fluid"> 
+<div class="body-wrapper">
+	<div class="container">
+		<%@ include file="/WEB-INF/views/project/carousels.jsp"%>
+		
+	
+<div class="row align-items-center mb-3">
+  <!-- 좌측: Total Income 카드 -->
+  <div class="col-md-6">
+    <div class="card text-bg-success">
+      <div class="card-body text-white">
+        <div class="d-flex flex-row align-items-center">
+          <div class="round-40 rounded-circle d-flex align-items-center justify-content-center bg-white">
+            <i class="ti ti-credit-card fs-6 text-success"></i>
+          </div>
+          <div class="ms-3">
+            <h4 class="mb-0 text-white fs-6">Total Income</h4>
+            <span class="text-white-50">Income</span>
+          </div>
+          <div class="ms-auto">
+            <h2 class="fs-7 mb-0 text-white">₩40,500,000</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 우측: 자료 등록 버튼 -->
+  <div class="col-md-6 d-flex justify-content-end">
+    <button type="button" class="btn btn-secondary" id="uploadBtn" value="upload">견적 등록</button>
+  </div>
+</div>
+
+
+<table class="table text-nowrap mb-0 align-middle">
+  <thead class="text-dark fs-4">
+    <tr>
+      <th><h6 class="fs-4 fw-semibold mb-0">File Name</h6></th>
+      <th><h6 class="fs-4 fw-semibold mb-0">User</h6></th>
+      <th><h6 class="fs-4 fw-semibold mb-0">Date</h6></th>
+      <th class="text-end"><h6 class="fs-4 fw-semibold mb-0">Cost</h6></th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <!-- Row 1 -->
+    <tr>
+      <td>
+        <div class="d-flex align-items-center">
+          <span class="round-40 bg-primary-subtle text-primary d-flex align-items-center justify-content-center rounded-circle me-3">
+            <i class="ti ti-file-spreadsheet fs-6"></i>
+          </span>
+          <div>
+            <h6 class="fs-4 fw-semibold mb-0">견적서_24Q3.xlsx</h6>
+            <span class="text-muted small">1.8 MB</span>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="d-flex align-items-center">
+          <img src="${pageContext.request.contextPath}/resources/assets/images/profile/user-3.jpg" class="rounded-circle" width="36" height="36" alt="김민수">
+          <div class="ms-2">
+            <div class="fw-semibold">김민수</div>
+            <div class="text-muted small">mkim@example.com</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="text-muted">2025-08-20 14:22</span></td>
+
+      <!-- ✅ 버튼 그룹 대신 견적 비용 표시 -->
+      <td class="text-end">
+        <h6 class="fs-4 fw-semibold mb-0">₩40,500,000</h6>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+		
+  </div> <!-- /.container -->
+</div> <!-- /.body-wrapper -->
+
+        </div>	<!-- <div class="container-fluid"> -->
+      </div>	<!-- <div class="body-wrapper"> -->    
+
+<%@ include file="/module/footerPart.jsp" %>
+</body>

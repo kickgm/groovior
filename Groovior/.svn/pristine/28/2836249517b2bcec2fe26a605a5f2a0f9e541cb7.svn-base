@@ -1,0 +1,270 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.functions" prefix="fn" %>
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroupWare | 프로젝트 사진 등록</title>
+  <%@ include file="/module/headPart.jsp" %>
+  <style>
+    .dropzone {
+      border: 2px dashed var(--bs-border-color);
+      border-radius: 0.75rem;
+      padding: 24px;
+      text-align: center;
+      transition: border-color .2s, background-color .2s;
+    }
+    .dropzone.dragover {
+      border-color: var(--bs-primary);
+      background-color: rgba(13,110,253,.05);
+    }
+    .thumb {
+      width: 96px; height: 96px; object-fit: cover; border-radius: .5rem;
+    }
+    .thumb.badge-thumb {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+
+<%@ include file="/module/header.jsp" %>
+<body>
+<%@ include file="/module/aside.jsp" %>
+
+<div class="body-wrapper">
+  <div class="container-fluid">
+
+    <!-- 브레드크럼 -->
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+      <div class="card-body px-4 py-3">
+        <div class="row align-items-center">
+          <div class="col-12">
+            <h4 class="fw-semibold mb-8">프로젝트 &gt; 사진 등록</h4>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/main/dashboard">Home</a></li>
+                <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/project/dashboard">Project</a></li>
+                <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/project/photos/list">Photo</a></li>
+                <li class="breadcrumb-item" aria-current="page">Insert</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 등록 카드 -->
+    <div class="card">
+      <div class="card-body">
+        <h4 class="fw-semibold mb-4">사진 등록</h4>
+
+        <!-- ✅ 등록 폼 -->
+        <form id="photoInsertForm" action="/project/photos/insert" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+          <div class="row g-4">
+
+            <!-- 날짜 -->
+            <div class="col-lg-4">
+              <label class="form-label">날짜 <span class="text-danger">*</span></label>
+              <input type="text" class="form-control date-picker" placeholder="yyyy/MM/dd" autocomplete="off" required />
+              <!-- DB 저장용(YYYYMMDD) -->
+              <input type="hidden" name="photoYmd" id="photoYmd">
+              <div class="invalid-feedback">날짜를 선택해 주세요.</div>
+            </div>
+
+            <!-- 제목 -->
+            <div class="col-lg-8">
+              <label class="form-label">제목 <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="title" maxlength="100" placeholder="예) 8월 10일 현장 점검" required />
+              <div class="invalid-feedback">제목을 입력해 주세요.</div>
+            </div>
+
+            <!-- 작성자 (readonly/disabled) -->
+            <div class="col-lg-4">
+              <label class="form-label">작성자</label>
+              <input type="text" class="form-control" value="${loginUserName}" readonly disabled />
+              <!-- 서버 전송용 hidden 값: 서버에서 세션으로 설정해도 됨 -->
+              <input type="hidden" name="writerName" value="${loginUserName}">
+              <!-- 필요 시 writerId 등 추가 -->
+              <!-- <input type="hidden" name="writerId" value="${loginUserId}"> -->
+            </div>
+
+            <!-- 공정유형 (선택사항: 목록과 맞추고 싶으면 활성화) -->
+            <div class="col-lg-4">
+              <label class="form-label">공정유형</label>
+              <select class="form-select" name="category">
+                <option value="">선택 안 함</option>
+                <option value="목공사">목공사</option>
+                <option value="전기">전기</option>
+                <option value="타일">타일</option>
+                <option value="가구">가구</option>
+                <option value="도배">도배</option>
+                <option value="도장">도장</option>
+                <option value="기타">기타</option>
+              </select>
+            </div>
+
+            <!-- 내용 -->
+            <div class="col-12">
+              <label class="form-label">내용</label>
+              <textarea class="form-control" name="content" rows="4" placeholder="설명/특이사항 등"></textarea>
+            </div>
+
+            <!-- 드래그&드롭 업로드 -->
+            <div class="col-12">
+              <label class="form-label d-flex align-items-center gap-2 mb-2">
+                사진 첨부 <span class="text-muted">(여러 장 선택 가능 · 첫 번째 사진이 썸네일)</span>
+              </label>
+
+              <div id="dropzone" class="dropzone">
+                <i class="ti ti-upload fs-4 d-block mb-2"></i>
+                <p class="mb-1">여기로 파일을 끌어다 놓거나</p>
+                <button type="button" class="btn btn-outline-primary btn-sm mt-1" id="chooseFilesBtn">파일 선택</button>
+                <input id="filesInput" name="files" type="file" accept="image/*" multiple hidden required>
+                <div class="invalid-feedback mt-2">사진 파일을 한 장 이상 첨부해 주세요.</div>
+              </div>
+
+              <!-- 미리보기 -->
+              <div id="preview" class="d-flex flex-wrap gap-2 mt-3"></div>
+              <div class="form-text mt-1">파란 테두리 이미지는 썸네일(첫 번째)입니다.</div>
+            </div>
+
+          </div>
+
+          <hr class="my-4" />
+
+          <!-- 버튼들 -->
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/project/photos/list" class="btn btn-light">취소</a>
+            <button type="submit" class="btn btn-primary">등록</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div> <!-- /container-fluid -->
+</div> <!-- /body-wrapper -->
+
+<%@ include file="/module/footerPart.jsp" %>
+
+<!-- 페이지 스크립트 -->
+<script>
+  (function () {
+    // Bootstrap 폼 검증
+    const form = document.getElementById('photoInsertForm');
+    form.addEventListener('submit', function (e) {
+      // 날짜 변환(Y/m/d -> YYYYMMDD)
+      const displayDate = document.querySelector('.date-picker')?.value || '';
+      if (displayDate) {
+        const ymd = displayDate.replaceAll('/', '');
+        document.getElementById('photoYmd').value = ymd; // 예: 20250810
+      }
+
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      form.classList.add('was-validated');
+    }, false);
+
+    // 날짜 선택기(flatpickr - Modernize 기본 포함 가정)
+    if (window.flatpickr) {
+      flatpickr('.date-picker', {
+        dateFormat: "Y/m/d",
+        allowInput: true,
+        defaultDate: new Date()
+      });
+    } else {
+      // flatpickr 미포함 대비: 기본값만 세팅
+      const dp = document.querySelector('.date-picker');
+      if (dp && !dp.value) {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        dp.value = `${y}/${m}/${d}`;
+      }
+    }
+
+    // 드래그&드롭 업로드
+    const dropzone = document.getElementById('dropzone');
+    const filesInput = document.getElementById('filesInput');
+    const chooseBtn = document.getElementById('chooseFilesBtn');
+    const preview = document.getElementById('preview');
+
+    chooseBtn.addEventListener('click', () => filesInput.click());
+    dropzone.addEventListener('click', (e) => {
+      // 내부 버튼 클릭시만 트리거 되게 하려면 아래 주석 해제
+      // if (e.target.id === 'chooseFilesBtn') return;
+      // filesInput.click();
+    });
+
+    ['dragenter', 'dragover'].forEach(evt =>
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault(); e.stopPropagation();
+        dropzone.classList.add('dragover');
+      })
+    );
+    ['dragleave', 'drop'].forEach(evt =>
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault(); e.stopPropagation();
+        dropzone.classList.remove('dragover');
+      })
+    );
+
+    dropzone.addEventListener('drop', (e) => {
+      const dtFiles = Array.from(e.dataTransfer.files || []);
+      if (!dtFiles.length) return;
+      appendFiles(dtFiles);
+    });
+
+    filesInput.addEventListener('change', () => {
+      const picked = Array.from(filesInput.files || []);
+      appendFiles(picked, true); // 새 선택은 교체
+    });
+
+    function appendFiles(newFiles, replace = false) {
+      const current = Array.from(filesInput.files || []);
+      const merged = replace ? newFiles : current.concat(newFiles);
+
+      // 이미지 파일만
+      const images = merged.filter(f => f.type.startsWith('image/'));
+      // DataTransfer로 filesInput 갱신
+      const dt = new DataTransfer();
+      images.forEach(f => dt.items.add(f));
+      filesInput.files = dt.files;
+
+      renderPreview(images);
+    }
+
+    function renderPreview(files) {
+      preview.innerHTML = '';
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        const fig = document.createElement('figure');
+        fig.className = 'm-0';
+
+        const img = document.createElement('img');
+        img.src = url;
+        img.className = 'thumb ' + (idx === 0 ? 'badge-thumb' : '');
+        img.title = idx === 0 ? '썸네일' : '';
+
+        const cap = document.createElement('figcaption');
+        cap.className = 'text-center small mt-1 text-muted';
+        cap.textContent = idx === 0 ? '썸네일' : '';
+
+        fig.append(img, cap);
+        preview.append(fig);
+      });
+    }
+
+    // 최초 미리보기(빈 상태)
+    renderPreview([]);
+  })();
+</script>
+
+</body>
+</html>

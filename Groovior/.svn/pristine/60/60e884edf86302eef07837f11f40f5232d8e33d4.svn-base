@@ -1,0 +1,27 @@
+package kr.or.ddit.employee.main.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import kr.or.ddit.vo.BoardVO;
+import kr.or.ddit.vo.main.AttendanceWidgetVO;
+import kr.or.ddit.vo.main.TodoWidgetVO;
+import kr.or.ddit.vo.main.WidgetVO;
+
+@Mapper
+public interface IWidgetMapper {
+
+	// 사용자 위젯 정보를 가져오는 메서드
+	public List<WidgetVO> getAllWidget(String empNo);
+
+	// 출퇴근 위젯 정보를 가져오는 메서드
+	public AttendanceWidgetVO getAttendanceWidget(String empNo);
+
+	// 투두리스트 위젯 정보를 리스트로 가져오는 메서드
+	public List<TodoWidgetVO> getTodoWidget(String empNo);
+
+	// 공지사항 위젯 정보를 리스트로 가져오는 메서드
+	public List<BoardVO> getNoticeWidget(); 
+
+}

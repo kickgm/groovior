@@ -1,0 +1,43 @@
+package kr.or.ddit.employee.project.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import kr.or.ddit.employee.project.mapper.IissueMapper;
+import kr.or.ddit.vo.FilesVO;
+import kr.or.ddit.vo.IssueVO;
+
+@Service
+public class IssueServiceImpl implements IissueService {
+	
+	@Autowired
+	private IissueMapper mapper;
+
+	@Override
+	public List<IssueVO> issueList(int prjctNo) {
+		return mapper.issueList(prjctNo);
+	}
+
+	@Override
+	public int generateFileGroupNo() {
+		return mapper.generateFileGroupNo();
+	}
+
+	@Override
+	public void insert(IssueVO issueVO) {
+		mapper.insert(issueVO);
+	}
+
+	@Override
+	public void insertFile(FilesVO fileVO) {
+		mapper.insertFile(fileVO);
+	}
+
+	@Override
+	public IssueVO selectIssue(int issueNo) {
+		return mapper.selectIssue(issueNo);
+	}
+
+}

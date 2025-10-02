@@ -1,0 +1,32 @@
+package kr.or.ddit.manager.hrManagement.service;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import kr.or.ddit.manager.hrManagement.mapper.IHrManagementMapper;
+import kr.or.ddit.vo.EmpVO;
+
+@Service
+public class HrManagementServiceImpl implements IHrManagementService{
+
+	@Autowired
+	private IHrManagementMapper mapper;
+	
+	@Override
+	public int insert(EmpVO emp) {
+		// TODO Auto-generated method stub
+		int cnt = mapper.selectEmpNo();
+		
+		if(cnt > 0) {
+			String today = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
+			emp.setEmpNo(today+cnt);
+			
+		}
+		
+		return cnt;
+	}
+
+}

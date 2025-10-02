@@ -1,0 +1,136 @@
+package kr.or.ddit.employee.eApproval.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import kr.or.ddit.employee.eApproval.service.IeApprovalService;
+import kr.or.ddit.vo.ProxySanctnerVO;
+import kr.or.ddit.vo.SanctnDocVO;
+import kr.or.ddit.vo.SanctnLineBkmkVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/eApproval")
+public class eApprovalController {
+
+	@Autowired
+	private IeApprovalService service; 
+	
+	@GetMapping("dashBoard")
+	public String dashBoardForm() {
+		return "eApproval/dashBoard";
+	}
+	
+	@GetMapping("pending")
+	public String pendingForm() {
+		return "eApproval/pendingApproval";
+	}
+	
+	@GetMapping("inProcess")
+	public String inProcessForm() {
+		return "eApproval/inProcessApproval";
+	}
+	
+	@GetMapping("completed")
+	public String completedForm() {
+		return "eApproval/completedApproval";
+	}
+	
+	@GetMapping("draft")
+	public String draftForm() {
+		return "eApproval/draft";
+	}
+	
+	@GetMapping("rejectDocument")
+	public String rejectDocumentForm() {
+		return "eApproval/rejectDocument";
+	}
+	
+	@GetMapping("inbox")
+	public String inboxForm() {
+		return "eApproval/inbox";
+	}
+	
+	@GetMapping("history")
+	public String historyForm() {
+		return "eApproval/approvalHistory";
+	}
+	
+	@GetMapping("CCDocument")
+	public String ccDocumentForm() {
+		return "eApproval/CCDocument";
+	}
+	
+	@GetMapping("approvalForm")
+	public String approvalForm() {
+		return "eApproval/approvalForm";
+	}
+	
+	@GetMapping("trash")
+	public String trashForm() {
+		return "eApproval/trash";
+	}
+	
+	@GetMapping("approvalSetting")
+	public String approvalSettingForm() {
+		return "eApproval/approvalSetting";
+	}
+	
+	@ResponseBody
+	@PostMapping("saveLine")
+	public ResponseEntity<String> insertSaveLine(@RequestBody SanctnLineBkmkVO saveLine) {
+		log.info("insertSaveLine() 실행! saveLine={}", saveLine);
+		service.insertSaveLine(saveLine);
+		return new ResponseEntity<String>("SUCCESS", HttpStatus.OK);
+	}
+	
+	@ResponseBody
+	@GetMapping("saveLineList")
+	public List<SanctnLineBkmkVO> getSaveLineList(@RequestParam String empNo) {
+		log.info("getSaveLineList() 실행! ");
+		List<SanctnLineBkmkVO> saveLineList = service.getSaveLineList(empNo);
+		return saveLineList;
+	}
+	
+	@ResponseBody
+	@GetMapping("saveLineEmp")
+	public List<SanctnLineBkmkVO> getSaveLineEmp(@RequestParam int saveLineSelect){
+		log.info("getSaveLineEmp() 실행! ");
+		List<SanctnLineBkmkVO> saveLineEmp = service.getSaveLineEmp(saveLineSelect);
+		return saveLineEmp;
+	}
+	
+	@ResponseBody
+	@PostMapping("sanctnDoc")
+	public ResponseEntity<String> insertSanctnDoc(@RequestBody SanctnDocVO sanctnDoc){
+		log.info("insertSanctnDoc() 실행! ");
+		service.insertSanctnDoc(sanctnDoc);
+		return new ResponseEntity<String>("SUCCESS", HttpStatus.OK);
+	}
+	
+	@ResponseBody
+	@PostMapping("proxySave")
+	public ResponseEntity<String> insertPorxySanctner(@RequestBody ProxySanctnerVO proxySanctner){
+		log.info("insertPorxySanctner() 실행! ");
+		
+//		String empNo = service. 
+		
+//		if(proxySanctner.getEmpNo() != ) {
+//			
+//		}
+		service.insertPorxySanctner(proxySanctner);
+		return new ResponseEntity<String>("SUCCESS", HttpStatus.OK);	
+	}
+	
+}

@@ -1,0 +1,32 @@
+package kr.or.ddit.employee.eApproval.service;
+
+import java.util.List;
+
+import kr.or.ddit.vo.ProxySanctnerVO;
+import kr.or.ddit.vo.SanctnCCVO;
+import kr.or.ddit.vo.SanctnDocVO;
+import kr.or.ddit.vo.SanctnFormVO;
+import kr.or.ddit.vo.SanctnLineBkmkVO;
+import kr.or.ddit.vo.SanctnerVO;
+
+public interface IeApprovalService {
+	// 전자결재 기안 관련
+	public void insertSaveLine(SanctnLineBkmkVO saveLine);
+	public List<SanctnLineBkmkVO> getSaveLineList(String empNo);
+	public List<SanctnLineBkmkVO> getSaveLineEmp(int saveLineSelect);
+	public String insertSanctnDoc(SanctnDocVO sanctnDoc);
+	public void insertProxySanctner(ProxySanctnerVO proxySanctner);
+	public String getEmpNo(String loginEmpNo);
+	public ProxySanctnerVO getProxyInfo(String empNo);
+	public void deleteProxySanctner(int proxySanctnerNo);
+	public ProxySanctnerVO getProxySanctner(String empNo);
+	public void insertSanctner(SanctnerVO sanctner);
+	public void insertSanctnCC(SanctnCCVO sancterCC);
+	
+	// 전자결재 양식 관련
+	public void approvalFormRegister(SanctnFormVO sanctnForm);
+	public List<SanctnFormVO> getApprovalFolderList();
+	public int getApprovalFolderListCnt();
+	public List<SanctnFormVO> getApprovalFormList(int formNo);
+	public int getApprovalFormListCnt(int formNo);
+}

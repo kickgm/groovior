@@ -1,0 +1,262 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-bs-theme="light" data-color-theme="Blue_Theme" data-layout="vertical">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>부서 관리</title>
+  <%@ include file="/module/headPart.jsp" %>
+  <style>
+  body {
+  padding-top: 4rem; /* header 높이 정도 확보 */
+}
+  
+	  h4.fw-semibold {
+	  margin-bottom: 2rem; /* 원하는 값으로 */
+	}
+.body-wrapper .container-fluid {
+  padding-top: 3rem; /* 기존 1rem에서 더 내려서 상단 공간 확보 */
+}
+    .table-hover tbody tr:hover {
+      background-color: #f5f9fc;
+      cursor: pointer;
+    }
+    .department-card {
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .department-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+    }
+    .department-card.active {
+      border: 1px solid #0d6efd;
+      background-color: #eaf3ff;
+      box-shadow: 0 4px 15px rgba(13, 110, 253, 0.25) !important;
+      transform: translateY(0);
+    }
+    .employee-list-section {
+        display: none; /* 초기에는 직원 목록을 숨김 */
+    }
+  </style>
+</head>
+
+<body>
+  <%@ include file="/module/header.jsp" %>
+  <%@ include file="/module/aside.jsp" %>
+
+  <div class="body-wrapper">
+    <div class="container-fluid">
+
+      <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+          <div class="row align-items-center">
+            <div class="col-9">
+              <h4 class="fw-semibold mb-8">부서 관리</h4>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item">
+                    <a class="text-muted text-decoration-none" href="dashboard.jsp">Home</a>
+                  </li>
+                  <li class="breadcrumb-item" aria-current="page">Department</li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">부서 목록</h5>
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDeptModal">
+            <i class="ti ti-plus me-1"></i> 새 부서 추가
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mb-4">
+            <div class="col">
+              <div id="card-대표" class="card h-100 shadow-sm department-card" onclick="showEmployees('대표')">
+                <div class="card-body">
+                  <h5 class="card-title">대표</h5>
+                  <p class="card-text text-muted">직원 수: 1명</p>
+                </div>
+              </div>
+            </div>
+            <div class="col">
+              <div id="card-디자인" class="card h-100 shadow-sm department-card" onclick="showEmployees('디자인')">
+                <div class="card-body">
+                  <h5 class="card-title">디자인</h5>
+                  <p class="card-text text-muted">직원 수: 3명</p>
+                </div>
+              </div>
+            </div>
+            <div class="col">
+              <div id="card-현장" class="card h-100 shadow-sm department-card" onclick="showEmployees('현장')">
+                <div class="card-body">
+                  <h5 class="card-title">현장</h5>
+                  <p class="card-text text-muted">직원 수: 1명</p>
+                </div>
+              </div>
+            </div>
+            <div class="col">
+              <div id="card-회계/인사" class="card h-100 shadow-sm department-card" onclick="showEmployees('회계/인사')">
+                <div class="card-body">
+                  <h5 class="card-title">회계/인사</h5>
+                  <p class="card-text text-muted">직원 수: 1명</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="employee-list-container" class="employee-list-section">
+            <h5 class="mb-3" id="employeeListTitle">직원 목록</h5>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th class="p-4">이름</th>
+                    <th class="p-4">직급</th>
+                    <th class="p-4 text-end">부서이동</th>
+                  </tr>
+                </thead>
+                <tbody id="employeeTableBody">
+                  </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%@ include file="/module/footerPart.jsp" %>
+
+  <div class="modal fade" id="addDeptModal" tabindex="-1" aria-labelledby="addDeptModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addDeptModalLabel">새 부서 추가</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addDeptForm">
+            <div class="mb-3">
+              <label for="deptName" class="form-label">부서명</label>
+              <input type="text" class="form-control" id="deptName" name="deptName" required>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+          <button type="button" class="btn btn-primary" id="saveDeptBtn">저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="moveEmployeeModal" tabindex="-1" aria-labelledby="moveEmployeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="moveEmployeeModalLabel">직원 부서 이동</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="moveEmployeeForm">
+            <input type="hidden" id="employeeIdToMove" name="empNo">
+            <div class="mb-3">
+              <label for="currentDept" class="form-label">현재 부서</label>
+              <input type="text" class="form-control" id="currentDept" readonly>
+            </div>
+            <div class="mb-3">
+              <label for="newDept" class="form-label">이동할 부서</label>
+              <select class="form-select" id="newDept" name="newDeptNo" required>
+                <option value="">부서 선택</option>
+                <option value="대표">대표</option>
+                <option value="디자인">디자인</option>
+                <option value="현장">현장</option>
+                <option value="회계/인사">회계/인사</option>
+              </select>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+          <button type="button" class="btn btn-primary" id="moveEmployeeBtn">이동</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // 부서별 직원 하드코딩
+  const employees = {
+    "대표": [
+      { name: "김지후", position: "대표" }
+    ],
+    "디자인": [
+      { name: "이유진", position: "디자이너" },
+      { name: "송욱진", position: "디자이너" },
+      { name: "김형준", position: "디자이너" }
+    ],
+    "현장": [
+      { name: "안철호", position: "현장직" }
+    ],
+    "회계/인사": [
+      { name: "이상현", position: "회계" }
+    ]
+  };
+
+  // 부서 클릭 시 직원 목록 표시
+  function showEmployees(dept) {
+    // 모든 카드에서 active 클래스 제거
+    const cards = document.querySelectorAll('.department-card');
+    cards.forEach(card => card.classList.remove('active'));
+
+    // 선택된 카드에 active 클래스 추가
+    const selectedCard = document.getElementById('card-' + dept);
+    if (selectedCard) {
+      selectedCard.classList.add('active');
+    }
+
+    // 직원 목록 섹션을 보이게 함
+    document.getElementById('employee-list-container').style.display = 'block';
+
+    const tbody = document.getElementById("employeeTableBody");
+    tbody.innerHTML = "";
+    if (employees[dept]) {
+      employees[dept].forEach(function(emp) {
+        tbody.innerHTML +=
+          "<tr>" +
+            "<td class='p-4'>" + emp.name + "</td>" +
+            "<td class='p-4'>" + emp.position + "</td>" +
+            "<td class='p-4 text-end'>" +
+              "<button class='btn btn-sm btn-outline-primary' " +
+              "onclick=\"openMoveModal('" + emp.name + "', '" + dept + "')\">이동</button>" +
+            "</td>" +
+          "</tr>";
+      });
+    } else {
+      tbody.innerHTML =
+        "<tr>" +
+          "<td colspan='3' class='text-center py-5'>" +
+            "<span class='text-muted'>해당 부서에 직원이 없습니다.</span>" +
+          "</td>" +
+        "</tr>";
+    }
+    document.getElementById("employeeListTitle").innerText = dept + " 직원 목록";
+  }
+
+  // 모달 열기
+  function openMoveModal(empName, currentDept) {
+    document.getElementById("employeeIdToMove").value = empName;
+    document.getElementById("currentDept").value = currentDept;
+    new bootstrap.Modal(document.getElementById("moveEmployeeModal")).show();
+  }
+  </script>
+
+
+</body>
+</html>
